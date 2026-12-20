@@ -1,0 +1,11 @@
+# Yang masuk ke image hanya server.js, simpanan.js, dan public/.
+# data/ sengaja tidak ikut: progres pemain tinggal di volume, bukan di image.
+data
+cadangan
+.claude
+.git
+*.db
+*.db-*
+mulai.bat
+mulai.command
+README.md

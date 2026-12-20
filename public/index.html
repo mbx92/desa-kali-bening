@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Desa Kali Bening</title>
+<style>
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(font/grandstander-latin-700-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(font/grandstander-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:Grandstander;font-weight:800;font-display:swap;src:url(font/grandstander-latin-800-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Grandstander;font-weight:800;font-display:swap;src:url(font/grandstander-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(font/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(font/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(font/nunito-latin-800-normal.woff2) format('woff2');unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(font/nunito-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+100-2AF,U+1E00-1EFF}
+:root{color-scheme:light;--ink:#3A1715;--cream:#FFF6E3;--jade:#14705A;--gold:#FFC94A;--red:#C9382A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#8FD3EE;color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,h2,button,b.n{font-family:Grandstander,Nunito,sans-serif;font-weight:800}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{border:0;color:var(--ink);background:var(--gold);border-radius:18px;min-height:52px;padding:6px 20px 2px;font-size:20px;line-height:1.15;box-shadow:0 5px 0 #B9801A;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #B9801A}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.rnd{position:fixed;top:12px;width:52px;height:52px;padding:0;border-radius:50%;background:var(--cream);box-shadow:0 4px 0 #8E2318;display:grid;place-items:center;z-index:3}
+.rnd svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sec{background:#EBD9B5;box-shadow:0 5px 0 #BFA674}.lk{background:none;box-shadow:none;text-decoration:underline;font:800 16px Nunito;min-height:44px;padding:4px 10px}.lk:active{box-shadow:none}
+#arah{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px;pointer-events:none}
+#sapa{position:fixed;left:0;top:0;transform:translate(-50%,-100%);background:var(--cream);border-radius:18px;padding:8px 16px;font-size:18px;line-height:1.25;text-align:center;width:max-content;max-width:230px;pointer-events:none}
+#emo button{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;position:absolute;right:0;bottom:0;transition:transform .16s ease-out,opacity .16s}#emo{position:fixed;right:34px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px);width:56px;height:56px;z-index:2}#emo svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#emo [data-e]{opacity:0;pointer-events:none;visibility:hidden}#emo.buka [data-e]{opacity:1;pointer-events:auto;visibility:visible}#emo.buka [data-e="1"]{transform:translate(-66px,-2px)}#emo.buka [data-e="2"]{transform:translate(-122px,34px)}#emo.buka [data-e="3"]{transform:translate(-98px,96px)}#senyum{z-index:1}#emo.buka #senyum{background:var(--cream);box-shadow:0 4px 0 var(--red)}#emo:not(.buka) .x,#emo.buka .s{display:none}
+#aksi{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:92px;height:92px;min-height:0;padding:0;border-radius:50%;z-index:2;background:var(--jade);color:#fff;box-shadow:0 6px 0 #0B4638;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;touch-action:none}#aksi:active{box-shadow:0 2px 0 #0B4638}#aksi svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#aksi.kosong{background:#E9DFC9;color:#8F8160;box-shadow:0 6px 0 #A99A78;opacity:.85}#aksi.kosong span{display:none}
+#analog{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:168px;height:168px;border-radius:50%;background:rgba(255,246,227,.45);border:5px solid rgba(255,246,227,.9);pointer-events:none;z-index:1}#analog svg{position:absolute;inset:-5px;width:168px;height:168px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.35}#kenop{position:absolute;left:41px;top:41px;width:76px;height:76px;border-radius:50%;background:var(--gold);box-shadow:0 5px 0 #B9801A;display:grid;place-items:center}#kenop::after{content:"";width:42px;height:42px;border-radius:50%;border:4px solid rgba(185,128,26,.55)}#analog.pegang #kenop{box-shadow:0 2px 0 #B9801A}
+@media(orientation:portrait){#analog{display:none}}
+.tm{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;border:4px solid #fff;pointer-events:none}.tm::before,.tm::after{content:"";position:absolute;top:14px;width:5px;height:8px;border-radius:50%;background:#3A1715;left:10px}.tm::after{left:21px}
+#stat{margin:12px 0 0;font-size:15px;line-height:1.3}#lan{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;font-size:15px;line-height:1.35;text-align:left}#lan svg{width:112px;height:112px;flex:none;border-radius:10px}#lan b{display:block;font-size:18px;color:var(--red);user-select:text;-webkit-user-select:text}
+#stat.ok{color:var(--jade)}
+.ov{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;background:rgba(58,23,21,.6);z-index:5}
+.card{background:var(--cream);border-radius:26px;padding:22px;width:min(620px,100%)}
+#start{position:fixed;z-index:4;background:var(--cream);overflow:auto;right:0;top:0;bottom:0;width:min(54vw,470px);padding:16px 24px;display:flex;flex-direction:column;justify-content:safe center;text-align:center}
+h1{font-size:clamp(28px,6.4vmin,44px);line-height:1;margin:0 0 6px}h2{font-size:28px;line-height:1.1;margin:0 0 8px}p{margin:0 0 12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}.g4 button{padding:6px 2px 2px;font-size:17px;background:#EBD9B5;box-shadow:0 4px 0 #BFA674}
+#mulai{min-height:76px;font-size:32px;width:100%}#pinfo{color:var(--red);font-size:16px;line-height:1.3}#pilih p{font-size:20px}#daftar{max-height:46vh;overflow:auto;padding:2px 2px 8px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#daftar i{width:72px;height:72px;display:grid;place-items:center;font:800 52px/1 Grandstander,sans-serif;padding-top:8px}#daftar b{overflow-wrap:anywhere}
+#baru{margin-top:14px}#baru label{display:block;margin-bottom:6px;font-size:18px}#baru div{display:flex;gap:10px}#nama{flex:1;min-width:0;min-height:52px;border:3px solid #BFA674;border-radius:16px;background:#fff;color:var(--ink);padding:4px 14px;font:700 20px Nunito,sans-serif;user-select:text;-webkit-user-select:text}#nama:focus{outline:3px solid var(--jade);outline-offset:1px}
+#luring{position:fixed;top:132px;left:50%;transform:translateX(-50%);z-index:1;background:var(--red);color:#fff;border-radius:16px;padding:6px 14px;font-size:15px;width:max-content}
+@media(orientation:portrait){#start{left:0;width:auto;top:auto;border-radius:28px 28px 0 0;max-height:62vh}}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#atas{position:fixed;top:12px;left:72px;z-index:1;display:flex;flex-wrap:wrap;gap:8px;max-width:300px}
+#waktu{padding:4px 14px 4px 8px}#waktu span{font:800 17px/1 Nunito,sans-serif;padding-top:2px;opacity:.7}
+#cuaca{border:0!important;background:#FFC94A!important;box-shadow:inset 0 0 0 5px #FFE49A}#cuaca.malam{background:#2F3F7A!important;box-shadow:inset 9px -3px 0 0 #FFE9A8}#cuaca.hujan{background:#5EC1DE!important;box-shadow:none;border-radius:50% 50% 50% 4px;transform:rotate(-45deg) scale(.78)}#cuaca.salju{background:#fff!important;box-shadow:inset 0 0 0 5px #BFE3F2}
+#tenaga{padding:4px 12px 4px 8px;gap:6px}#tenaga svg{width:24px;height:24px;fill:#F2A82C;flex:none}#tenaga .bar{display:block;width:84px;height:14px;border-radius:8px;background:#E2CFA6;overflow:hidden}#tenagaIsi{display:block;height:100%;width:100%;background:#3FA86A;border-radius:8px;transition:width .3s}#tenaga.lemah #tenagaIsi{background:#E0483A}
+#air{padding:4px 14px 4px 8px;gap:6px;font-size:17px}#air svg{width:22px;height:22px;fill:#5EC1DE;flex:none}
+#teman{position:fixed;left:12px;top:112px;z-index:1;display:flex;flex-direction:column;gap:6px;pointer-events:none}#teman div{display:flex;align-items:center;gap:6px;background:rgba(255,246,227,.9);border-radius:16px;padding:3px 12px 3px 5px;font:800 14px/1.2 Nunito,sans-serif;width:max-content}#teman i{width:18px;height:18px;border-radius:50%;border:3px solid #fff;flex:none}#teman span{font-weight:700;opacity:.75}
+#pudar{position:fixed;inset:0;background:#1E2A5A;opacity:0;pointer-events:none;transition:opacity .22s;z-index:3}#pudar.gelap{opacity:1}
+#tidur{position:fixed;inset:0;z-index:4;background:rgba(20,26,60,.84);display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:#FFF6E3}#tidur b{font:800 64px/1 Grandstander,sans-serif}#tidur p{font-size:20px;margin:0 16px 8px}
+@media(orientation:portrait){#atas{top:72px;left:12px;max-width:290px}#teman{top:236px}}
+@media(orientation:landscape) and (max-width:860px){#alat{top:72px;right:12px}}
+.kn{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 18px 4px 8px;border-radius:24px;background:var(--cream);font:800 21px/1 Grandstander,Nunito,sans-serif}.kn i{width:30px;height:30px;border-radius:50%;background:#F0B02E;border:5px solid var(--gold);flex:none}.kn b{padding-top:3px}
+#alat{position:fixed;right:76px;top:10px;display:flex;flex-direction:row-reverse;gap:10px;z-index:2}#alat button{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:68px;padding:7px 8px 4px;font-size:14px}#alat svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#alat img{width:32px;height:32px;margin:-2px 0}@media(orientation:portrait){#alat{right:12px;top:80px;flex-direction:column;align-items:flex-end;gap:14px}}
+#taruh{position:fixed;right:16px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px);z-index:2}#xTaruh{background:var(--cream);box-shadow:0 4px 0 var(--red);border-radius:26px;font-size:17px}
+#panel{z-index:5;padding:12px}#panel .card{padding:16px 18px 20px;width:min(720px,100%)}.ph{display:flex;align-items:center;gap:10px}.ph h2{flex:1;margin:4px 0 0}.ph .kn{background:#FBE3B2}#tutup{width:48px;min-height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}#tutup svg{width:22px;height:22px;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+#pesan{margin:8px 0 2px;font-size:18px;line-height:1.3;min-height:1.3em}#kartu h3{margin:12px 0 8px;font:800 18px Nunito}.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px}.kt>*{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 6px 8px;font-size:16px;text-align:center;border-radius:18px;background:#FFE3A0;min-width:0}.kt>div{background:#FBE3B2}.kt img{width:72px;height:72px}.kt b{font:800 16px/1.15 Nunito}.kt span{font:700 14px/1.25 Nunito;margin-top:2px}.kt .pilih{outline:4px solid var(--jade);outline-offset:-4px}.kt .off{background:#E9DFC9;box-shadow:0 5px 0 #C9BB9B}.kt .off img{opacity:.55}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:6px 0 14px}td{padding:5px 4px;border-bottom:1px solid #E2CFA6}td:last-child{text-align:right}#note h3{margin:12px 0 0;font:800 18px Nunito}
+#masak{position:fixed;inset:0;z-index:6;background:#C9382A}
+#msay{position:fixed;background:var(--cream);border-radius:18px;padding:10px 16px;font-size:20px;line-height:1.25;text-align:center;left:50%;top:124px;transform:translateX(-50%);width:min(340px,88vw);pointer-events:none}
+#mdots{position:fixed;top:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+#mdots i{width:24px;height:24px;border-radius:50%;background:#8E2318;display:grid;place-items:center;color:#fff;font:800 14px/1 Nunito}#mdots i.on{background:var(--gold);color:var(--ink);transform:scale(1.2)}#mdots i.ok{background:var(--jade)}
+@media(orientation:landscape){#msay{left:14px;top:78px;transform:none;width:min(230px,23vw);font-size:clamp(17px,2vw,22px);padding:10px 12px}#mdots{left:auto;right:26px;transform:none;top:30px;flex-direction:column}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Desa 3D. Saat layar mendatar, geser jempol di sisi kiri untuk berjalan. Saat tegak, sentuh tanah. Bisa juga memakai tombol panah, dan spasi untuk aksi."></canvas>
+<button class="rnd" id="home" style="left:12px" aria-label="Kembali ke awal" hidden><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
+<button class="rnd" id="snd" style="right:12px" aria-label="Suara nyala atau mati" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M17 9q3 3 0 6"/></svg></button>
+<svg id="arah" viewBox="0 0 60 60" aria-hidden="true" hidden><circle cx="30" cy="30" r="24" fill="#FFC94A" stroke="#3A1715" stroke-width="4"/><path d="M22 18l16 12-16 12z" fill="#3A1715"/></svg>
+<div id="sapa" hidden></div>
+<div id="atas" hidden><div id="waktu" class="kn" role="status" aria-label="Tanggal dan jam"><i id="cuaca" class="cerah"></i><b id="tgl">Semi 1</b><span id="jam">06.00</span></div><div id="koin" class="kn" role="status" aria-label="Koin"><i></i><b>0</b></div><div id="tenaga" class="kn" role="img" aria-label="Tenaga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span class="bar"><span id="tenagaIsi"></span></span></div><div id="air" class="kn" role="status" aria-label="Isi penyiram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q6 7 6 11a6 6 0 0 1-12 0q0-4 6-11z"/></svg><b>Air 12</b></div></div>
+<div id="teman" role="status" aria-label="Teman yang sedang bermain" hidden></div>
+<div id="pudar" aria-hidden="true"></div>
+<div id="tidur" role="dialog" aria-label="Sedang tidur" hidden><b>Zzz</b><p id="tidurInfo">Selamat tidur…</p><button id="bangun" class="sec">Bangun</button></div>
+<div id="luring" role="status" hidden>Belum tersimpan. Mencoba lagi…</div>
+<div id="alat" hidden><button id="pulang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M6 10v10h12V10M10 20v-6h4v6"/></svg><span>Ladangku</span></button><button id="benih" hidden><img alt=""><span>Benih</span></button><button id="kuda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6q0-4 5-4h5l3-5 1 3 2 2-2 3-3-1v8M10 20v-5M15 12v8"/></svg><span>Kuda</span></button><button id="tasku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14l1.500 10h-17zM8.500 10V8a3.500 3.500 0 0 1 7 0v2M9 14h6"/></svg><span>Tas</span></button></div>
+<div id="taruh" hidden><button id="xTaruh">Selesai</button></div>
+<div id="analog" aria-hidden="true" hidden><svg viewBox="0 0 168 168"><path d="M78 22l6-7 6 7M146 78l7 6-7 6M78 146l6 7 6-7M22 78l-7 6 7 6"/></svg><div id="kenop"></div></div>
+<button id="aksi" class="kosong" aria-label="Belum ada yang bisa disentuh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg><span></span></button>
+<div class="ov" id="panel" role="dialog" aria-labelledby="judul" hidden><div class="card"><div class="ph"><h2 id="judul"></h2><div class="kn"><i></i><b id="pkoin"></b></div><button class="sec" id="tutup" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p id="pesan" role="status"></p><div id="kartu"></div></div></div>
+<div id="emo" hidden><button id="senyum" aria-label="Ekspresi" aria-expanded="false"><svg class="s" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M8.500 14q3.500 4 7 0M9 9.500v.5M15 9.500v.5"/></svg><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button data-e="1" aria-label="Melambai"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.500a1.500 1.500 0 0 1 3 0V11m0-4.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6c-3 0-4-1.500-6.500-5.500a1.500 1.500 0 0 1 2.500-1.500L8 15"/></svg></button><button data-e="2" aria-label="Joget"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button><button data-e="3" aria-label="Kirim hati"><svg viewBox="0 0 24 24"><path fill="#FF6F91" d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button></div>
+<section id="start"><h1>Desa Kali Bening</h1>
+<p id="pinfo" role="alert" hidden></p>
+<div id="pilih" hidden><p>Siapa yang main?</p><div id="daftar" class="kt"></div><form id="baru" hidden><label for="nama">Siapa namamu?</label><div><input id="nama" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Buat</button></div></form></div>
+<div id="siap"><p id="halo">Dandani tokohmu, lalu mulai bertani di desa.</p>
+<div class="g4"><button data-d="rambut">Rambut</button><button data-d="kulit">Kulit</button><button data-d="baju">Baju</button><button data-d="topi">Topi</button></div>
+<button id="mulai">Main</button>
+<button class="lk" id="ganti" hidden>Ganti pemain</button></div>
+<p id="stat" role="status"></p><div id="lan" hidden></div>
+<button class="lk" id="toNote">Catatan untuk orang tua</button></section>
+<div class="ov" id="note" hidden><div class="card"><h2>Catatan uji main</h2><p>Biarkan anak bermain tanpa diarahkan. Tanda bagus: main lebih dari 5 menit dan menyentuh 8 hal berbeda atau lebih.</p><div id="log"></div><div class="row"><button id="copy">Salin catatan</button><button class="sec" id="close">Tutup</button></div></div></div>
+<div id="masak" hidden><canvas id="mc" aria-label="Memasak jiaozi: ikuti gerakan tangan putih"></canvas><button class="rnd" id="mhome" style="left:12px" aria-label="Kembali ke desa"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="mdots" aria-hidden="true"></div><div id="msay" role="status"></div></div>
+<script>window.SUARA=true</script>
+<script src="qrcode.js"></script>
+<script src="lan.js"></script>
+<script src="three.min.js"></script>
+<script src="masak.js"></script>
+<script src="js/inti.js"></script>
+<script src="js/model.js"></script>
+<script src="js/data.js"></script>
+<script src="js/dunia.js"></script>
+<script src="js/ladang.js"></script>
+<script src="js/desa.js"></script>
+<script src="js/hutan.js"></script>
+<script src="js/danau.js"></script>
+<script src="js/ternak.js"></script>
+<script src="js/terjun.js"></script>
+<script src="js/gunung.js"></script>
+<script src="js/pantai.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/kendali.js"></script>
+<script src="js/jaringan.js"></script>
+<script src="js/mulai.js"></script>
+</body></html>

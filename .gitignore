@@ -1,0 +1,8 @@
+# Progres pemain jangan ikut ke repositori
+data/
+*.db
+*.db-*
+.DS_Store
+
+# Pengaturan alat lokal
+.claude/
