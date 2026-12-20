@@ -6,7 +6,7 @@ const PILIHAN = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) || pro
 let PORT = PILIHAN || 8080;
 const AKAR = path.join(__dirname, 'public');
 const MAKS_PEMAIN = 12, MAKS_PESAN = 8192;
-const TIPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+const TIPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 // Progres pemain. Tanpa SQLite (Node lama) game tetap jalan, progres disimpan di browser masing-masing.
 const BERKAS_DB = process.env.DESA_DB || path.join(__dirname, 'data', 'desa.db');

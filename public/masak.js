@@ -16,7 +16,7 @@ addEventListener('resize',size);size();
 // ---- suara
 function tone(f,d=.12,type='sine',v=.16,to){if(!window.SUARA)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}catch(e){}}
 const good=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle'),i*90));
-function speak(x){const q=window.speechSynthesis;if(!window.SUARA||!q)return;try{q.cancel();const m=new SpeechSynthesisUtterance(x);m.lang='id-ID';m.rate=.92;const v=q.getVoices().find(v=>/^id/i.test(v.lang));if(v)m.voice=v;q.speak(m)}catch(e){}}
+function speak(x){if(window.G&&G.ucap)G.ucap(x)} // narator rekaman, lihat js/inti.js
 function say(x){$('msay').textContent=x;speak(x)}
 // ---- bantuan gambar
 const circ=(x,y,r,f)=>{g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=f;g.fill()};
@@ -95,7 +95,7 @@ function dots(){$('mdots').innerHTML=NAMES.slice(1).map((_,i)=>`<i class="${i+1=
 function go(i){drag=null;idle=0;step=i;dots();if(i==5){keluar(true);return}
  run.steps.push({t:0,first:null,miss:0,ok:false});save();S[i].in();if(S[i].say)say(S[i].say)}
 function mulai(f){selesai=f;parts=[];busy=0;joy=0;run={steps:[],done:false};$('masak').hidden=false;size();aktif=true;frame.l=0;go(1);requestAnimationFrame(frame)}
-function keluar(ok){step=-1;busy=0;aktif=false;run=null;try{speechSynthesis.cancel()}catch(e){}$('masak').hidden=true;selesai(ok)}
+function keluar(ok){step=-1;busy=0;aktif=false;run=null;speak('');$('masak').hidden=true;selesai(ok)}
 $('mhome').onclick=()=>keluar(false);
 // ---- input: jari kedua (telapak) tidak mengganggu jari pertama
 const P=e=>({x:(e.clientX-ox)/u,y:(e.clientY-oy)/u});let pid=null;

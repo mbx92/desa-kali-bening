@@ -66,6 +66,7 @@ G.gerakTeman = function (d) {
     const o = a.o.position, x = a.x - o.x, z = a.z - o.z, n = Math.hypot(x, z); a.sp += ((n > .06 ? K.JALAN : 0) - a.sp) * Math.min(1, d * 10);
     if (n > 5) { o.x = a.x; o.z = a.z; } else { const k = Math.min(1, d * 9); o.x += x * k; o.z += z * k; }
     let da = a.r - a.o.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); a.o.rotation.y += da * Math.min(1, d * 10); G.gerak(a.bd, a.sp, d);
+    o.y += ((a.tampak ? G.tinggi(o.x, o.z) : 0) - o.y) * Math.min(1, d * 14);   // naik ke atas jembatan atau dermaga
     a.o.visible = G.bermain && a.tampak;
     if (a.o.visible && (a.m || a.tidur) && Math.random() < d * 3) G.part(o.x, 2.3, o.z, rnd(-.2, .2), .8, 0, 1, '#FFFFFF', 1, -.3);
     // teman di luar layar ditandai bulatan di tepi layar

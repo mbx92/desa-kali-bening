@@ -44,7 +44,7 @@ function toko(pesan = 'Selamat datang! Mau beli apa hari ini?') {
 }
 function pandai(pesan = 'Alat yang bagus membuat kerja lebih ringan.') {
   const ket = ['', '', '3 petak sekaligus', '9 petak sekaligus'];
-  G.buka('Pandai Besi', pesan, [['Tingkatkan alat', ALAT.map((a, i) => { const l = S.alat[i], [bj, bn] = a.bijih[l + 1] || []; return l >= 3 ? { i: 'alat' + i, n: `${a.n} terbaik`, x: 'Sudah tingkat 3' } : { i: 'alat' + i, n: `${a.n} tingkat ${l + 1}`, x: `${a.harga[l + 1]} koin, ${bn} ${BARANG[bj].n.toLowerCase()} · ${ket[l + 1]}`, off: S.tas[bj] < bn ? `Butuh ${bn} ${BARANG[bj].n.toLowerCase()}, kamu punya ${S.tas[bj]}. Carilah di tambang gunung.` : G.kurang(a.harga[l + 1]), f() { S.koin -= a.harga[l + 1]; S.tas[bj] -= bn; S.alat[i]++; if (i == 1) S.air = K.ISI_PENYIRAM[S.alat[1]]; tone(240, .08, 'square', .12, 160); setTimeout(G.nyanyi, 200); G.catat('tingkatkan alat'); G.ubah(); pandai(`${a.n}mu sekarang tingkat ${S.alat[i]}!`); } }; })],
+  G.buka('Pandai Besi', pesan, [['Tingkatkan alat', ALAT.map((a, i) => { const l = S.alat[i], [bj, bn] = a.bijih[l + 1] || []; return l >= 3 ? { i: 'alat' + i, n: `${a.n} terbaik`, x: 'Sudah tingkat 3' } : { i: 'alat' + i, n: `${a.n} tingkat ${l + 1}`, x: `${a.harga[l + 1]} koin, ${bn} ${BARANG[bj].n.toLowerCase()} · ${ket[l + 1]}`, off: S.tas[bj] < bn ? `Butuh ${bn} ${BARANG[bj].n.toLowerCase()}, kamu punya ${S.tas[bj]}. Carilah di tambang gunung.` : G.kurang(a.harga[l + 1]), f() { S.koin -= a.harga[l + 1]; S.tas[bj] -= bn; S.alat[i]++; if (i == 1) S.air = K.ISI_PENYIRAM[S.alat[1]]; (G.bunyi('tempa', .45) || tone(240, .08, 'square', .12, 160)); setTimeout(G.nyanyi, 200); G.catat('tingkatkan alat'); G.ubah(); pandai(`${a.n}mu sekarang tingkat ${S.alat[i]}!`); } }; })],
     ['Bijihmu', ['tembaga', 'perak', 'emas', 'permata'].map((k) => ({ i: k, n: `${BARANG[k].n} (${S.tas[k]})`, x: 'Dari tambang' }))]]);
 }
 function kedai(pesan = 'Nǐ hǎo! Lapar? Makan dulu supaya kuat bekerja.') {
@@ -81,18 +81,19 @@ AREA.desa = {
     A = a; tengah = null; tengahJs = null;
     G.tanah(A, [[-3.4, 0, 53.2, 2.6], [0, 0, 2.6, 48], [-17, -6.4, 1.8, 10.4], [17, -6.4, 1.8, 10.4], [-17, 6.4, 1.8, 10.4], [16, 6.4, 1.8, 10.4]], [[0, 0, 6.9, '#D9B97E'], [0, 0, 6.3, '#F0DBAE'], [0, 0, 3, '#E2C48C']]);
     G.bunga(A, 70, (x, z) => Math.abs(x) > 2 && Math.abs(z) > 2 && Math.hypot(x, z) > 7.5 && x < 22);
-    G.tepi(A, [['u', 0], ['s', 0], ['b', 0]]);
+    G.tepi(A, [['u', 0], ['s', 0], ['b', 0], ['t', 0]]);
     segarTengah(); A.blok(0, 0, 2.1);
-    A.sentuh({ k: 'sumur', nm: 'isi air', p: V(0, .8, 0), r: 3, s: 1.6, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(V(pl.position.x, .3, pl.position.z)); tone(500, .3, 'sine', .12, 900); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
+    A.sentuh({ k: 'sumur', nm: 'isi air', p: V(0, .8, 0), r: 3, s: 1.6, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(V(pl.position.x, .3, pl.position.z)); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // sungai di timur dan jembatan yang belum selesai diperbaiki
     const air = mk([p(new THREE.PlaneGeometry(4.6, 70), '#D9CDA0', 25.2, .02, 0, { r: [-PI / 2, 0, 0] }), p(new THREE.PlaneGeometry(3.6, 70), '#5EC1DE', 25.2, .03, 0, { r: [-PI / 2, 0, 0] })], G.TM, false); A.o.add(air);
     const utuh = proyek('jembatan').selesai; // jembatan rusak sampai gotong royong selesai
     A.pasang(utuh ? [p(box(5.2, .2, 2.8), '#C98443', 0, .32, 0), ...[-2, -1, 0, 1, 2].map((i) => p(box(.12, .22, 2.8), '#8A5220', i, .33, 0)), ...[-1.3, 1.3].flatMap((z) => [p(box(5.2, .12, .12), '#8A5220', 0, .9, z), p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])]
       : [p(box(1.4, .2, 2.8), '#C98443', -1.9, .32, 0), p(box(1, .2, 2.8), '#A8703C', 2.1, .32, 0, { r: [0, 0, -.12] }), p(box(.9, .16, .5), '#A8703C', -.3, .2, .9, { r: [0, .5, .3] }), ...[-1.3, 1.3].flatMap((z) => [p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])], 25.2, 0);
-    A.dinding(25.6, 0, 5.2, 60);
+    // kalau jembatan sudah jadi, tembok sungai dibuka di jalurnya dan tokoh berjalan di atas papan sampai gerbang di seberang
+    if (utuh) { A.dinding(25.6, 15.9, 5.2, 28.2); A.dinding(25.6, -15.9, 5.2, 28.2); A.titi(25.2, 0, 5.2, 2.8, .43); } else A.dinding(25.6, 0, 5.2, 60);
     // gerbang
     A.gerbang({ sisi: 'b', x: -28.4, z: 0, f: keLadang });
-    if (utuh) A.gerbang({ sisi: 't', x: 21.6, z: 0, ke: 'ternak', tx: -25.5, tz: 0, ry: PI / 2 });
+    if (utuh) A.gerbang({ sisi: 't', x: 28.4, z: 0, ke: 'ternak', tx: -25.5, tz: 0, ry: PI / 2 });
     else A.gerbang({ sisi: 't', x: 21.6, z: 0, tutup: 'Jembatan ke peternakan rusak. Bantu perbaiki lewat gotong royong di Balai Desa!' });
     A.gerbang({ sisi: 'u', x: 0, z: -22.6, ke: 'danau', tx: 0, tz: 19.5, ry: PI });
     A.gerbang({ sisi: 's', x: 0, z: 22.6, ke: 'pantai', tx: 0, tz: -19.5, ry: 0 });

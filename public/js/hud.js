@@ -84,7 +84,7 @@ $('xTaruh').onclick = () => G.selesaiTaruh();
 // ---- tas: makan, pilih benih, dan memberi barang ke teman di dekatmu
 function bukaTas(pesan) {
   const ada = JB.filter((k) => S.tas[k] > 0), dekat = G.temanDekat();
-  const makan = (k) => { if (S.tenaga >= K.TENAGA) { G.tolak(); return bukaTas('Aku masih kenyang dan bertenaga.'); } S.tas[k]--; S.tenaga = Math.min(K.TENAGA, S.tenaga + BARANG[k].e); G.tone(520, .12, 'triangle', .16, 780); G.puff(G.pl.position.clone().add(V(0, 1.6, 0)), 6, '#FFF0D2'); G.catat('makan'); G.ubah(); bukaTas(`Nyam! Tenagaku jadi ${S.tenaga}.`); };
+  const makan = (k) => { if (S.tenaga >= K.TENAGA) { G.tolak(); return bukaTas('Aku masih kenyang dan bertenaga.'); } S.tas[k]--; S.tenaga = Math.min(K.TENAGA, S.tenaga + BARANG[k].e); (G.bunyi('makan', .5) || G.tone(520, .12, 'triangle', .16, 780)); G.puff(G.pl.position.clone().add(V(0, 1.6, 0)), 6, '#FFF0D2'); G.catat('makan'); G.ubah(); bukaTas(`Nyam! Tenagaku jadi ${S.tenaga}.`); };
   G.buka('Isi tasku', pesan || (ada.length ? 'Sentuh makanan untuk memakannya. Hasil panen dijual lewat kotak kirim di ladang.' : 'Tasmu masih kosong. Tanam, siram, lalu panen, yuk!'), [
     ['Barang', ada.map((k) => ({ i: k, n: `${BARANG[k].n} (${S.tas[k]})`, x: BARANG[k].e ? `Makan · tenaga +${BARANG[k].e}` : BARANG[k].h ? `${BARANG[k].h} koin` : '', ...(BARANG[k].e ? { f: () => makan(k) } : {}) }))],
     ...(dekat ? [[`Beri ke ${dekat.nama || 'teman'}`, ada.map((k) => ({ i: k, n: BARANG[k].n, x: 'Beri 1', f() { if (!G.beri(dekat, k)) return bukaTas('Temanku sudah menjauh.'); bukaTas(`${BARANG[k].n} diberikan ke ${dekat.nama || 'teman'}.`); } }))]] : []),

@@ -80,18 +80,103 @@ Object.assign(G, { part, puff, kucur, tikPartikel });
 
 // ---- suara
 let ac = null;
+const konteks = () => { ac = ac || new (window.AudioContext || webkitAudioContext)(); if (ac.state == 'suspended') ac.resume(); return ac; };
 function tone(f, d = .12, type = 'sine', v = .16, to) {
   if (!window.SUARA) return;
   try { ac = ac || new (window.AudioContext || webkitAudioContext)(); if (ac.state == 'suspended') ac.resume(); const o = ac.createOscillator(), a = ac.createGain(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(a).connect(ac.destination); o.start(); o.stop(n + d); } catch (e) {}
 }
 const PEN = [294, 330, 370, 440, 494, 587, 659, 740];
-const nyanyi = () => [587, 740, 880].forEach((f, i) => setTimeout(() => tone(f, .28, 'triangle', .16), i * 100));
-const bunyiKoin = () => [880, 1175].forEach((f, i) => setTimeout(() => tone(f, .16, 'triangle', .14), i * 80));
-const tolak = () => tone(200, .15, 'triangle', .15);
-let mus = 0, mi = 3;
-function musik(d) { mus -= d; if (mus > 0) return; mus = [.42, .42, .84, .42, 1.26][Math.floor(Math.random() * 5)]; mi = clamp(mi + Math.floor(rnd(-2, 3)), 0, 7); tone(PEN[mi], .9, 'triangle', .045); }
-function ucap(x) { const s = window.speechSynthesis; if (!window.SUARA || !s) return; try { s.cancel(); const m = new SpeechSynthesisUtterance(x); m.lang = 'id-ID'; m.rate = .95; const v = s.getVoices().find((v) => /^id/i.test(v.lang)); if (v) m.voice = v; s.speak(m); } catch (e) {} }
-Object.assign(G, { tone, nyanyi, bunyiKoin, tolak, musik, ucap });
+const nyanyi = () => bunyi('berhasil', .4) || [587, 740, 880].forEach((f, i) => setTimeout(() => tone(f, .28, 'triangle', .16), i * 100));
+// ---- Rekaman di public/audio, dibuat dengan ElevenLabs (lihat public/audio/README.md).
+// Suara yang belum ada rekamannya tetap memakai nada tone() di atas, jadi daftar ini boleh bertambah sedikit demi sedikit.
+const SFX = ['koin', 'cangkul', 'siram', 'petik', 'tanam', 'sabit', 'kapak', 'palu', 'bangun', 'tempa', 'pohon', 'air', 'pungut', 'makan', 'lempar', 'gigit',
+  'ayam', 'domba', 'sapi', 'bebek', 'kucing', 'kuda', 'pindah', 'berhasil', 'tolak', 'rendam', 'tidur', 'pagi'];
+// area -> lagu (audio/lagu) dan area -> suara suasana (audio/suasana). Malam hari semua area luar memakai lagu 'malam'.
+const LAGU = { ladang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
+const SUASANA = { pantai: 'ombak', terjun: 'airterjun' };
+const VOL_LAGU = .3, VOL_SUASANA = .3, rekam = {};
+const muatAudio = (f) => fetch(f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => new Promise((ok, gagal) => konteks().decodeAudioData(b, ok, gagal)));
+// Tiap rekaman kerasnya berbeda dan sering diawali hening: samakan puncaknya dan lewati heningnya, supaya bunyi tepat saat aksi
+function takar(b, maks = 12) {
+  const d = b.getChannelData(0); let puncak = 0, i = 0;
+  for (let n = 0; n < d.length; n++) { const a = Math.abs(d[n]); if (a > puncak) puncak = a; }
+  while (i < d.length && Math.abs(d[i]) < puncak * .06) i++;
+  return [b, Math.max(0, i / b.sampleRate - .004), Math.min(maks, .8 / (puncak || 1))];
+}
+// Mainkan rekaman. Mengembalikan false kalau rekamannya tidak ada, supaya pemanggil bisa memakai nada pengganti.
+function bunyi(n, v = .5, laju = 1) {
+  const r = rekam[n]; if (!r) return false; if (!window.SUARA) return true;
+  try { const a = konteks(), s = a.createBufferSource(), g = a.createGain(); s.buffer = r[0]; s.playbackRate.value = laju; g.gain.value = v * r[2]; s.connect(g).connect(a.destination); s.start(0, r[1]); } catch (e) {}
+  return true;
+}
+// Layar mati atau pindah tab: suara ikut berhenti, lalu lanjut saat kembali
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+// Dimuat pada sentuhan pertama: browser baru mengizinkan suara setelah layar disentuh
+addEventListener('pointerdown', () => { muatNarator(); SFX.forEach((n) => muatAudio(`audio/sfx/${n}.mp3`).then((b) => { rekam[n] = takar(b); }).catch(() => {})); }, { once: true });
+const bunyiKoin = () => bunyi('koin', .4) || [880, 1175].forEach((f, i) => setTimeout(() => tone(f, .16, 'triangle', .14), i * 80));
+const tolak = () => bunyi('tolak', .4) || tone(200, .15, 'triangle', .15);
+// Suara panjang ada dua lapis: lagu latar (diulang dengan jeda pendek) dan suasana (hujan, ombak, jangkrik; diulang tanpa jeda).
+// Area tanpa lagu, atau kalau berkasnya gagal dimuat, memakai nada acak seperti dulu.
+let mus = 0, mi = 3, gPanjang = null, bisu = null;
+function lapis(folder, vol, sambung) {
+  let kini = null;
+  const putar = (l) => {
+    const a = konteks(), t = a.currentTime, p = l.b.duration, s = l.s = a.createBufferSource(), g = l.g = a.createGain();
+    if (!gPanjang) { gPanjang = a.createGain(); gPanjang.connect(a.destination); bisu = null; }
+    s.buffer = l.b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * l.k, t + 1.5);
+    if (sambung) s.loop = true;
+    else { g.gain.setValueAtTime(vol * l.k, t + p - 2.5); g.gain.linearRampToValueAtTime(0, t + p - .05); s.onended = () => { if (kini === l) setTimeout(() => { if (kini === l) putar(l); }, 1500); }; }
+    s.connect(g).connect(gPanjang); s.start(t);
+  };
+  return {
+    ganti(n) {
+      if ((kini ? kini.n : '') === n) return;
+      if (kini && kini.s) { const l = kini, t = ac.currentTime; l.s.onended = null; l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(0, t, .3); l.s.stop(t + 1.5); }
+      kini = n ? { n } : null; if (!n) return;
+      const ini = kini;
+      muatAudio(`audio/${folder}/${n}.mp3`).then((b) => { ini.b = b; ini.k = sambung ? takar(b, 40)[2] : 1; if (kini === ini) putar(ini); }).catch(() => { ini.gagal = 1; });
+    },
+    jalan: () => !!kini && !kini.gagal,
+  };
+}
+const lapLagu = lapis('lagu', VOL_LAGU, false), lapSuasana = lapis('suasana', VOL_SUASANA, true);
+// Dipanggil tiap bingkai. Suara panjang berhenti di layar awal dan saat tidur, dan mengikuti tombol suara.
+function musik(d) {
+  const id = G.bermain && !G.terlelap && G.kini ? G.kini.id : '', malam = (G.mal || 0) > .6, dalam = id == 'tambang';
+  lapLagu.ganti(!id ? '' : malam && !dalam ? 'malam' : LAGU[id] || '');
+  lapSuasana.ganti(!id || dalam ? '' : SUASANA[id] || ((G.hujanK || 0) > .5 && G.musim() != 3 ? 'hujan' : malam ? 'jangkrik' : ''));
+  if (gPanjang) { const b = window.SUARA ? 1 : 0; if (b !== bisu) { bisu = b; gPanjang.gain.setTargetAtTime(b, ac.currentTime, .12); } }
+  if (!id || lapLagu.jalan()) return;
+  mus -= d; if (mus > 0) return; mus = [.42, .42, .84, .42, 1.26][Math.floor(Math.random() * 5)]; mi = clamp(mi + Math.floor(rnd(-2, 3)), 0, 7); tone(PEN[mi], .9, 'triangle', .045);
+}
+// ---- Narator: tiap kalimat punya rekaman sendiri di audio/narator (suara "Imel", ElevenLabs; daftarnya di audio/narator/kalimat.json).
+// Teks gelembung dipecah per kalimat lalu rekamannya diputar berurutan. Kalimat yang belum direkam dilewati, tidak dibacakan.
+const VOL_NARATOR = .9, NAR = { ada: null, siap: null, buf: new Map(), urut: 0, s: null };
+const kunciNar = (x) => { x = x.toLowerCase().replace(/\s+/g, ' ').trim(); let h = 0x811c9dc5; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+// Kalimat berisi nama teman atau angka tidak bisa direkam satu per satu, jadi diucapkan dalam bentuk umumnya
+const LISAN = [[/^.+ datang!$/, 'Temanku datang!'], [/^Dapat (.+) dari .+!$/, 'Dapat $1!'], [/^Ini (rumah|ladang) .+!$/, 'Ini $1 temanku!'], [/^(Koinnya|Kayunya) kurang \d+\.$/, '$1 kurang.'],
+  [/^Butuh \d+ .+, kamu punya \d+\.$/, 'Bahannya belum cukup.'], [/^Padang rumputmu penuh \(.+\)\.$/, 'Padang rumputmu penuh.'], [/^Dapat \d+ (.+)!$/, 'Dapat $1!'],
+  [/^Kotak kirim: \+\d+ koin\.$/, 'Ada koin dari kotak kirim!'], [/^Hari ini (Musim .+ hari ke-\d+\.)$/, '$1']];
+const muatNarator = () => NAR.siap || (NAR.siap = fetch('audio/narator/daftar.json').then((r) => r.json()).then((a) => { NAR.ada = new Set(a); }).catch(() => { NAR.ada = new Set(); }));
+function ambilNarator(h) {
+  if (NAR.buf.has(h)) return Promise.resolve(NAR.buf.get(h));
+  return muatAudio(`audio/narator/${h}.m4a`).then((b) => { NAR.buf.set(h, b); if (NAR.buf.size > 60) NAR.buf.delete(NAR.buf.keys().next().value); return b; }).catch(() => null);
+}
+// Membacakan teks. Panggilan baru menghentikan bacaan sebelumnya; ucap('') hanya menghentikan.
+function ucap(x) {
+  const ini = ++NAR.urut; if (NAR.s) { try { NAR.s.stop(); } catch (e) {} NAR.s = null; }
+  if (!window.SUARA || !x) return;
+  muatNarator().then(() => {
+    const kal = (String(x).match(/[^.!?]+[.!?]*/g) || []).map((k) => { k = k.trim(); for (const [r, g] of LISAN) if (r.test(k)) { k = k.replace(r, g); break; } return kunciNar(k); }).filter((h) => NAR.ada.has(h));
+    return Promise.all(kal.map(ambilNarator));
+  }).then(async (bufs) => {
+    for (const b of bufs) {
+      if (ini !== NAR.urut || !window.SUARA) return; if (!b) continue;
+      await new Promise((ok) => { const a = konteks(), s = NAR.s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = VOL_NARATOR; s.connect(g).connect(a.destination); s.onended = ok; s.start(); });
+    }
+  }).catch(() => {});
+}
+Object.assign(G, { tone, bunyi, nyanyi, bunyiKoin, tolak, musik, ucap });
 
 // ---- angka kecil yang sering dipakai
 G.num = (v, a, b, c = 0) => (Number.isFinite(v) ? clamp(v, a, b) : c);

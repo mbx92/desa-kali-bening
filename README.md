@@ -34,6 +34,16 @@ docker restart NAMA_KONTAINER
 
 Kode QR di layar awal hanya muncul kalau game dibuka dari komputer servernya sendiri, jadi di Coolify alamatnya dibagikan sendiri.
 
+## Memasang di HP atau tablet
+
+Game bisa dipasang seperti aplikasi: punya ikon sendiri dan terbuka layar penuh tanpa bilah alamat. Servernya tetap harus menyala.
+
+- **Android (Chrome):** browser hanya menawarkan pemasangan kalau game dibuka lewat HTTPS. Di layar awal muncul tombol "Pasang di perangkat ini", atau pilih menu ⋮ > Pasang aplikasi. Lewat alamat `http://192.168...` yang ada hanya "Tambahkan ke layar utama", yang membuat pintasan biasa.
+- **iPhone dan iPad (Safari):** tombol Bagikan > Tambah ke Layar Utama. Ini juga jalan lewat `http://`.
+- **Komputer (Chrome, Edge):** ikon pasang di bilah alamat, lewat HTTPS atau `localhost`.
+
+Di Coolify, HTTPS didapat dengan mengisi Domains memakai alamat `https://`.
+
 ## Cara bermain
 
 **Kendali**
@@ -61,6 +71,7 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Gunung** (gerbang timur air terjun atau utara danau): batu di lereng bisa dipecah untuk batu dan kadang tembaga. Pintu tambang ada di tebing utara.
 - **Tambang:** tiga lantai, tiap lantai 12 batu yang kembali tiap pagi. Batu berbintik berisi bijih: tembaga di lantai 1, perak di lantai 2, emas dan permata di lantai 3. Pandai Besi sekarang butuh bijih (5 tembaga, lalu 5 perak) selain koin untuk meningkatkan alat.
 - **Pantai** (gerbang selatan desa): pungut kerang, bintang laut, dan sesekali mutiara. Dermaga untuk memancing ikan laut. Warung pantai menjual es kelapa dan ikan bakar.
+- **Suara:** efek, lagu latar tiap area, suara suasana (hujan, ombak, jangkrik malam), dan narator yang membacakan teks gelembung. Tombol pengeras suara di pojok kanan atas mematikan semuanya.
 - **Main bersama:** teman terlihat kalau berada di area yang sama. Dari gerbang barat desa, pemain bisa berkunjung ke ladang teman untuk membantu menyiram dan mengelus ternak. Barang bisa diberikan lewat Tas saat berdiri di dekat teman.
 
 Semua area sudah terbuka. Yang menyusul di tahap berikutnya: warga desa yang bisa dijadikan sahabat, dan festival tiap musim.
@@ -81,6 +92,9 @@ Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap 
 - `simpanan.js`: database progres pemain dan keadaan desa
 - `public/lan.js`: penghubung ke server
 - `public/masak.js`: kegiatan memasak jiaozi
+- `public/audio/`: efek suara, lagu, suasana, dan narator rekaman (daftar dan prompt-nya di `public/audio/README.md`)
+- `public/manifest.webmanifest`, `public/sw.js`, `public/ikon/`: supaya game bisa dipasang di perangkat
+- `alat/`: skrip untuk menyusun dan memotong rekaman narator
 - `public/js/`: permainannya, dimuat berurutan:
   - `inti.js`: layar 3D, pembuat bentuk, suara (angka tuning di bagian atas)
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon

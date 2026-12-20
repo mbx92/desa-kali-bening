@@ -12,7 +12,7 @@ G.dandan = function () {
   try { localStorage.setItem('desa-gaya', JSON.stringify(G.gaya)); } catch (e) {}
 };
 G.dandan();
-// keranjang muncul saat membawa hasil panen atau sedang di ladang
+// ransel selalu dipakai; hasil panen yang dibawa terlihat menyembul dari atasnya
 G.isiBawa = () => G.muat(bawa, G.badan, G.isiKeranjang(), G.kini && G.kini.id == 'ladang' && G.bermain ? 1 : 0);
 G.lompat = () => { G.badan.userData.lompat = 1; };
 
@@ -57,7 +57,7 @@ function hariBaru() {
   S.hari = J.hari; G.baruMasuk = false;
   const bangun = G.terlelap; if (bangun) G.bangun(true);
   G.ubah();
-  if (hasil) G.bunyiKoin(); else G.nyanyi();
+  if (hasil) G.bunyiKoin(); else if (!bangun) G.nyanyi(); if (bangun) setTimeout(() => G.bunyi('pagi', .35) || hasil || G.nyanyi(), hasil ? 500 : 0);
   const x = pertama ? `Selamat datang di Desa Kali Bening! Hari ini ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.`
     : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${J.cuaca ? ' Hari ini hujan.' : ''}`;
   setTimeout(() => G.bermain && G.sapa(G.badan, x), bangun ? 900 : 300);
@@ -68,7 +68,7 @@ G.terlelap = false;
 G.tidur = function () {
   if (G.terlelap) return;
   G.terlelap = true; G.tutup(); G.tj = null; $('tidur').hidden = false; $('tidurInfo').textContent = G.teman.size ? 'Menunggu semua teman tidur atau pagi tiba.' : 'Selamat tidur…';
-  G.tone(392, .5, 'sine', .12, 196); G.kirim(true); G.catat('tidur');
+  if (!G.bunyi('tidur', .45)) G.tone(392, .5, 'sine', .12, 196); G.kirim(true); G.catat('tidur');
   if (!J.server) setTimeout(() => { if (G.terlelap) hariMandiri(); }, 1600);
 };
 G.bangun = function (pagi) { if (!G.terlelap) return; G.terlelap = false; $('tidur').hidden = true; G.kirim(true); if (!pagi) G.sapa(G.badan, 'Aku bangun lagi.'); };
@@ -103,9 +103,11 @@ G.tikWaktu = tikWaktu;
 const AREA = G.AREA = {}, jadi = {};
 G.kini = null; G.pemilik = null;   // pemilik: peer teman yang ladangnya sedang dikunjungi
 function buatArea(id) {
-  const def = AREA[id], A = { id, def, o: new THREE.Group(), CIR: [], BOX: [], ELI: [], IT: [], pintu: [], redup: [], tik: [], hw: def.hw, hd: def.hd, musim: G.musim() };
+  const def = AREA[id], A = { id, def, o: new THREE.Group(), CIR: [], BOX: [], ELI: [], TITI: [], IT: [], pintu: [], redup: [], tik: [], hw: def.hw, hd: def.hd, musim: G.musim() };
   A.blok = (x, z, r) => { const c = { x, z, r }; A.CIR.push(c); return c; };
   A.dinding = (x, z, w, d) => { const b = { x, z, w: w / 2, d: d / 2 }; A.BOX.push(b); return b; };
+  // lantai yang bisa dipijak (jembatan, dermaga): pusat x,z, lebar w, panjang d, y = tinggi permukaan papan
+  A.titi = (x, z, w, d, y) => { const b = { x, z, w: w / 2, d: d / 2, y }; A.TITI.push(b); return b; };
   // benda yang bisa disentuh. k: kunci, p: posisi, r: jarak, a(): nama aksi ('' = sedang tidak bisa), f(): yang terjadi
   A.sentuh = (o) => { o.r = o.r || 1.9; o.s = o.s || .9; A.IT.push(o); return o; };
   A.pasang = (m, x = 0, z = 0, ry = 0) => { if (Array.isArray(m)) m = mk(m); m.position.set(x, m.position.y, z); m.rotation.y = ry; A.o.add(m); return m; };
@@ -135,7 +137,7 @@ G.pindah = function (id, x, z, o = {}) {
   };
   if (o.cepat || !G.bermain) return jalan();
   if (pindahT > 0) return;
-  pindahT = .5; $('pudar').classList.add('gelap'); G.tone(440, .25, 'triangle', .1, 660);
+  pindahT = .5; $('pudar').classList.add('gelap'); (G.bunyi('pindah', .35) || G.tone(440, .25, 'triangle', .1, 660));
   setTimeout(() => { jalan(); $('pudar').classList.remove('gelap'); if (o.pesan) setTimeout(() => G.sapa(G.badan, o.pesan), 400); }, 260);
 };
 // nama area untuk disiarkan: teman hanya terlihat kalau namanya sama
@@ -156,8 +158,16 @@ G.dorong = function (o, r) {
 G.lupakan = function (id) { const A = jadi[id]; if (!A) return; if (G.kini === A) A.usang = true; else buang(A.o); delete jadi[id]; };
 // membangun ulang area yang sedang dipijak (misalnya setelah jembatan selesai)
 G.bangunUlang = function (id) { const A = jadi[id]; if (!A) return; const sini = G.kini === A; if (sini) scene.remove(A.o); buang(A.o); delete jadi[id]; if (sini) { G.kini = null; G.pindah(id, pl.position.x, pl.position.z, { ry: pl.rotation.y, pemilik: G.pemilik, cepat: true }); } };
+// tinggi tanah di titik (x, z) area yang sedang dipijak: 0 di tanah, setinggi papan kalau di atas jembatan atau dermaga
+G.tinggi = function (x, z) {
+  const A = G.kini; let y = 0; if (!A) return y;
+  for (const b of A.TITI) if (Math.abs(x - b.x) < b.w && Math.abs(z - b.z) < b.d && b.y > y) y = b.y;
+  return y;
+};
 G.tikArea = function (d) {
   const A = G.kini; if (!A) return; pindahT = Math.max(0, pindahT - d);
+  // tokoh naik ke atas papan jembatan atau dermaga, bukan menembusnya
+  pl.position.y += (G.tinggi(pl.position.x, pl.position.z) - pl.position.y) * Math.min(1, d * 14);
   if (G.bermain && !G.panel && !G.terlelap && pindahT <= 0) for (const g of A.pintu) { const n = Math.hypot(g.x - pl.position.x, g.z - pl.position.z); if (!g.siap) { if (n > 2.6) g.siap = true; } else if (n < 1.5) { g.siap = false; g.f(); break; } }
   for (const a of A.redup) { const z = a.z - pl.position.z, k = G.bermain && z > .6 && z < 12 && Math.abs(a.x - pl.position.x) < a.hw ? .3 : 1; a.o.scale.y += (k - a.o.scale.y) * Math.min(1, d * 6); }
   for (const f of A.tik) f(d);
@@ -209,7 +219,7 @@ G.tikJatuh = function (d) {
     if (!G.bermain || b.t > 24.4) continue;
     const x = pl.position.x - b.o.position.x, z = pl.position.z - b.o.position.z, n = Math.hypot(x, z);
     if (n > .7) { b.o.position.x += x / n * 7 * d; b.o.position.z += z / n * 7 * d; continue; }
-    b.t = -1; scene.remove(b.o); G.dapat(b.j); G.tone(660, .12, 'triangle', .16, 990); G.puff(b.o.position, 5, '#FFC94A'); G.ubah();
+    b.t = -1; scene.remove(b.o); G.dapat(b.j); (G.bunyi('pungut', .45, .90 + Math.random() * .20) || G.tone(660, .12, 'triangle', .16, 990)); G.puff(b.o.position, 5, '#FFC94A'); G.ubah();
   }
   while (JATUH[0] && JATUH[0].t < 0) JATUH.shift();
 };

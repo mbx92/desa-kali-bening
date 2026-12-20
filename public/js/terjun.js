@@ -15,7 +15,7 @@ function berendam() {
   if (S.tenaga >= K.TENAGA) return G.sapa(G.badan, 'Tenagaku masih penuh. Nanti saja berendamnya.');
   S.rendam++; S.tenaga = Math.min(K.TENAGA, S.tenaga + RENDAM.tenaga);
   for (let i = 0; i < 14; i++) setTimeout(() => part(pl.position.x + rnd(-.6, .6), 1 + rnd(0, .6), pl.position.z + rnd(-.6, .6), 0, 1.1, 0, 1.4, '#FFFFFF', 1.1, -.3), i * 60);
-  tone(392, .5, 'sine', .12, 523); setTimeout(() => tone(523, .6, 'sine', .1, 659), 300); G.lompat(); G.catat('berendam'); G.ubah();
+  if (!G.bunyi('rendam', .5)) { tone(392, .5, 'sine', .12, 523); setTimeout(() => tone(523, .6, 'sine', .1, 659), 300); } G.lompat(); G.catat('berendam'); G.ubah();
   G.sapa(G.badan, `Aaah, hangatnya! Tenagaku jadi ${S.tenaga}.`);
 }
 AREA.terjun = {
@@ -32,7 +32,7 @@ AREA.terjun = {
     d.receiveShadow = true; A.o.add(d);
     A.ELI.push({ x: K2.x, z: K2.z, rx: K2.rx + .2, rz: K2.rz + .2 });
     A.dinding(1.7, -4.6, 9.6, 2.2); A.dinding(20, -4.6, 21, 2.2);
-    A.pasang([p(box(3, .2, 3.6), '#C98443', 0, .3, 0), ...[-1.1, 0, 1.1].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.6), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.7), p(box(.14, .65, .14), '#8A5220', x, .55, 1.7)])], 8, -4.6);
+    A.pasang([p(box(3, .2, 3.6), '#C98443', 0, .3, 0), ...[-1.1, 0, 1.1].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.6), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.7), p(box(.14, .65, .14), '#8A5220', x, .55, 1.7)])], 8, -4.6); A.titi(8, -4.6, 3, 3.6, .41);
     // air terjun
     A.pasang([p(box(3.6, 7.4, .5), '#BFEAF7', 0, 3.7, 0), p(box(.4, 7.4, .56), '#FFFFFF', -.9, 3.7, 0), p(box(.4, 7.4, .56), '#FFFFFF', .7, 3.7, 0), p(sph(1.6, 10, 6), '#FFFFFF', 0, .3, 1, { s: [1.4, .4, .8] })], TERJUN.x, TERJUN.z - 1.6);
     G.tempatPancing(A, [{ x: K2.x, z: K2.z + K2.rz + .5, ax: K2.x, az: K2.z + 2.6, tx: K2.x + 1.8, tz: K2.z + K2.rz + 1.3 }, { x: K2.x + K2.rx + .5, z: K2.z, ax: K2.x + 4.2, az: K2.z, tx: K2.x + K2.rx + 1.1, tz: K2.z + 1.8 }], IKAN_TERJUN);

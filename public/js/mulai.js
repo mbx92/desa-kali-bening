@@ -18,7 +18,7 @@ function home() {
   G.bangun(true); G.bermain = false; bersih(); G.tampilHUD(false); G.run = null;
   G.pindah('ladang', AWAL.x, AWAL.z, { cepat: true, ry: 0 }); G.kirim(true); G.kirimLadang();
   $('start').hidden = false; $('home').hidden = $('snd').hidden = true;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  G.ucap('');
 }
 setInterval(() => G.run && G.simpanRun(), 5000);
 
@@ -61,7 +61,7 @@ $('mulai').onclick = async () => {
 };
 document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const k = b.dataset.d; gaya[k] = (gaya[k] + 1) % { rambut: 4, kulit: 4, baju: 5, topi: 4 }[k]; gayaUbah = true; G.dandan(); G.isiBawa(); G.lompat(); G.kirim(true); G.tone(440, .1, 'triangle', .16, 660); });
 $('home').onclick = home;
-$('snd').onclick = () => { window.SUARA = !window.SUARA; $('wav').setAttribute('d', window.SUARA ? 'M17 9q3 3 0 6' : 'M17 9l5 6M22 9l-5 6'); if (!window.SUARA) try { speechSynthesis.cancel(); } catch (e) {} };
+$('snd').onclick = () => { window.SUARA = !window.SUARA; $('wav').setAttribute('d', window.SUARA ? 'M17 9q3 3 0 6' : 'M17 9l5 6M22 9l-5 6'); if (!window.SUARA) G.ucap(''); };
 
 // ---- catatan untuk orang tua
 const ringkas = () => { const runs = G.runs; if (!runs.length) return null; const r = runs.reduce((x, y) => (y.t >= x.t ? y : x)), mn = (s) => Math.floor(s / 60) + ' mnt ' + Math.round(s % 60) + ' dtk', top = Object.entries(r.s).sort((x, y) => y[1] - x[1]); return { n: runs.length, b: [['Main terlama', mn(r.t)], ['Mulai bergerak setelah', r.gerak == null ? 'belum' : r.gerak + ' dtk'], ['Hal berbeda yang dicoba', top.length], ['Jarak jalan', Math.round(r.j) + ' m'], ['Paling disukai', top.slice(0, 3).map((x) => x[0] + ' ' + x[1] + 'x').join(', ') || 'belum ada'], ...(r.bersama ? [['Main bersama', mn(r.bersama) + ', ' + (r.maks || 1) + ' teman']] : [])] }; };
@@ -72,6 +72,12 @@ $('copy').onclick = () => { const c = ringkas(), x = c ? `Main ${c.n}x\n` + c.b.
 // ---- mulai
 G.bermain = false; G.pindah('ladang', AWAL.x, AWAL.z, { cepat: true, ry: 0 }); G.kamera(0, true); G.mulaiPutaran();
 daftarPemain(true);
+// ---- pasang sebagai aplikasi. Browser hanya menawarkannya lewat HTTPS atau localhost; di iPhone lewat Bagikan > Tambah ke Layar Utama.
+let pasangEv = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pasangEv = e; $('pasang').hidden = false; });
+addEventListener('appinstalled', () => { pasangEv = null; $('pasang').hidden = true; });
+$('pasang').onclick = () => { if (!pasangEv) return; pasangEv.prompt(); pasangEv = null; $('pasang').hidden = true; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // hanya untuk uji
 window.__desa = { G, lihat: () => ({ bermain: G.bermain, area: G.areaKu(), x: pl.position.x, z: pl.position.z, jam: { ...G.jam, pukul: G.pukul() }, S, P: G.P, lokal: G.lokal, panel: G.panel, tidur: G.terlelap, teman: [...G.teman.values()].map((a) => ({ nama: a.nama, area: a.area, x: a.x, z: a.z, ladang: !!a.ladang })), ...G.lihatUji() }), titik: (k) => { const i = G.kini.IT.find((i) => i.k == k), s = G.layar(i.p, i.h || 0); return [s.x, s.y]; } };
 }

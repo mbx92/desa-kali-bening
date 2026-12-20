@@ -104,7 +104,7 @@ function langkah(d) {
   G.gerak(G.badan, JALAN * Math.hypot(sx, sz), d); G.tikKuda(JALAN * Math.hypot(sx, sz)); segarAksi(d);
   G.gerakTeman(d); G.tikArea(d); G.tikJatuh(d); G.tikPartikel(d); G.tikWaktu(d); G.tikHUD(d);
   cincin.k = Math.max(0, cincin.k - d * 1.6); cincin.material.opacity = cincin.k; cincin.scale.setScalar(1.6 - cincin.k * .6);
-  if (G.bermain && !G.terlelap) G.musik(d);
+  G.musik(d);
 }
 G.kamera = function (d, j) {
   const po = cam.aspect < 1;

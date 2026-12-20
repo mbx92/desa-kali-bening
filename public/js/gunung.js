@@ -36,7 +36,7 @@ AREA.gunung = {
       const c = A.blok(x, z, .9);
       A.sentuh({ k: 'batu' + i, nm: 'memecah batu', p: V(x, .8, z), r: 2, s: 1.2, a: () => (S.batuG >> i & 1 ? '' : 'Palu'), f() {
         if (!G.pakaiTenaga(LELAH.palu)) return;
-        pukulG[i] = (pukulG[i] || 0) + 1; ayun(); tone(240, .08, 'square', .12, 160); puff(V(x, .9, z), 6, '#C9C2B4');
+        pukulG[i] = (pukulG[i] || 0) + 1; ayun(); (G.bunyi('palu', .5, .93 + Math.random() * .14) || tone(240, .08, 'square', .12, 160)); puff(V(x, .9, z), 6, '#C9C2B4');
         if (pukulG[i] >= 3) { delete pukulG[i]; S.batuG |= 1 << i; G.jatuhkan(x, z, 'batu'); G.jatuhkan(x, z, 'batu'); if (acak(G.jam.hari * 7 + i) < .35) G.jatuhkan(x, z, 'tembaga'); G.nyanyi(); G.catat('memecah batu'); G.ubah(); } else { G.simpanS(); G.segarHUD(); G.sapa(G.badan, `Tok! ${3 - pukulG[i]} kali lagi.`); }
       } });
       A.tik.push(() => { c.r = S.batuG >> i & 1 ? -1 : .9; }); // batu yang sudah pecah tidak menghalangi
@@ -84,7 +84,7 @@ AREA.tambang = {
       const m = mk(bp); m.position.set(x, 0, z); A.o.add(m); tbO.push(m); const c = A.blok(x, z, .85);
       A.sentuh({ k: 'tb' + i, nm: 'menambang', p: V(x, .8, z), r: 1.9, s: 1.2, a: () => (S.tambang[L - 1] >> i & 1 ? '' : 'Palu'), f() {
         if (!G.pakaiTenaga(LELAH.palu)) return;
-        pukulT[i] = (pukulT[i] || 0) + 1; ayun(); tone(260, .08, 'square', .12, 170); puff(V(x, .9, z), 6, isi == 'batu' ? '#C9C2B4' : WBIJIH[isi]);
+        pukulT[i] = (pukulT[i] || 0) + 1; ayun(); (G.bunyi('palu', .5, .93 + Math.random() * .14) || tone(260, .08, 'square', .12, 170)); puff(V(x, .9, z), 6, isi == 'batu' ? '#C9C2B4' : WBIJIH[isi]);
         if (pukulT[i] >= 2) { delete pukulT[i]; S.tambang[L - 1] |= 1 << i; G.jatuhkan(x, z, isi); if (isi != 'batu') G.jatuhkan(x, z, 'batu'); if (isi == 'batu') tone(520, .15, 'triangle', .14); else { G.nyanyi(); G.sapa(G.badan, `Dapat ${BARANG[isi].n.toLowerCase()}!`); } G.catat('menambang ' + BARANG[isi].n.toLowerCase()); G.ubah(); } else { G.simpanS(); G.segarHUD(); }
       } });
       A.tik.push(() => { c.r = S.tambang[L - 1] >> i & 1 ? -1 : .85; });

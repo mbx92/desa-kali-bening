@@ -29,7 +29,7 @@ AREA.pantai = {
     alas.receiveShadow = true; A.o.add(alas);
     G.tepi(A, [['u', 0]], 's');
     // dermaga dan perahu; laut tidak bisa dimasuki
-    A.pasang([p(box(2.8, .24, DERMAGA.z2 - DERMAGA.z1), '#C98443', 0, .5, 0), ...Array.from({ length: 8 }, (_, i) => p(box(2.8, .25, .1), '#8A5220', 0, .505, -5 + i * 1.45)), ...[-1, 1].flatMap((x) => [-5, -1.5, 2, 5.5].map((z) => p(cyl(.14, .14, 1.4, 8), '#8A5220', x * 1.35, .3, z)))], DERMAGA.x, (DERMAGA.z1 + DERMAGA.z2) / 2);
+    A.pasang([p(box(2.8, .24, DERMAGA.z2 - DERMAGA.z1), '#C98443', 0, .5, 0), ...Array.from({ length: 8 }, (_, i) => p(box(2.8, .25, .1), '#8A5220', 0, .505, -5 + i * 1.45)), ...[-1, 1].flatMap((x) => [-5, -1.5, 2, 5.5].map((z) => p(cyl(.14, .14, 1.4, 8), '#8A5220', x * 1.35, .3, z)))], DERMAGA.x, (DERMAGA.z1 + DERMAGA.z2) / 2); A.titi(DERMAGA.x, (DERMAGA.z1 + DERMAGA.z2) / 2, 2.8, DERMAGA.z2 - DERMAGA.z1, .63);
     A.dinding(-11.5, 19, 40.2, 14); A.dinding(31.5, 19, 40.2, 14); A.dinding(DERMAGA.x, DERMAGA.z2 + .3, 3, .4);
     A.pasang([p(sph(1, 10, 8), '#FFFFFF', 0, .3, 0, { s: [.8, .45, 1.8] }), p(box(1.1, .1, .3), '#4F7C9A', 0, .58, .2), p(box(1.1, .1, .3), '#4F7C9A', 0, .58, -.8)], 13.6, 16.5, .3);
     G.tempatPancing(A, [{ x: DERMAGA.x, z: DERMAGA.z2 - .6, ax: DERMAGA.x - 3.6, az: DERMAGA.z2 - .4, tx: DERMAGA.x + 1.1, tz: DERMAGA.z2 - 2.2 }, { x: DERMAGA.x - .9, z: 15, ax: DERMAGA.x - 4.4, az: 15 }], IKAN_LAUT);
@@ -51,7 +51,7 @@ AREA.pantai = {
     // payung dan handuk
     A.pasang([p(cyl(.06, .06, 2.4, 6), '#FFFFFF', 0, 1.2, 0), p(cone(1.9, .8, 10), '#E0483A', 0, 2.6, 0), p(cone(.8, .36, 10), '#FFFFFF', 0, 2.85, 0), p(box(1.2, .06, 2.4), '#5EC1DE', 1.8, .05, .3)], 19, -8); A.blok(19, -8, .4);
     // tempat kerang terdampar
-    KERANG.forEach(([x, z], i) => A.sentuh({ k: 'kerang' + i, nm: 'memungut kerang', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (isiDi(i) ? 'Pungut' : ''), f() { const j = isiDi(i); if (!j) return; S.kerang |= 1 << i; G.dapat(j); tone(520, .12, 'triangle', .16, 780); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, j == 'mutiara' ? 'Wah, ada mutiaranya!' : `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
+    KERANG.forEach(([x, z], i) => A.sentuh({ k: 'kerang' + i, nm: 'memungut kerang', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (isiDi(i) ? 'Pungut' : ''), f() { const j = isiDi(i); if (!j) return; S.kerang |= 1 << i; G.dapat(j); (G.bunyi('pungut', .45, .90 + Math.random() * .20) || tone(520, .12, 'triangle', .16, 780)); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, j == 'mutiara' ? 'Wah, ada mutiaranya!' : `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
     for (const [x, z] of [[-26, -19], [-10, -19.5], [12, -19.5], [26, -19]]) { const o = mk(G.pohonB(musim)); A.pasang(o, x, z); A.blok(x, z, .6); }
     A.gerbang({ sisi: 'u', x: 0, z: -22.6, ke: 'desa', tx: 0, tz: 19.5, ry: PI });
     A.tik.push((d) => { nyala.scale.setScalar(1 + Math.sin(G.t * 11) * .08); nyala.rotation.y = G.t * 2; if (!G.calm.matches && Math.random() < d * 6) part(API.x + rnd(-.3, .3), 1.6, API.z + rnd(-.3, .3), rnd(-.3, .3), rnd(1, 2), rnd(-.3, .3), .9, '#FFB347', .5, -1); });

@@ -135,13 +135,16 @@ G.gulma = () => [0, 1, 2, 3, 4].map((i) => p(cone(.1, .5 + (i % 2) * .2, 5), i %
 G.batuBesar = () => [p(sph(.5, 8, 6), '#A8A195', 0, .3, 0, { s: [1.15, .8, 1] }), p(sph(.3, 7, 5), '#C9C2B4', .3, .2, .25), p(sph(.22, 6, 5), '#8F887C', -.35, .15, -.2)];
 G.tunggul = () => [p(cyl(.42, .5, .5, 10), '#8A5A34', 0, .25, 0), p(cyl(.36, .36, .04, 10), '#E8C898', 0, .51, 0), p(cyl(.18, .18, .045, 10), '#C9A06A', 0, .512, 0), p(box(.16, .2, .3), '#8A5A34', .5, .1, .1, { r: [0, .4, 0] })];
 
-// ---- keranjang bambu berisi hasil panen di tangan kiri
-const LETAK = [[-.15, .1], [.15, .1], [0, -.15]];
-const keranjang = () => mk([p(cyl(.36, .26, .32, 16), '#D9A95B', 0, .16, 0), p(cyl(.32, .32, .02, 16), '#8A5A34', 0, .325, 0), p(tor(.36, .035), '#B8772F', 0, .32, 0, { r: [PI / 2, 0, 0] }), p(tor(.315, .02), '#B8772F', 0, .16, 0, { r: [PI / 2, 0, 0] }), p(tor(.265, .03), '#B8772F', 0, .02, 0, { r: [PI / 2, 0, 0] }), p(tor(.34, .03, PI), '#B8772F', 0, .32, 0, { r: [0, PI / 2, 0] })]);
-G.muat = function (g, o, isi, pakai) {
+// ---- ransel di punggung. Hasil panen yang dibawa terlihat menyembul dari atasnya (paling banyak 3).
+const LETAK = [[-.11, 0], [.11, 0], [0, -.06]];
+const ransel = (terbuka) => mk([
+  p(box(.44, .46, .24), '#C8703A', 0, .8, -.36), p(box(.3, .2, .07), '#E39A56', 0, .72, -.5), p(box(.08, .05, .02), '#FFC94A', 0, .8, -.54),
+  ...(terbuka ? [p(box(.46, .05, .26), '#9C4F25', 0, 1.02, -.36)] : [p(box(.47, .13, .27), '#9C4F25', 0, 1.02, -.36), p(box(.07, .1, .02), '#FFC94A', 0, .97, -.5)]),
+  ...[-1, 1].flatMap((i) => [p(box(.07, .44, .04), '#8A5220', i * .17, .92, .22, { r: [.12, 0, 0] }), p(box(.07, .05, .5), '#8A5220', i * .17, 1.13, -.06)])]);
+G.muat = function (g, o, isi) {
   G.buang(g); g.clear(); o.userData.bd.add(g);
-  if (isi.length || pakai) { const b = keranjang(); isi.forEach((j, i) => { const k = BARANG[JB[j]].m(); k.position.set(LETAK[i][0], .3, LETAK[i][1]); b.add(k); }); b.position.set(-.66, .14, .14); g.add(b); }
-  o.userData.jinjing = isi.length || pakai ? 1 : 0;
+  const b = ransel(isi.length > 0); isi.forEach((j, i) => { const k = BARANG[JB[j]].m(); k.scale.multiplyScalar(.8); k.position.set(LETAK[i][0], 1.06, -.36 + LETAK[i][1]); b.add(k); }); g.add(b);
+  o.userData.jinjing = 0;
 };
 
 // ---- bangunan beratap pelana. Pintu dan jendela menghadap selatan (ke kamera).

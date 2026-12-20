@@ -12,13 +12,13 @@ const TANAMAN = [
   { j: 'wortel', m: 2, d: 2, u: 0, b: 15 }, { j: 'ubi', m: 2, d: 3, u: 0, b: 25 }, { j: 'labu', m: 2, d: 5, u: 0, b: 50 },
   { j: 'kubis', m: 3, d: 3, u: 0, b: 20 },
 ];
-const petok = () => [0, 90, 180].forEach((d, i) => setTimeout(() => tone(700 + i * 120, .07, 'square', .05, 900), d));
+const petok = () => G.bunyi('ayam', .4) || [0, 90, 180].forEach((d, i) => setTimeout(() => tone(700 + i * 120, .07, 'square', .05, 900), d));
 // n: nama, b: harga beli, j: hasil harian, m: model, u: bunyi
 const TERNAK = [
   { n: 'Ayam', b: 120, j: 'telur', m: G.ayam, u: petok },
-  { n: 'Domba', b: 300, j: 'wol', m: G.domba, u: () => tone(360, .45, 'sawtooth', .06, 300) },
-  { n: 'Sapi', b: 450, j: 'susu', m: G.sapi, u: () => tone(170, .7, 'sawtooth', .08, 120) },
-  { n: 'Bebek', b: 200, j: 'telurbebek', m: G.bebek, u: () => { tone(420, .1, 'sawtooth', .08, 300); setTimeout(() => tone(400, .12, 'sawtooth', .08, 280), 140); } },
+  { n: 'Domba', b: 300, j: 'wol', m: G.domba, u: () => (G.bunyi('domba', .4) || tone(360, .45, 'sawtooth', .06, 300)) },
+  { n: 'Sapi', b: 450, j: 'susu', m: G.sapi, u: () => (G.bunyi('sapi', .4) || tone(170, .7, 'sawtooth', .08, 120)) },
+  { n: 'Bebek', b: 200, j: 'telurbebek', m: G.bebek, u: () => { if (G.bunyi('bebek', .4)) return; tone(420, .1, 'sawtooth', .08, 300); setTimeout(() => tone(400, .12, 'sawtooth', .08, 280), 140); } },
 ];
 const HARGA_KUDA = 600, HARGA_PANCING = 100;
 // memperluas padang rumput di tukang kayu: tiap tingkat menambah 2 ekor
@@ -147,6 +147,6 @@ G.kapasitas = () => Math.min(K.MAKS_TERNAK, 4 + 2 * S.kandang);
 // memakai tenaga; kalau habis, tokoh menolak dengan halus
 G.pakaiTenaga = (n) => { if (S.tenaga < n) { G.tolak(); G.sapa(G.badan, 'Aku lelah. Makan atau tidur dulu, yuk.'); return false; } S.tenaga -= n; return true; };
 G.kurang = (b) => (S.koin < b ? `Koinnya kurang ${b - S.koin}. Kirim hasil panen lewat kotak kirim dulu, yuk!` : '');
-// isi keranjang yang terlihat di tangan: paling banyak 3 hasil panen
+// isi ransel yang terlihat menyembul di punggung: paling banyak 3 hasil panen
 G.isiKeranjang = () => { const a = []; for (let i = 0; i < 3 && a.length < 3; i++) for (const k of JB) if (!['kayu', 'batu'].includes(k) && S.tas[k] > i && a.length < 3) a.push(JB.indexOf(k)); return a; };
 }

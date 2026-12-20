@@ -9,7 +9,7 @@ const PADANG = { x1: -16, x2: 22, z1: 6, z2: 20 };
 let kudaO = null; G.naik = false;
 G.naikKuda = function (y) {
   y = !!y && !!S.kuda && G.bermain; if (y === G.naik) return; G.naik = y;
-  if (y) { kudaO = G.kuda(); kudaO.scale.setScalar(1.3); pl.add(kudaO); tone(300, .35, 'sawtooth', .07, 520); } else if (kudaO) { pl.remove(kudaO); buang(kudaO); kudaO = null; }
+  if (y) { kudaO = G.kuda(); kudaO.scale.setScalar(1.3); pl.add(kudaO); (G.bunyi('kuda', .4) || tone(300, .35, 'sawtooth', .07, 520)); } else if (kudaO) { pl.remove(kudaO); buang(kudaO); kudaO = null; }
   G.badan.userData.naik = y ? 1 : 0; puff(pl.position.clone().add(V(0, .6, 0)), 10, '#E3BE87'); G.catat(y ? 'naik kuda' : 'turun kuda'); G.kirim(true); G.segarHUD();
 };
 G.tikKuda = function (sp) { if (kudaO) { kudaO.position.y = Math.abs(Math.sin(G.t * 9)) * .07 * Math.min(1, sp / 3); kudaO.rotation.x = Math.sin(G.t * 9) * .03 * Math.min(1, sp / 3); } };
@@ -37,7 +37,7 @@ AREA.ternak = {
     // kandang kuda, dengan seekor kuda yang bisa dielus
     A.gedung(G.gedung(6, 4.4, { atap: '#8A5A34', dinding: '#C9A06A', h: 2.5 }), -21, -15, 6, 4.4);
     const kd = G.kuda(); kd.position.set(-17.2, 0, -9.4); kd.rotation.y = -.5; A.o.add(kd); A.blok(-17.2, -9.4, 1);
-    A.sentuh({ k: 'kudaKandang', nm: 'kuda', p: V(-17.2, 1, -8.6), r: 2, s: 1.4, a: () => 'Elus', f() { tone(300, .35, 'sawtooth', .07, 520); puff(V(-17.2, 2, -9), 5, '#FF6F91', 1); G.sapa(G.badan, S.kuda ? 'Halo, teman kudaku!' : 'Kuda yang gagah! Aku ingin punya satu.'); } });
+    A.sentuh({ k: 'kudaKandang', nm: 'kuda', p: V(-17.2, 1, -8.6), r: 2, s: 1.4, a: () => 'Elus', f() { (G.bunyi('kuda', .4) || tone(300, .35, 'sawtooth', .07, 520)); puff(V(-17.2, 2, -9), 5, '#FF6F91', 1); G.sapa(G.badan, S.kuda ? 'Halo, teman kudaku!' : 'Kuda yang gagah! Aku ingin punya satu.'); } });
     // lumbung dan kincir angin
     A.pasang([p(cyl(2.3, 2.3, 5, 16), '#D9D2C4', 0, 2.5, 0), p(cone(2.6, 1.8, 16), '#C9382A', 0, 5.9, 0), ...[1.4, 2.8, 4.2].map((y) => p(cyl(2.33, 2.33, .14, 16), '#B5AC9C', 0, y, 0))], 5, -14.5); A.blok(5, -14.5, 2.5);
     const menara = mk([p(cyl(1.3, 2, 5.5, 8), '#F6E9D0', 0, 2.75, 0), p(cone(1.6, 1.5, 8), '#8E2F22', 0, 6.2, 0), p(box(.9, 1.5, .1), '#8A5220', 0, .9, 1.92)]); A.pasang(menara, 17, -14.5); A.blok(17, -14.5, 2.2);
@@ -50,7 +50,7 @@ AREA.ternak = {
     A.pasang([p(box(3, .45, .8), '#8A5220', 0, .22, 0), p(box(2.7, .12, .5), '#5EC1DE', 0, .46, 0)], 17, 7.6);
     [2, 2, 1, 1, 0, 3].forEach((j, i) => { const o = TERNAK[j].m(), x = rnd(PADANG.x1 + 2, PADANG.x2 - 2), z = rnd(PADANG.z1 + 2, PADANG.z2 - 2); o.position.set(x, 0, z); A.o.add(o); const h = { j, o, x, z, w: rnd(0, 4), lon: 0 }; hewan.push(h); A.sentuh({ k: 'hewan' + i, nm: 'ternak peternakan', p: o.position, r: 1.6, s: .8, a: () => 'Elus', f() { h.lon = 1; TERNAK[j].u(); puff(o.position.clone().add(V(0, 1.1, 0)), 5, '#FF6F91', 1); G.sapa(G.badan, `${TERNAK[j].n} yang lucu!`); } }); });
     for (const [x, z] of [[-26, -20], [26, -20], [26, 2], [-26, 20.5], [25.5, 21]]) { const o = mk(G.pohonB(musim)); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
-    A.gerbang({ sisi: 'b', x: -28.4, z: 0, ke: 'desa', tx: 18.4, tz: 0, ry: -PI / 2 });
+    A.gerbang({ sisi: 'b', x: -28.4, z: 0, ke: 'desa', tx: 25.5, tz: 0, ry: -PI / 2 });
     A.tik.push((d) => {
       baling.rotation.z -= d * (G.jam.cuaca ? 1.6 : .7);
       for (const h of hewan) {

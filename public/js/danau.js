@@ -20,7 +20,7 @@ G.tempatPancing = function (A, TITIK, daftar) {
     if (!pancing) {
       if (!G.pakaiTenaga(LELAH.pancing)) return;
       pancing = { i, fase: 'tunggu', t: rnd(1.6, 4.6) }; pelampung.position.set(T.ax, .3, T.az); pelampung.visible = true;
-      G.badan.userData.ayun = 1; tone(700, .25, 'sine', .1, 300); puff(V(T.ax, .3, T.az), 6, '#BFEAF7'); G.catat('memancing'); G.simpanS(); G.segarHUD(); return;
+      G.badan.userData.ayun = 1; (G.bunyi('lempar', .45) || tone(700, .25, 'sine', .1, 300)); puff(V(T.ax, .3, T.az), 6, '#BFEAF7'); G.catat('memancing'); G.simpanS(); G.segarHUD(); return;
     }
     if (pancing.fase != 'gigit') return G.sapaDi(pl, 'Sabar… tunggu pelampungnya bergerak.');
     const j = pilih(); batal(); G.dapat(j); G.badan.userData.ayun = 1; G.lompat(); G.nyanyi(); puff(V(T.ax, .5, T.az), 14, '#BFEAF7');
@@ -35,7 +35,7 @@ G.tempatPancing = function (A, TITIK, daftar) {
     // menjauh dari air: pancing ditarik lagi
     if (Math.hypot(pl.position.x - T.x, pl.position.z - T.z) > 3.4 || !G.bermain) return batal();
     pancing.t -= d;
-    if (pancing.fase == 'tunggu') { pelampung.position.y = .3 + Math.sin(G.t * 3) * .04; if (pancing.t <= 0) { pancing.fase = 'gigit'; pancing.t = 1.8; tone(880, .12, 'square', .12); setTimeout(() => tone(1175, .12, 'square', .12), 110); puff(V(T.ax, .3, T.az), 8, '#FFFFFF'); G.sapaDi(pl, 'Kena! Tarik!'); } }
+    if (pancing.fase == 'tunggu') { pelampung.position.y = .3 + Math.sin(G.t * 3) * .04; if (pancing.t <= 0) { pancing.fase = 'gigit'; pancing.t = 1.8; if (!G.bunyi('gigit', .55)) { tone(880, .12, 'square', .12); setTimeout(() => tone(1175, .12, 'square', .12), 110); } puff(V(T.ax, .3, T.az), 8, '#FFFFFF'); G.sapaDi(pl, 'Kena! Tarik!'); } }
     else { pelampung.position.y = .12 + Math.sin(G.t * 30) * .08; if (pancing.t <= 0) { batal(); G.sapa(G.badan, 'Yah, ikannya lepas. Coba lagi!'); } }
   });
   A.batalPancing = batal;
@@ -63,11 +63,11 @@ AREA.danau = {
     d.receiveShadow = true; A.o.add(d); A.pasang(G.geser(G.pohonB(musim), 0, .6, 0, .8), D.x, D.z - 1.5);
     A.ELI.push({ x: D.x, z: D.z, rx: D.rx + .2, rz: D.rz + .2, kecuali: (x, z) => Math.abs(x + 4) < 1.5 && z > 3.6 && z < 10.8 });
     // dermaga: papan, tiang, dan pembatas supaya tidak jatuh ke air
-    A.pasang([p(box(2.6, .2, 6.6), '#C98443', 0, .32, 0), ...[-2.6, -1.3, 0, 1.3, 2.6].map((z) => p(box(2.6, .21, .1), '#8A5220', 0, .325, z)), ...[-1, 1].flatMap((x) => [-3, 0, 3].map((z) => p(cyl(.12, .12, 1, 8), '#8A5220', x * 1.25, .3, z)))], -4, 7.4);
+    A.pasang([p(box(2.6, .2, 6.6), '#C98443', 0, .32, 0), ...[-2.6, -1.3, 0, 1.3, 2.6].map((z) => p(box(2.6, .21, .1), '#8A5220', 0, .325, z)), ...[-1, 1].flatMap((x) => [-3, 0, 3].map((z) => p(cyl(.12, .12, 1, 8), '#8A5220', x * 1.25, .3, z)))], -4, 7.4); A.titi(-4, 7.4, 2.6, 6.6, .43);
     A.dinding(-4, 3.8, 2.8, .4); A.dinding(-5.45, 6.4, .3, 5.6); A.dinding(-2.55, 6.4, .3, 5.6);
     A.pasang([p(sph(.9, 10, 8), '#E0483A', 0, .25, 0, { s: [.8, .45, 1.6] }), p(box(1, .08, .3), '#FFF6E3', 0, .5, 0)], -.6, 6.4, .4);
     A.dinding(14.4, 1.2, 8, 2.4); A.dinding(26, 1.2, 9, 2.4);
-    A.pasang([p(box(3, .2, 3.8), '#C98443', 0, .3, 0), ...[-1.2, 0, 1.2].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.8), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.8), p(box(.14, .65, .14), '#8A5220', x, .55, 1.8)])], 20, 1.2);
+    A.pasang([p(box(3, .2, 3.8), '#C98443', 0, .3, 0), ...[-1.2, 0, 1.2].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.8), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.8), p(box(.14, .65, .14), '#8A5220', x, .55, 1.8)])], 20, 1.2); A.titi(20, 1.2, 3, 3.8, .41);
     for (const t of [.9, 1.3, 2.6, 2.9, 4.1, 4.4, 5.6]) A.pasang(G.geser(G.gulma(), 0, 0, 0, 1.4), D.x + Math.cos(t) * (D.rx + 1.2), D.z + Math.sin(t) * (D.rz + 1.2));
     G.tempatPancing(A, [{ x: -4, z: 4.8, ax: -4, az: 1.8, tx: -2.95, tz: 5.2 }, { x: -19.5, z: -2, ax: -16.5, az: -2, tx: -19.5, tz: -.4 }, { x: 10.7, z: -5.5, ax: 7.8, az: -4.6, tx: 10.7, tz: -3.9 }], IKAN);
     // pondok pemancing

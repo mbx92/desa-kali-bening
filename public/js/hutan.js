@@ -21,7 +21,7 @@ function segar() {
 }
 function tukang(pesan = 'Halo! Aku bisa memperluas padang rumput di ladangmu.') {
   const B = KANDANG[S.kandang + 1], muat = 4 + 2 * (S.kandang + 1);
-  G.buka('Pondok Tukang Kayu', pesan, [['Padang rumput', [B ? { i: 'kandang', n: `Padang untuk ${muat} ternak`, x: `${B.k} kayu, ${B.b} koin`, off: S.tas.kayu < B.k ? `Kayunya kurang ${B.k - S.tas.kayu}. Tebang pohon di hutan ini.` : G.kurang(B.b), f() { S.tas.kayu -= B.k; S.koin -= B.b; S.kandang++; tone(240, .08, 'square', .12, 160); setTimeout(G.nyanyi, 200); G.catat('perluas padang'); G.ubah(); tukang(`Beres! Sekarang padangmu muat ${G.kapasitas()} ternak.`); } } : { i: 'kandang', n: 'Padang paling luas', x: `Muat ${G.kapasitas()} ternak` }]],
+  G.buka('Pondok Tukang Kayu', pesan, [['Padang rumput', [B ? { i: 'kandang', n: `Padang untuk ${muat} ternak`, x: `${B.k} kayu, ${B.b} koin`, off: S.tas.kayu < B.k ? `Kayunya kurang ${B.k - S.tas.kayu}. Tebang pohon di hutan ini.` : G.kurang(B.b), f() { S.tas.kayu -= B.k; S.koin -= B.b; S.kandang++; (G.bunyi('bangun', .5) || tone(240, .08, 'square', .12, 160)); setTimeout(G.nyanyi, 200); G.catat('perluas padang'); G.ubah(); tukang(`Beres! Sekarang padangmu muat ${G.kapasitas()} ternak.`); } } : { i: 'kandang', n: 'Padang paling luas', x: `Muat ${G.kapasitas()} ternak` }]],
     ['Kayumu', [{ i: 'kayu', n: `Kayu (${S.tas.kayu})`, x: 'Tebang pohon tiap hari' }]]]);
 }
 AREA.hutan = {
@@ -45,12 +45,12 @@ AREA.hutan = {
       const o = mk(G.pohonB(musim)), tunggul = mk(G.tunggul()); o.position.set(x, 0, z); tunggul.position.set(x, 0, z); A.o.add(o, tunggul); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 });
       pohon.push(A.sentuh({ k: 'tebang' + i, nm: 'tebang pohon', p: V(x, 1.5, z), r: 1.8, s: 1.2, o, tunggul, sw: 0, a: () => (S.tebang >> i & 1 ? '' : 'Tebang'), f() {
         if (!G.pakaiTenaga(LELAH.kapak)) return;
-        pukul[i] = (pukul[i] || 0) + 1; this.sw = 1; G.badan.userData.ayun = 1; tone(200, .08, 'square', .12, 120); puff(V(x, 1.2, z), 6, '#E3BE87'); G.aksi(5, 'tebang' + i);
+        pukul[i] = (pukul[i] || 0) + 1; this.sw = 1; G.badan.userData.ayun = 1; (G.bunyi('kapak', .5, .93 + Math.random() * .14) || tone(200, .08, 'square', .12, 120)); puff(V(x, 1.2, z), 6, '#E3BE87'); G.aksi(5, 'tebang' + i);
         if (pukul[i] >= 3) { delete pukul[i]; S.tebang |= 1 << i; for (let n = 0; n < 3; n++) G.jatuhkan(x, z, 'kayu'); puff(V(x, 2.6, z), 18, W.daun[0], 1); G.nyanyi(); G.catat('menebang pohon'); G.ubah(); } else { G.simpanS(); G.segarHUD(); G.sapa(G.badan, `Dak! ${3 - pukul[i]} kali lagi.`); }
       }, ef() { this.sw = 1; } }));
     });
     // tempat memungut
-    PUNGUT.forEach(([x, z], i) => A.sentuh({ k: 'pungut' + i, nm: 'memungut', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (hasilDi(i) ? 'Pungut' : ''), f() { const j = hasilDi(i); if (!j) return; S.pungut |= 1 << i; G.dapat(j); tone(520, .12, 'triangle', .16, 780); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
+    PUNGUT.forEach(([x, z], i) => A.sentuh({ k: 'pungut' + i, nm: 'memungut', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (hasilDi(i) ? 'Pungut' : ''), f() { const j = hasilDi(i); if (!j) return; S.pungut |= 1 << i; G.dapat(j); (G.bunyi('pungut', .45, .90 + Math.random() * .20) || tone(520, .12, 'triangle', .16, 780)); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
     // pondok tukang kayu
     A.gedung(G.gedung(7, 5, { atap: '#7A5A34', dinding: '#C9A06A', jendela: [-2.2], pintu: 1.4, cerobong: -2 }), 10, -14.6, 7, 5, [-2.2]);
     A.pasang([[0, .25, 0], [.55, .25, 0], [.27, .7, 0]].flatMap((b) => [p(cyl(.26, .26, 2.2, 10), '#A8703C', ...b, { r: [PI / 2, 0, 0] }), p(cyl(.2, .2, 2.22, 10), '#E8C898', ...b, { r: [PI / 2, 0, 0] })]), 15.5, -10.5, .4); A.blok(15.7, -10.5, 1.3);
