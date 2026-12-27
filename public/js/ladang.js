@@ -5,13 +5,13 @@
 const { K, $, PI, rnd, clamp, V, scene, p, mk, buang, geser, puff, kucur, tone, S, JB, BARANG, TANAMAN, TERNAK, BIAYA, LELAH, HIASAN, box, cyl, sph, cone, AREA } = G;
 const N = K.KOLOM * K.BARIS, pl = G.pl;
 // letak benda di ladang (utara = z negatif)
-const RUMAH = { x: -20, z: -16 }, KIRIM = { x: -14, z: -12.6 }, KOLAM = { x: -22, z: 6 }, PADANG = { x1: 12, x2: 27, z1: 5.5, z2: 18.5 }, HALAMAN = { x: -17.4, z: -12.4 };
+const RUMAH = { x: -20, z: -16 }, KIRIM = { x: -14, z: -12.6 }, KOLAM = { x: -22, z: 6 }, KANDANG = { x: 16, z: -4.6 }, PADANG = { x1: 12, x2: 27, z1: 5.5, z2: 18.5 }, HALAMAN = { x: -17.4, z: -12.4 }, PAPAN = { x: -16.1, z: -13.1 };
 const PX = (i) => -11 + (i % K.KOLOM) * K.JARAK, PZ = (i) => -2 + Math.floor(i / K.KOLOM) * K.JARAK;
 const POHON = [[-25, 15, 1], [-20, 18.5, 1], [-15, 16, 1], [-27, -5, 0], [8, -19, 0], [26, -19, 0]]; // x, z, 1 = pohon buah
 const JAUH = V(999, 0, 999);
 
-let A = null, D = null, js = {}, bagianG = {}, hewan = [], pukul = {}, pohon = [], kucing = null, rumahBox = null, rumahRedup = null;
-const isiLadang = () => (G.pemilik ? (G.teman.get(G.pemilik) || {}).ladang || null : G.ladangku());
+let A = null, D = null, js = {}, bagianG = {}, hewan = [], pukul = {}, pohon = [], kucing = null, rumahBox = null, rumahRedup = null, pintuRumah = null;
+const isiLadang = G.isiLadang = () => (G.pemilik ? (G.teman.get(G.pemilik) || {}).ladang || null : G.ladangku());
 
 // ---- bagian yang berubah: digambar ulang hanya kalau isinya berbeda
 function bagian(k, isi, buat) {
@@ -37,13 +37,13 @@ G.segarLadang = function () {
     const a = G.rumahku(o.r), s = (o.r[1] + 1) / (K.PALU + 1); a.scale.y *= s; a.position.set(RUMAH.x, 0, RUMAH.z); g.add(a);
     if (o.r[1] < K.PALU) g.add(mk([...[-3.6, 3.6].flatMap((x) => [p(cyl(.07, .07, 3.4, 6), '#C98443', RUMAH.x + x, 1.7, RUMAH.z + 2.6), p(cyl(.07, .07, 3.4, 6), '#C98443', RUMAH.x + x, 1.7, RUMAH.z - 2)]), p(box(7.4, .1, .4), '#E3BE87', RUMAH.x, 1.5, RUMAH.z + 2.6), p(box(7.4, .1, .4), '#E3BE87', RUMAH.x, 2.9, RUMAH.z + 2.6)]));
     rumahRedup.o = g;
-  })) { const l = o.r[0]; rumahBox.w = l < 2 ? 2.3 : 3.5; rumahBox.d = l < 2 ? 1.8 : 2.4; }
+  })) { const l = o.r[0]; rumahBox.w = l < 2 ? 2.3 : 3.5; rumahBox.d = l < 2 ? 1.8 : 2.4; const [x, z] = G.depanRumah(); pintuRumah.x = x; pintuRumah.z = z - 1.5; }
   bagian('petak', o.p, (g) => gambarPetak(g, o.p));
   bagian('hias', o.h, (g) => { A.CIR = A.CIR.filter((c) => !c.hias); for (const [j, x, z] of o.h) { const a = HIASAN[j].m(); a.position.set(HALAMAN.x + x, 0, HALAMAN.z + z); g.add(a); if (HIASAN[j].r) A.CIR.push({ x: HALAMAN.x + x, z: HALAMAN.z + z, r: HIASAN[j].r, hias: 1 }); } });
   if (bagian('ternak', o.t.map((a) => a[0]), (g) => {
     hewan = o.t.map(([j]) => { const b = TERNAK[j].m(), x = rnd(PADANG.x1 + 1.5, PADANG.x2 - 1.5), z = rnd(PADANG.z1 + 1.5, PADANG.z2 - 1.5); b.position.set(x, 0, z); b.rotation.y = rnd(0, 6); g.add(b); return { j, o: b, x, z, w: rnd(0, 3), s: -1, tanda: null, lon: 0 }; });
   }) && !o.t.length) hewan = [];
-  o.t.forEach(([j, s], i) => { const h = hewan[i]; if (!h || h.s == s) return; h.s = s; if (h.tanda) { bagianG.ternak.remove(h.tanda); buang(h.tanda); } h.tanda = s == 1 ? null : s ? BARANG[TERNAK[j].j].m() : G.jerami(); if (h.tanda) bagianG.ternak.add(h.tanda); });
+  o.t.forEach(([, s], i) => G.tandaTernak(hewan[i], s, bagianG.ternak));
 };
 
 // ---- petak: nama aksi dan pekerjaannya
@@ -115,10 +115,14 @@ function bukaRumah(pesan = 'Rumah dan halaman ini milikmu.') {
   isi.push(['Hiasan halaman', [...HIASAN.map((a, j) => ({ i: 'hias' + j, n: a.n, x: `${a.b} koin`, off: S.hias.length >= K.MAKS_HIAS ? 'Halamanmu sudah penuh hiasan.' : G.kurang(a.b), f() { G.tutup(); mulaiTaruh(j); } })), ...(S.hias.length ? [{ i: 'angkat', n: 'Angkat hiasan', x: 'Koin kembali', f() { G.tutup(); mulaiTaruh(-1); } }] : [])]]);
   G.buka('Rumahku', pesan, isi);
 }
+// titik di depan pintu rumah (letak pintunya bergeser saat rumah diperbesar) dan di depan pintu kandang
+G.depanRumah = () => { const o = isiLadang(), l = o ? o.r[0] : 1; return [RUMAH.x - (l < 2 ? .8 : 0), RUMAH.z + (l < 2 ? 3.9 : 4.5)]; };
+G.depanKandang = () => [KANDANG.x, KANDANG.z + 4.8];
+const rumahJadi = () => { const o = isiLadang(); return !!o && o.r[1] >= K.PALU; };
 function sentuhRumah() {
+  if (rumahJadi()) return G.masukRuang('rumah');
   if (G.pemilik) return G.sapa(G.badan, `Ini rumah ${(G.teman.get(G.pemilik) || {}).nama || 'temanku'}!`);
   const r = S.rumah;
-  if (r[1] >= K.PALU) return bukaRumah();
   r[1]++; ayun(); if (!G.bunyi('bangun', .5)) { tone(240, .07, 'square', .12, 160); setTimeout(() => tone(520, .06, 'square', .06), 60); } puff(V(RUMAH.x, 1.5, RUMAH.z + 2.4), 8, '#E3BE87'); G.lompat(); G.catat('memalu'); G.ubah();
   if (r[1] == K.PALU) { G.nyanyi(); puff(V(RUMAH.x, 3, RUMAH.z), 24, '#FFC94A'); G.sapa(G.badan, 'Wah, rumahku makin besar!'); } else G.sapa(G.badan, `Tok tok! ${K.PALU - r[1]} kali lagi.`);
 }
@@ -160,9 +164,13 @@ G.taruhSini = function () {
 };
 
 // ---- ternak
-function aksiTernak(i) { const h = hewan[i]; if (!h) return ''; if (G.pemilik) return 'Elus'; const a = S.ternak[i]; return !a ? '' : a[3] ? 'Petik' : !a[1] ? 'Pakan' : !a[4] ? 'Elus' : ''; }
-function kerjaTernak(i) {
-  const h = hewan[i]; if (!h) return; const T = TERNAK[h.j], atas = h.o.position.clone().add(V(0, 1.1, 0)); h.lon = 1; T.u();
+// hw: ternak yang tampil, di padang rumput atau di dalam kandang (dalam.js)
+G.tandaTernak = function (h, s, grup) { if (!h || h.s == s) return; h.s = s; if (h.tanda) { grup.remove(h.tanda); buang(h.tanda); } h.tanda = s == 1 ? null : s ? BARANG[TERNAK[h.j].j].m() : G.jerami(); if (h.tanda) grup.add(h.tanda); };
+G.goyangTanda = function (h) { if (h.tanda) { h.tanda.position.set(h.o.position.x, [1.15, 1.35, 1.75, 1.2][h.j] + Math.sin(G.t * 3 + h.x) * .08, h.o.position.z); h.tanda.rotation.y = G.t * 1.5; } };
+G.aksiTernak = aksiTernak; G.kerjaTernak = kerjaTernak;
+function aksiTernak(i, hw = hewan) { const h = hw[i]; if (!h) return ''; if (G.pemilik) return 'Elus'; const a = S.ternak[i]; return !a ? '' : a[3] ? 'Petik' : !a[1] ? 'Pakan' : !a[4] ? 'Elus' : ''; }
+function kerjaTernak(i, hw = hewan) {
+  const h = hw[i]; if (!h) return; const T = TERNAK[h.j], atas = h.o.position.clone().add(V(0, 1.1, 0)); h.lon = 1; T.u();
   if (G.pemilik) { puff(atas, 5, '#FF6F91', 1); G.aksi(7, G.pemilik + ':' + i); return G.sapa(G.badan, `${T.n} yang lucu!`); }
   const a = S.ternak[i];
   if (a[3]) { const n = a[2] >= 60 ? 2 : 1; G.dapat(T.j, n); a[3] = 0; G.lompat(); G.bunyiKoin(); G.catat('ambil ' + BARANG[T.j].n.toLowerCase()); G.sapa(G.badan, n > 1 ? `Dapat ${n} ${BARANG[T.j].n.toLowerCase()}! ${T.n}ku senang.` : `Dapat ${BARANG[T.j].n.toLowerCase()}!`); }
@@ -177,6 +185,7 @@ G.bantuan = function (k, i) {
 };
 
 // ===== MEMBANGUN AREA =====
+const pintuKandang = () => [p(box(2.7, 2.6, .1), '#FFF6E3', 0, 1.6, 2.53), ...[-.64, .64].flatMap((x) => [p(box(1.18, 2.36, .12), '#A82E22', x, 1.6, 2.55), ...[-1, 1].map((i) => p(box(.12, 2.4, .05), '#FFF6E3', x, 1.6, 2.63, { r: [0, 0, i * .43] })), p(sph(.07, 8, 6), '#FFC94A', x * .3, 1.5, 2.67)]), p(box(3, .16, .8), '#D9CDB8', 0, .08, 3)];
 AREA.ladang = {
   nama: 'Ladangku', hw: 30, hd: 24,
   bangun(a, musim) {
@@ -195,10 +204,18 @@ AREA.ladang = {
     A.sentuh({ k: 'kolam', nm: 'isi air', p: V(KOLAM.x + 2.9, .3, KOLAM.z - 2.4), r: 2.6, s: 1.4, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(this.p); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // rumah (digambar ulang saat berubah), gudang, kandang
     rumahBox = A.dinding(RUMAH.x, RUMAH.z, 4.6, 3.6); rumahRedup = { o: new THREE.Group(), x: RUMAH.x, z: RUMAH.z, hw: 5 }; A.redup.push(rumahRedup);
-    A.sentuh({ k: 'rumahku', nm: 'rumahku', p: V(RUMAH.x, 1, RUMAH.z + 3.2), r: 2.2, s: 1.8, a: () => (G.pemilik ? 'Lihat' : S.rumah[1] < K.PALU ? 'Palu' : 'Rumah'), f: sentuhRumah });
+    A.sentuh({ k: 'rumahku', nm: 'rumahku', p: V(RUMAH.x, 1, RUMAH.z + 3.2), r: 2.2, s: 1.8, a: () => (rumahJadi() ? 'Masuk' : G.pemilik ? 'Lihat' : 'Palu'), f: sentuhRumah });
+    // berjalan ke pintunya juga masuk, seperti gerbang. Letaknya disetel segarLadang().
+    A.pintu.push(pintuRumah = { x: RUMAH.x, z: RUMAH.z + 3, r: .6, siap: true, f() { if (rumahJadi() && !G.taruh) G.masukRuang('rumah'); } });
+    // papan di samping rumah: memperbesar, mengecat, dan menghias halaman
+    A.pasang(G.papanB('#FFE3A0'), PAPAN.x, PAPAN.z); A.pasang([p(G.PRISMA, '#C9523A', 0, 1.18, 0, { r: [0, 0, PI / 2], s: [.13, .1, .24] }), p(box(.26, .22, .1), '#8A5A34', 0, 1.02, 0)], PAPAN.x, PAPAN.z + .04); A.blok(PAPAN.x, PAPAN.z, .3);
+    A.sentuh({ k: 'papanRumah', nm: 'papan rumah', p: V(PAPAN.x, .9, PAPAN.z + .3), r: 1.5, s: .9, a: () => (G.pemilik ? '' : 'Rumah'), f: () => bukaRumah() });
     A.gedung(G.gedung(4, 3, { h: 2.2, atap: '#9A7A52', dinding: '#D9B98A' }), -8, -17, 4, 3);
     A.gedung(G.gedung(5, 3.4, { h: 2, atap: '#E0C068', dinding: '#F6E9D0', pintu: -1.2, jendela: [1.2] }), 16, -16, 5, 3.4, [1.2]);
-    A.gedung(G.gedung(7.4, 5, { h: 3, atap: '#8E2F22', dinding: '#C9382A', kayu: '#FFF6E3', jendela: [-2.5, 2.5], tinggiAtap: 2.2 }), 16, -4.6, 7.4, 5, [-2.5, 2.5]);
+    // kandang berpintu ganda, bisa dimasuki
+    A.gedung([...G.gedung(7.4, 5, { h: 3, atap: '#8E2F22', dinding: '#C9382A', kayu: '#FFF6E3', pintu: false, jendela: [-2.6, 2.6], tinggiAtap: 2.2 }), ...pintuKandang()], KANDANG.x, KANDANG.z, 7.4, 5, [-2.6, 2.6]);
+    A.sentuh({ k: 'kandangku', nm: 'kandang', p: V(KANDANG.x, 1, KANDANG.z + 3.3), r: 2, s: 1.8, a: () => 'Masuk', f: () => G.masukRuang('kandang') });
+    A.pintu.push({ x: KANDANG.x, z: KANDANG.z + 3.3, r: .6, siap: true, f() { if (!G.taruh) G.masukRuang('kandang'); } });
     // kotak kirim
     A.pasang(G.kotakKirimB(), KIRIM.x, KIRIM.z); A.dinding(KIRIM.x, KIRIM.z, 1.6, 1.1);
     A.sentuh({ k: 'kirim', nm: 'kotak kirim', p: V(KIRIM.x, .9, KIRIM.z + .4), r: 2, s: 1.2, a: () => (G.pemilik ? '' : 'Kirim'), f: () => bukaKirim() });
@@ -239,7 +256,7 @@ function tik(d) {
     const x = h.x - o.position.x, z = h.z - o.position.z, n = Math.hypot(x, z);
     if (n > .1) { const k = Math.min(n, d * .8); o.position.x += x / n * k; o.position.z += z / n * k; let a = Math.atan2(x, z) - o.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.rotation.y += a * Math.min(1, d * 5); }
     o.position.y = (n > .1 ? Math.abs(Math.sin(t * 9)) * .05 : 0) + Math.sin(h.lon * PI) * .5;
-    if (h.tanda) { h.tanda.position.set(o.position.x, [1.15, 1.35, 1.75, 1.2][h.j] + Math.sin(t * 3 + h.x) * .08, o.position.z); h.tanda.rotation.y = t * 1.5; }
+    G.goyangTanda(h);
   }
   for (const a of pohon) { a.sw = Math.max(0, a.sw - d); a.o.rotation.z = Math.sin(t * 26) * a.sw * .06; }
   if (kucing) {

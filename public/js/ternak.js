@@ -8,7 +8,7 @@ const PADANG = { x1: -16, x2: 22, z1: 6, z2: 20 };
 // ---- kuda tunggangan: tombol Kuda di layar menaikkan dan menurunkan pemain
 let kudaO = null; G.naik = false;
 G.naikKuda = function (y) {
-  y = !!y && !!S.kuda && G.bermain; if (y === G.naik) return; G.naik = y;
+  y = !!y && !!S.kuda && G.bermain && !(G.kini && G.kini.def.ruang); if (y === G.naik) return; G.naik = y;
   if (y) { kudaO = G.kuda(); kudaO.scale.setScalar(1.3); pl.add(kudaO); (G.bunyi('kuda', .4) || tone(300, .35, 'sawtooth', .07, 520)); } else if (kudaO) { pl.remove(kudaO); buang(kudaO); kudaO = null; }
   G.badan.userData.naik = y ? 1 : 0; puff(pl.position.clone().add(V(0, .6, 0)), 10, '#E3BE87'); G.catat(y ? 'naik kuda' : 'turun kuda'); G.kirim(true); G.segarHUD();
 };

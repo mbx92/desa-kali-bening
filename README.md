@@ -59,9 +59,10 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Kotak kirim:** masukkan hasil panen dan ternak. Koinnya datang besok pagi.
 - **Tenaga:** memakai alat mengurangi tenaga. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
-- **Tidur:** sentuh rumah, lalu pilih Tidur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
+- **Tidur:** masuk ke rumah, lalu sentuh kasur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.
-- **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias.
+- **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias. Semuanya lewat papan di samping rumah.
+- **Masuk bangunan:** rumah dan kandang merah di ladang bisa dimasuki lewat pintunya, juga milik teman yang dikunjungi. Ruang dalam rumah membesar mengikuti tingkatnya. Di kandang, ternak bisa diberi makan, dielus, dan diambil hasilnya. Keluar lewat keset di pintu.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).
 - **Gotong royong:** semua pemain menyumbang kayu, batu, dan koin di Balai Desa. Ada dua proyek: air mancur alun-alun, dan jembatan yang membuka jalan ke Peternakan.
 - **Hutan** (gerbang utara ladang): tebang pohon untuk kayu (sekali sehari tiap pohon), pungut jamur, beri, bunga, atau kenari sesuai musim. Pak Wira si tukang kayu memperluas padang rumput sampai muat 8 ternak.
@@ -108,6 +109,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area
   - `ladang.js`: Ladangku
+  - `dalam.js`: bagian dalam rumah dan kandang
   - `desa.js`: desa dan toko-tokonya
   - `hutan.js`, `danau.js`, `ternak.js`: Hutan, Danau, Peternakan (dan kuda tunggangan)
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai

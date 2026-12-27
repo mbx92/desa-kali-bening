@@ -104,7 +104,7 @@ const nyanyi = () => bunyi('berhasil', .4) || [587, 740, 880].forEach((f, i) => 
 const SFX = ['koin', 'cangkul', 'siram', 'petik', 'tanam', 'sabit', 'kapak', 'palu', 'bangun', 'tempa', 'pohon', 'air', 'pungut', 'makan', 'lempar', 'gigit',
   'ayam', 'domba', 'sapi', 'bebek', 'kucing', 'kuda', 'pindah', 'berhasil', 'tolak', 'rendam', 'tidur', 'pagi'];
 // area -> lagu (audio/lagu) dan area -> suara suasana (audio/suasana). Malam hari semua area luar memakai lagu 'malam'.
-const LAGU = { ladang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
+const LAGU = { ladang: 'ladang', rumah: 'ladang', kandang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
 const SUASANA = { pantai: 'ombak', terjun: 'airterjun' };
 const VOL_LAGU = .3, VOL_SUASANA = .3, rekam = {};
 const muatAudio = (f) => fetch(f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => new Promise((ok, gagal) => konteks().decodeAudioData(b, ok, gagal)));

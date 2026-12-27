@@ -96,6 +96,8 @@ function tikWaktu(d) {
   // di dalam tambang: gelap, tanpa langit dan tanpa hujan
   const dalam = !!G.kini && G.kini.def.dalam;
   if (dalam) { scene.background.copy(GUA); scene.fog.color.copy(GUA); hemi.intensity = 1.25; sun.intensity = .9; LAMP.emissiveIntensity = .8; halo.opacity = .3; }
+  // di dalam rumah dan kandang: terang dan hangat, sedikit meredup saat malam
+  if (dalam && G.kini.def.ruang) { hemi.color.set('#FFF3E0'); hemi.intensity = 1.75 - mal * .35; sun.intensity = 1.9 - mal * .9; halo.opacity = .12 + mal * .2; G.tikRuang(mal, G.hujanK); }
   G.tikLangit(mal, G.hujanK, dalam);
   if (hujan && !G.masak && !dalam) { const salju = G.musim() == 3, n = G.calm.matches ? 12 : 55; if (Math.random() < d * n) for (let i = 0; i < 2; i++) part(pl.position.x + rnd(-13, 13), 9, pl.position.z + rnd(-12, 5), salju ? rnd(-.4, .4) : 0, salju ? -2.2 : -15, 0, salju ? 4 : .62, salju ? '#FFFFFF' : '#BFE3F2', salju ? 1 : .55, 0); }
 }
@@ -126,15 +128,20 @@ function buatArea(id) {
   def.bangun(A, G.musim()); return A;
 }
 let pindahT = 0;
+// g.r: jarak yang memicu pintu (gerbang area 1.5). Pintu aktif lagi setelah pemain menjauh sejauh ini
+const jauhPintu = (g) => (g.r ? g.r + .5 : 2.6);
+// area yang punya pemilik: ladang, serta rumah dan kandang di dalamnya
+G.milik = (id) => id == 'ladang' || !!AREA[id].ruang;
 G.sedangPindah = () => pindahT > 0;
 // pindah ke area lain. o.pemilik: ladang teman, o.cepat: tanpa layar gelap
 G.pindah = function (id, x, z, o = {}) {
   const jalan = () => {
     if (G.kini) { scene.remove(G.kini.o); if (G.kini.def.keluar) G.kini.def.keluar(G.kini); if (G.kini.usang) buang(G.kini.o); }
+    G.pemilik = G.milik(id) ? o.pemilik || null : null;
     let A = jadi[id]; if (!A || A.musim !== G.musim()) { if (A) buang(A.o); A = jadi[id] = buatArea(id); }
-    G.kini = A; G.pemilik = id == 'ladang' ? o.pemilik || null : null; scene.add(A.o);
+    G.kini = A; scene.add(A.o);
     pl.position.set(x, 0, z); pl.rotation.y = o.ry == null ? PI : o.ry; G.tj = G.hold = null;
-    for (const g of A.pintu) g.siap = Math.hypot(g.x - x, g.z - z) > 2.6;
+    for (const g of A.pintu) g.siap = Math.hypot(g.x - x, g.z - z) > jauhPintu(g);
     if (A.def.masuk) A.def.masuk(A);
     G.isiBawa(); G.segarLadang(); G.segarHUD(); G.kamera(0, true); G.kirim(true);
   };
@@ -171,7 +178,7 @@ G.tikArea = function (d) {
   const A = G.kini; if (!A) return; pindahT = Math.max(0, pindahT - d);
   // tokoh naik ke atas papan jembatan atau dermaga, bukan menembusnya
   pl.position.y += (G.tinggi(pl.position.x, pl.position.z) - pl.position.y) * Math.min(1, d * 14);
-  if (G.bermain && !G.panel && !G.terlelap && pindahT <= 0) for (const g of A.pintu) { const n = Math.hypot(g.x - pl.position.x, g.z - pl.position.z); if (!g.siap) { if (n > 2.6) g.siap = true; } else if (n < 1.5) { g.siap = false; g.f(); break; } }
+  if (G.bermain && !G.panel && !G.terlelap && pindahT <= 0) for (const g of A.pintu) { const n = Math.hypot(g.x - pl.position.x, g.z - pl.position.z); if (!g.siap) { if (n > jauhPintu(g)) g.siap = true; } else if (n < (g.r || 1.5)) { g.siap = false; g.f(); break; } }
   for (const a of A.redup) { const z = a.z - pl.position.z, k = G.bermain && z > .6 && z < 12 && Math.abs(a.x - pl.position.x) < a.hw ? .3 : 1; a.o.scale.y += (k - a.o.scale.y) * Math.min(1, d * 6); }
   for (const f of A.tik) f(d);
 };
