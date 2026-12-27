@@ -78,6 +78,10 @@ Semua area sudah terbuka. Yang menyusul di tahap berikutnya: warga desa yang bis
 
 Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap dengan salinan databasenya. Versi yang lebih lama ada di folder `cadangan/` lainnya.
 
+## Mutu grafis
+
+Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur dimatikan, lalu bayangan. Motion blur juga mati kalau perangkat meminta gerakan dikurangi (*reduce motion*).
+
 ## Kalau HP tidak bisa membuka
 
 - **Firewall Mac:** kalau muncul pertanyaan izin koneksi masuk untuk `node`, pilih Allow. Cek juga di System Settings > Network > Firewall.
@@ -97,6 +101,9 @@ Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap 
 - `alat/`: skrip untuk menyusun dan memotong rekaman narator
 - `public/js/`: permainannya, dimuat berurutan:
   - `inti.js`: layar 3D, pembuat bentuk, suara (angka tuning di bagian atas)
+  - `prosedural.js`: pohon, batu, tebing, bukit, tepi air, jalan, dan rumput yang dihitung dari benih (benih sama, bentuk sama di semua perangkat)
+  - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
+  - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area

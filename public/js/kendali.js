@@ -110,16 +110,16 @@ G.kamera = function (d, j) {
   const po = cam.aspect < 1;
   if (!G.bermain) { pl.rotation.y = Math.sin(G.t * .7) * .45; if (po) { cp.set(pl.position.x, 2.1, pl.position.z + 6.6); cl.set(pl.position.x, .05, pl.position.z); } else { const x = pl.position.x + 1.75 * Math.min(1.4, cam.aspect / 1.9); cp.set(x, 1.7, pl.position.z + 5.2); cl.set(x, 1.1, pl.position.z); } }
   else { const k = po ? 1.18 : 1; cp.set(pl.position.x, K.KAMERA.y * k, pl.position.z + K.KAMERA.z * k); cl.set(pl.position.x, 1.1, pl.position.z - 1.6); }
-  const a = j ? 1 : 1 - Math.exp(-d * (G.bermain ? 4.5 : 6)); cam.position.lerp(cp, a); look.lerp(cl, a); cam.lookAt(look); sun.position.set(look.x + 9, 19, look.z + 9); sun.target.position.copy(look);
+  const a = j ? 1 : 1 - Math.exp(-d * (G.bermain ? 4.5 : 6)); cam.position.lerp(cp, a); look.lerp(cl, a); cam.lookAt(look); sun.position.copy(G.arahSurya).add(look).setY(G.arahSurya.y); sun.target.position.copy(look);
 };
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; G.kirim(); if (G.masak) return;
   const n = window.CEPAT || 1, d = clamp(raw, 0, .05); for (let k = 0; k < n; k++) langkah(d); G.kamera(d);
   const sp = G.sp;
   if (sp) { sp.t -= d; const s = layar(sp.o.position, sp.o === pl ? 2.35 : sp.o.userData.tinggi || 1.3); $('sapa').style.left = clamp(s.x, 120, innerWidth - 120) + 'px'; $('sapa').style.top = clamp(s.y, 120, innerHeight) + 'px'; if (sp.t < 0) { G.sp = null; $('sapa').hidden = true; } }
-  R.render(scene, cam);
-  // perangkat lambat: bayangan dimatikan supaya tetap lancar
-  slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && R.shadowMap.enabled) { R.shadowMap.enabled = false; TM.needsUpdate = LAMP.needsUpdate = true; R.setPixelRatio(1); }
+  G.gambar(d * n);
+  // perangkat lambat: motion blur dimatikan dulu, lalu bayangan dan pantulan langit, supaya tetap lancar
+  slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && G.mutu > 0) { slow = 0; if (--G.mutu == 0) { R.shadowMap.enabled = false; TM.needsUpdate = LAMP.needsUpdate = true; } R.setPixelRatio(1); }
 }
 G.mulaiPutaran = () => requestAnimationFrame(frame);
 G.lihatUji = () => ({ sasaran: sasaran && sasaran.k, aksi: aksiKini, an: { ...AN }, tj: !!G.tj });

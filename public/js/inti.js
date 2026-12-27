@@ -31,10 +31,9 @@ const hemi = new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.7), sun = new THR
 scene.add(hemi, sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
-const gm = new THREE.DataTexture(new Uint8Array([130, 200, 255]), 3, 1, THREE.RedFormat); gm.needsUpdate = true;
-const TM = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gm, side: THREE.DoubleSide });
+const TM = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }); // teksturnya dipasang di bahan.js
 const GLOW = new THREE.MeshBasicMaterial({ color: '#7FB6C9' });   // kaca jendela, menyala kuning saat malam
-const LAMP = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gm, emissive: '#FF3A1C', emissiveIntensity: .05 });
+const LAMP = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#FF8A30', emissiveIntensity: .05 });
 Object.assign(G, { R, scene, cam, hemi, sun, TM, GLOW, LAMP });
 
 // ---- pembuat bentuk: banyak potongan digabung jadi satu mesh
@@ -43,23 +42,36 @@ const sph = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), cone = (r,
 const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10), tor = (r, t, a = PI * 2) => new THREE.TorusGeometry(r, t, 6, 16, a);
 // prisma segitiga untuk atap pelana: puncak di +x, panjang di sumbu y. Lihat gedung() di model.js.
 const PRISMA = new THREE.CylinderGeometry(1, 1, 1, 3, 1, false, PI / 2).toNonIndexed(); PRISMA.computeVertexNormals();
-const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1] });
+const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m });
 // menggeser dan memperbesar sekumpulan potongan (untuk menaruh model kecil di dalam mesh besar)
 const geser = (parts, x, y, z, k = 1) => parts.map((a) => ({ ...a, x: a.x * k + x, y: a.y * k + y, z: a.z * k + z, s: a.s.map((v) => v * k) }));
+// tiap potongan juga membawa bahan PBR (a.m, atau ditebak dari warnanya) dan letak teksturnya; lihat bahan.js
 function mk(parts, mat = TM, sh = true) {
-  const P = [], N = [], C = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
-  for (const a of parts) {
-    const g = a.g.index ? a.g.toNonIndexed() : a.g.clone();
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), gs = parts.map((a) => (a.g.index ? a.g.toNonIndexed() : a.g.clone()));
+  const T = gs.reduce((n, g) => n + g.attributes.position.count, 0), P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), U = new Float32Array(T * 2), M = new Float32Array(T); let k = 0;
+  parts.forEach((a, i) => {
+    const g = gs[i], n = g.attributes.position.count, bh = a.m == null ? G.bahanWarna(a.c) : a.m;
+    letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
     m.compose(V(a.x, a.y, a.z), q.setFromEuler(new THREE.Euler(...a.r)), V(...a.s)); g.applyMatrix4(m); c.set(a.c);
-    const n = g.attributes.position.count;
-    for (const v of g.attributes.position.array) P.push(v);
-    for (const v of g.attributes.normal.array) N.push(v);
-    for (let i = 0; i < n; i++) C.push(c.r, c.g, c.b);
-    g.dispose();
-  }
-  const B = new THREE.BufferGeometry();
-  B.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); B.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3);
+    const w = g.attributes.color; // bentuk prosedural membawa warnanya sendiri, dikalikan warna potongan
+    for (let v = 0, o = k * 3; v < n; v++, o += 3) { C[o] = w ? c.r * w.getX(v) : c.r; C[o + 1] = w ? c.g * w.getY(v) : c.g; C[o + 2] = w ? c.b * w.getZ(v) : c.b; }
+    k += n; g.dispose();
+  });
+  const B = new THREE.BufferGeometry(), isi = (n, a, u) => B.setAttribute(n, new THREE.BufferAttribute(a, u));
+  isi('position', P, 3); isi('normal', N, 3); isi('color', C, 3); isi('uvB', U, 2); isi('bahan', M, 1);
   const o = new THREE.Mesh(B, mat); o.castShadow = o.receiveShadow = sh; return o;
+}
+// letak tekstur tiap segitiga: diproyeksikan dari sisi yang paling dihadapinya. Serat kayu dan genting mengikuti sisi terpanjang.
+function letakTekstur(X, a, bh, U, k) {
+  const s = a.s, ul = G.ULANG[bh], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
+  if (bh == 3 || bh == 6) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
+  for (let i = 0; i < X.length; i += 9, k += 6) {
+    const t = (v, j) => X[i + v * 3 + j] * s[j], ax = t(1, 0) - t(0, 0), ay = t(1, 1) - t(0, 1), az = t(1, 2) - t(0, 2), bx = t(2, 0) - t(0, 0), by = t(2, 1) - t(0, 1), bz = t(2, 2) - t(0, 2);
+    const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
+    let u = nx > ny && nx > nz ? 2 : 0, w = ny >= nx && ny >= nz ? 2 : 1; if (w == pj) [u, w] = [w, u];
+    for (let v = 0; v < 3; v++) { U[k + v * 2] = (t(v, u) + gx) * ul; U[k + v * 2 + 1] = (t(v, w) + gy) * ul; }
+  }
 }
 const buang = (o) => o.traverse((a) => a.geometry && a.geometry.dispose());
 Object.assign(G, { box, cyl, sph, cone, cap, tor, PRISMA, p, geser, mk, buang });

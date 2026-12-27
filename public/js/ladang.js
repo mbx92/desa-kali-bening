@@ -25,7 +25,7 @@ function gambarPetak(g, pt) {
   pt.forEach(([t, c, st, air], i) => {
     const x = PX(i), z = PZ(i);
     if (t == 1 || c >= 0) q.push(p(box(1.8, .12, 1.8), air ? '#7A5230' : '#B07A4A', x, .06, z));
-    if (t == 2) q.push(...geser(G.gulma(), x, 0, z)); else if (t == 3) q.push(...geser(G.batuBesar(), x, 0, z)); else if (t == 4) q.push(...geser(G.tunggul(), x, 0, z));
+    if (t == 2) q.push(...geser(G.gulma(), x, 0, z)); else if (t == 3) q.push(...geser(G.batuBesar(G.benih(x, z)), x, 0, z)); else if (t == 4) q.push(...geser(G.tunggul(), x, 0, z));
     if (c >= 0) q.push(...geser(st == 1 ? G.tunas() : st == 2 ? G.tanamanMuda() : BARANG[TANAMAN[c].j].b(), x, .12, z, st == 3 ? 1.6 : 1.1));
   });
   if (q.length) g.add(mk(q));
@@ -182,7 +182,7 @@ AREA.ladang = {
   bangun(a, musim) {
     A = a; js = {}; bagianG = {}; hewan = []; pukul = {}; pohon = [];
     const W = G.WARNA[musim];
-    G.tanah(A, [[1.6, -10, 44.8, 2.4], [24, -5, 2.4, 12.4], [27, 0, 6, 2.4], [0, -17, 2.4, 14], [RUMAH.x, -11.6, 1.8, 3.6]], [[KOLAM.x, KOLAM.z, 4.4, '#BDB3A4']]);
+    G.tanah(A, [[1.6, -10, 44.8, 2.4], [24, -5, 2.4, 12.4], [27, 0, 6, 2.4], [0, -17, 2.4, 14], [RUMAH.x, -11.6, 1.8, 3.6]], [[KOLAM.x, KOLAM.z, 4.6, W.bintik[0]]]);
     G.bunga(A, 60, (x, z) => !(x > -13 && x < 9 && z > -4 && z < 10) && Math.abs(z + 10) > 1.6 && !(x > 11 && z > 4));
     G.tepi(A, [['u', 0], ['t', 0]]);
     D = new THREE.Group(); A.o.add(D);
@@ -190,7 +190,7 @@ AREA.ladang = {
     const alas = mk([p(new THREE.PlaneGeometry(K.KOLOM * K.JARAK + .8, K.BARIS * K.JARAK + .8), W.bintik[0], -2, .012, 3, { r: [-PI / 2, 0, 0] }), p(new THREE.PlaneGeometry(PADANG.x2 - PADANG.x1, PADANG.z2 - PADANG.z1), W.bintik[1], (PADANG.x1 + PADANG.x2) / 2, .012, (PADANG.z1 + PADANG.z2) / 2, { r: [-PI / 2, 0, 0] })], G.TM, false);
     alas.receiveShadow = true; A.o.add(alas);
     // kolam
-    A.pasang([p(cyl(3.7, 3.8, .2, 30), '#BDB3A4', 0, .08, 0), p(cyl(3.3, 3.3, .22, 30), '#5EC1DE', 0, .1, 0), p(cyl(.42, .42, .04, 12), '#4FAE5A', 1.6, .24, .9), p(cyl(.36, .36, .04, 12), '#4FAE5A', -1.4, .24, -1.2), p(sph(.18, 8, 6), '#FF9DBB', 1.6, .34, .9, { s: [1, .8, 1] })], KOLAM.x, KOLAM.z);
+    A.pasang([p(G.cakram(3.5, 3.5, 21, { amp: .3, lereng: .5 }), '#BDB3A4', 0, .17, 0), p(G.cakram(3.2, 3.2, 21, { amp: .3 }), '#5EC1DE', 0, .21, 0), ...G.batuTepi(3.75, 3.75, 9, 21), p(cyl(.42, .42, .04, 12), '#4FAE5A', 1.6, .24, .9), p(cyl(.36, .36, .04, 12), '#4FAE5A', -1.4, .24, -1.2), p(sph(.18, 8, 6), '#FF9DBB', 1.6, .34, .9, { s: [1, .8, 1] })], KOLAM.x, KOLAM.z);
     A.blok(KOLAM.x, KOLAM.z, 3.8);
     A.sentuh({ k: 'kolam', nm: 'isi air', p: V(KOLAM.x + 2.9, .3, KOLAM.z - 2.4), r: 2.6, s: 1.4, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(this.p); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // rumah (digambar ulang saat berubah), gudang, kandang
@@ -209,7 +209,7 @@ AREA.ladang = {
     A.pasang([p(box(2.4, .4, .7), '#8A5220', 0, .2, 0), p(box(2.1, .12, .45), '#E8C25A', 0, .42, 0)], PADANG.x2 - 2.4, PADANG.z1 + 1.2);
     // pohon yang bisa digoyang sekali sehari
     POHON.forEach(([x, z, buah], i) => {
-      const o = mk(G.pohonB(musim)); o.position.set(x, 0, z); A.o.add(o); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 });
+      const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))); o.position.set(x, 0, z); A.o.add(o); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 });
       pohon.push(A.sentuh({ k: 'pohon' + i, nm: 'pohon', p: V(x, 1.9, z), r: 1.8, s: 1.2, o, sw: 0, a: () => (G.pemilik || S.goyang >> i & 1 ? '' : 'Goyang'), f() {
         this.sw = 1; (G.bunyi('pohon', .5) || tone(300, .3, 'triangle', .12, 180)); puff(V(x, 2.9, z), 16, W.daun[0], 1); S.goyang |= 1 << i;
         const j = buah && musim == 1 ? 'persik' : buah && musim == 2 ? 'apel' : 'kayu'; for (let n = j == 'kayu' && buah ? 1 : 2; n--;) G.jatuhkan(x, z, j);
