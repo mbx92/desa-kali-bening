@@ -79,9 +79,31 @@ const tekan = G.tekan = (b, f) => { b.addEventListener('pointerdown', (e) => { e
 tekan($('aksi'), lakukan); tekan($('senyum'), () => G.bukaEmote(!$('emo').classList.contains('buka')));
 
 // ---- putaran utama
-const size = () => { const pr = Math.min(devicePixelRatio || 1, 1.5); R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 56 : 44; cam.updateProjectionMatrix(); };
-addEventListener('resize', size); size();
-const look = V(0, 1, 0), cp = V(), cl = V(); let last = performance.now(), macet = 0, slow = 0;
+// Tingkat mutu, dari paling bagus ke paling ringan: [G.mutu, ketajaman layar]. Tekstur dan bentuk benda sama di semua tingkat.
+const TINGKAT = [[2, 1.5], [1, 1.5], [1, 1.15], [0, 1]], LANCAR = 1 / 45; // LANCAR: rata-rata lama bingkai yang masih dianggap lancar (detik)
+const simpanTingkat = (v) => G.tulisL('desa-mutu', { v, kapan: Date.now() });
+// tingkat yang cocok diingat seminggu, supaya permainan berikutnya langsung lancar; setelah itu dicoba lagi dari atas
+const ingat = G.baca('desa-mutu'); let tingkat = ingat && Date.now() - ingat.kapan < 7 * 864e5 ? G.bul(ingat.v, 0, TINGKAT.length - 1) : 0;
+function pakaiTingkat(v) {
+  tingkat = v; G.mutu = TINGKAT[v][0]; const b = G.mutu > 0;
+  if (R.shadowMap.enabled != b) { R.shadowMap.enabled = b; TM.needsUpdate = LAMP.needsUpdate = true; }
+  size();
+}
+// Tiap 2 detik bermain, rata-rata lama bingkai dinilai. Kalau dua kali berturut-turut berat, mutu turun satu tingkat.
+// Kalau sudah paling ringan tetapi tidak lebih cepat, berarti layarnya yang dibatasi (mode hemat baterai): mutu dikembalikan.
+const UK = { n: 0, t: 0, berat: 0, awal: 0, dari: 0, kunci: false };
+function nilaiLancar(raw) {
+  if (UK.kunci || !G.bermain || G.panel || G.terlelap || G.sedangPindah() || raw > .25) { UK.n = UK.t = 0; return; }
+  UK.n++; UK.t += raw; if (UK.t < 2) return;
+  const r = UK.t / UK.n; UK.n = UK.t = 0; if (r < LANCAR) { UK.berat = 0; return; }
+  if (++UK.berat < 2) return; UK.berat = 0;
+  if (tingkat == TINGKAT.length - 1) { UK.kunci = true; if (UK.awal && r > UK.awal * .9) { pakaiTingkat(UK.dari); simpanTingkat(UK.dari); } return; }
+  if (!UK.awal) { UK.awal = r; UK.dari = tingkat; }
+  pakaiTingkat(tingkat + 1); simpanTingkat(tingkat);
+}
+const size = () => { const pr = Math.min(devicePixelRatio || 1, TINGKAT[tingkat][1]); R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 56 : 44; cam.updateProjectionMatrix(); };
+addEventListener('resize', size); pakaiTingkat(tingkat);
+const look = V(0, 1, 0), cp = V(), cl = V(); let last = performance.now(), macet = 0;
 function langkah(d) {
   G.t += d; let sx = 0, sz = 0; const JALAN = K.JALAN * (G.naik ? K.LAJU_KUDA : 1), run = G.run;
   const kx = (KY.arrowright || KY.d ? 1 : 0) - (KY.arrowleft || KY.a ? 1 : 0), kz = (KY.arrowdown || KY.s ? 1 : 0) - (KY.arrowup || KY.w ? 1 : 0);
@@ -113,14 +135,15 @@ G.kamera = function (d, j) {
   const a = j ? 1 : 1 - Math.exp(-d * (G.bermain ? 4.5 : 6)); cam.position.lerp(cp, a); look.lerp(cl, a); cam.lookAt(look); sun.position.copy(G.arahSurya).add(look).setY(G.arahSurya.y); sun.target.position.copy(look);
 };
 function frame(now) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; G.kirim(); if (G.masak) return;
+  requestAnimationFrame(frame); const raw = (now - last) / 1000;
+  if (raw < .0095) return; // layar 120 Hz: cukup 60 gambar per detik, supaya HP tidak panas dan baterai awet
+  last = now; G.kirim(); if (G.masak) return;
   const n = window.CEPAT || 1, d = clamp(raw, 0, .05); for (let k = 0; k < n; k++) langkah(d); G.kamera(d);
   const sp = G.sp;
   if (sp) { sp.t -= d; const s = layar(sp.o.position, sp.o === pl ? 2.35 : sp.o.userData.tinggi || 1.3); $('sapa').style.left = clamp(s.x, 120, innerWidth - 120) + 'px'; $('sapa').style.top = clamp(s.y, 120, innerHeight) + 'px'; if (sp.t < 0) { G.sp = null; $('sapa').hidden = true; } }
   G.gambar(d * n);
-  // perangkat lambat: motion blur dimatikan dulu, lalu bayangan dan pantulan langit, supaya tetap lancar
-  slow = raw > .034 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && G.mutu > 0) { slow = 0; if (--G.mutu == 0) { R.shadowMap.enabled = false; TM.needsUpdate = LAMP.needsUpdate = true; } R.setPixelRatio(1); }
+  nilaiLancar(raw);
 }
 G.mulaiPutaran = () => requestAnimationFrame(frame);
-G.lihatUji = () => ({ sasaran: sasaran && sasaran.k, aksi: aksiKini, an: { ...AN }, tj: !!G.tj });
+G.lihatUji = () => ({ sasaran: sasaran && sasaran.k, aksi: aksiKini, an: { ...AN }, tj: !!G.tj, tingkat });
 }

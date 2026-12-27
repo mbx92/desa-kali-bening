@@ -80,7 +80,7 @@ Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap 
 
 ## Mutu grafis
 
-Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur dimatikan, lalu bayangan. Motion blur juga mati kalau perangkat meminta gerakan dikurangi (*reduce motion*).
+Kalau gambarnya kurang dari kira-kira 45 per detik, game menurunkan mutunya sendiri sedikit demi sedikit: motion blur dimatikan, ketajaman layar dikurangi, lalu bayangan dimatikan. Bentuk dan tekstur benda tidak berubah. Tingkat yang cocok diingat di perangkat itu selama seminggu (`TINGKAT` di `kendali.js`). Di layar 120 Hz gambarnya dibatasi 60 per detik supaya HP tidak cepat panas. Motion blur juga mati kalau perangkat meminta gerakan dikurangi (*reduce motion*).
 
 ## Kalau HP tidak bisa membuka
 
