@@ -6,8 +6,9 @@ const { TM, LAMP, R } = G;
 const N = 256; // ukuran tiap tekstur (piksel)
 // urutan bahan = nomor lapisan di larik tekstur. ulang: berapa kali tekstur berulang tiap satuan panjang
 const BAHAN = G.BAHAN = { polos: 0, rumput: 1, tanah: 2, kayu: 3, batu: 4, daun: 5, genting: 6, plester: 7, air: 8, logam: 9,
-  licin: 10, bulu: 11, bintik: 12, cincin: 13, butir: 14, urat: 15, belang: 16 }; // kulit buah dan sayur, lihat panen.js
-G.ULANG = [.5, .5, .4, .7, .4, .8, .42, .5, .22, .8, 2, 3, 2, 2, 2, 2, 2];
+  licin: 10, bulu: 11, bintik: 12, cincin: 13, butir: 14, urat: 15, belang: 16, // kulit buah dan sayur, lihat panen.js
+  sisik: 17, sirip: 18 }; // ikan, lihat ikan.js
+G.ULANG = [.5, .5, .4, .7, .4, .8, .42, .5, .22, .8, 2, 3, 2, 2, 2, 2, 2, 2, 2];
 
 // ===== WARNA -> BAHAN =====
 // Potongan yang tidak menyebut bahannya (o.m di p()) dikenali dari warnanya.
@@ -56,6 +57,9 @@ function resep() {
     [5, (u, v) => { const x = u * 6, y = v * 5, f = x - Math.floor(x) - .5, g = y - Math.floor(y) - .5, k = Math.max(0, 1 - Math.pow(Math.abs(f * 2), 3.2)) * Math.max(0, 1 - Math.pow(Math.abs(g * 2), 3.2)); return [Math.sqrt(k), .3 + (1 - k) * .3, .2 + Math.sqrt(k) * .34]; }],
     [2.4, (u, v) => { const x = Math.abs(u - .5), y = (v - x * .9) * 7, k = Math.exp(-x * x * 1600), l = Math.exp(-Math.pow((y - Math.round(y)) * 9, 2)) * (1 - k); return [k + l * .55 + c(u, v) * .15, .62, .42 + k * .26 + l * .13 + c(u, v) * .06]; }],
     [.4, (u, v) => { const x = (u + (goyang(u, v) - .5) * .09 + (c(u, v) - .5) * .05) * 5, d = Math.abs(x - Math.round(x)), k = Math.max(0, Math.min(1, (.27 - d) * 14)); return [pori(u, v) * .2, .3, .56 - k * .5 + b(u, v) * .06]; }],
+    // sisik (bertumpuk, ujung bebasnya ke arah ekor) dan sirip (jari-jari sirip)
+    [2, (u, v) => { const y = v * 8, j = Math.floor(y), f = u * 8 + (j % 2) * .5, e = Math.abs(f - Math.floor(f) - .5), g = y - j, t = e * e * 2.4, h = g >= t ? g - t : g + 1 - (.5 - e) * (.5 - e) * 2.4, k = Math.max(0, 1 - h / 1.1); return [k + c(u, v) * .08, .26 + c(u, v) * .1, .3 + Math.pow(k, .5) * .24 + b(u, v) * .04]; }],
+    [1.6, (u, v) => { const k = Math.pow(Math.abs(Math.cos(u * Math.PI * 9)), 6); return [k + c(u, v) * .1, .42, .42 + k * .18 + b(u, v) * .05]; }],
   ];
 }
 function buatLarik() {

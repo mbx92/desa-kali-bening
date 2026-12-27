@@ -92,24 +92,22 @@ const BARANG = {
   nasi: { n: 'Nasi kepal', h: 0, e: 25, b: () => [p(cone(.24, .34, 3), '#FFFFFF', 0, .19, 0, { s: [1, 1, .55] }), p(box(.2, .14, .19), '#2F3A2E', 0, .09, 0)] },
   sup: { n: 'Sup hangat', h: 0, e: 55, b: () => [p(cyl(.26, .16, .2, 16), '#E9D3AE', 0, .1, 0), p(cyl(.23, .23, .03, 16), '#F2A82C', 0, .2, 0), p(sph(.05, 6, 5), '#6FBF4A', .08, .22, .05), p(sph(.05, 6, 5), '#E8452F', -.07, .22, -.04)] },
 };
-// ikan: badan lonjong, ekor, sirip
-const ikan = (c, c2, k = 1) => () => geser([p(sph(.2, 10, 8), c, 0, .2, 0, { s: [1.7, .9, .6] }), p(cone(.16, .26, 4), c2, -.42, .2, 0, { r: [0, 0, -PI / 2], s: [1, 1, .4] }), p(cone(.08, .16, 4), c2, 0, .38, 0, { s: [1, 1, .4] }), p(sph(.03, 6, 5), '#2A1512', .24, .24, .09), p(sph(.03, 6, 5), '#2A1512', .24, .24, -.09)], 0, 0, 0, k);
 Object.assign(BARANG, {
   jamur: { n: 'Jamur', h: 20, e: 8, b: () => [p(cyl(.07, .09, .22, 8), '#FFF6E3', 0, .11, 0), p(sph(.2, 10, 6), '#E0483A', 0, .24, 0, { s: [1, .6, 1] }), ...[0, 1, 2].map((i) => p(sph(.04, 5, 4), '#FFFFFF', Math.cos(i * 2.1) * .11, .33, Math.sin(i * 2.1) * .11))] },
   beri: { n: 'Beri hutan', h: 15, e: 6, b: () => [...[0, 1, 2, 3].map((i) => p(sph(.1, 8, 6), i % 2 ? '#8A4FB0' : '#6E3A96', Math.cos(i * 1.57) * .1, .12 + (i % 2) * .08, Math.sin(i * 1.57) * .1)), p(sph(.08, 6, 4), '#4E9A3C', 0, .3, 0, { s: [1.6, .4, 1] })] },
   bunga: { n: 'Bunga liar', h: 10, e: 0, b: () => [p(cyl(.025, .025, .4, 5), '#4E9A3C', 0, .2, 0), ...[0, 1, 2, 3, 4].map((i) => p(sph(.08, 7, 5), '#FF8FA8', Math.cos(i * 1.256) * .1, .42, Math.sin(i * 1.256) * .1)), p(sph(.07, 6, 5), '#FFD84D', 0, .44, 0)] },
   kenari: { n: 'Kenari', h: 25, e: 8, b: () => [p(sph(.17, 8, 6), '#8A5A34', -.06, .15, 0, { s: [1, .9, 1] }), p(sph(.14, 8, 6), '#A8703C', .14, .12, .06), p(cone(.1, .1, 6), '#5E3A1C', -.06, .32, 0)] },
   telurbebek: { n: 'Telur bebek', h: 45, e: 12, b: () => [p(sph(.19), '#D9EEF0', 0, .22, 0, { s: [1, 1.25, 1] })] },
-  wader: { n: 'Ikan wader', h: 20, e: 10, b: ikan('#C9D2D9', '#9FB0BC', .75) },
-  mujair: { n: 'Ikan mujair', h: 30, e: 12, b: ikan('#8FA6A0', '#6E8A84') },
-  ikanmas: { n: 'Ikan mas', h: 55, e: 15, b: ikan('#F2A23A', '#E0483A') },
-  lele: { n: 'Ikan lele', h: 70, e: 18, b: ikan('#5A5560', '#3A3A44', 1.1) },
-  gabus: { n: 'Ikan gabus', h: 120, e: 20, b: ikan('#4F7C82', '#2F5A60', 1.3) },
-  pelangi: { n: 'Ikan pelangi', h: 85, e: 18, b: ikan('#F29A86', '#5EC1DE', 1.05) },
-  kembung: { n: 'Ikan kembung', h: 25, e: 10, b: ikan('#7FA6C9', '#5B7FA8', .85) },
-  kakap: { n: 'Ikan kakap', h: 60, e: 16, b: ikan('#E0483A', '#B5342A', 1.1) },
-  cumi: { n: 'Cumi-cumi', h: 45, e: 14, b: () => [p(cone(.16, .44, 8), '#F6D9D0', 0, .34, 0), ...[0, 1, 2, 3, 4].map((i) => p(cyl(.02, .02, .22, 4), '#F2B8A8', Math.cos(i * 1.256) * .08, .08, Math.sin(i * 1.256) * .08)), p(sph(.03, 6, 5), '#2A1512', .07, .22, .12), p(sph(.03, 6, 5), '#2A1512', -.07, .22, .12)] },
-  tuna: { n: 'Ikan tuna', h: 140, e: 22, b: ikan('#3F5A8A', '#2A3F66', 1.4) },
+  wader: { n: 'Ikan wader', h: 20, e: 10, b: () => G.ikan('wader', .75) },
+  mujair: { n: 'Ikan mujair', h: 30, e: 12, b: () => G.ikan('mujair') },
+  ikanmas: { n: 'Ikan mas', h: 55, e: 15, b: () => G.ikan('ikanmas') },
+  lele: { n: 'Ikan lele', h: 70, e: 18, b: () => G.ikan('lele', 1.1) },
+  gabus: { n: 'Ikan gabus', h: 120, e: 20, b: () => G.ikan('gabus', 1.3) },
+  pelangi: { n: 'Ikan pelangi', h: 85, e: 18, b: () => G.ikan('pelangi', 1.05) },
+  kembung: { n: 'Ikan kembung', h: 25, e: 10, b: () => G.ikan('kembung', .85) },
+  kakap: { n: 'Ikan kakap', h: 60, e: 16, b: () => G.ikan('kakap', 1.1) },
+  cumi: { n: 'Cumi-cumi', h: 45, e: 14, b: () => G.ikan('cumi') },
+  tuna: { n: 'Ikan tuna', h: 140, e: 22, b: () => G.ikan('tuna', 1.4) },
   // dari tambang
   tembaga: { n: 'Tembaga', h: 15, e: 0, b: () => [p(sph(.2, 7, 5), '#8F887C', 0, .15, 0, { s: [1.2, .8, 1] }), ...[[-.1, .24, .08], [.12, .2, -.05], [.02, .22, .14]].map((a) => p(sph(.07, 6, 4), '#C97A3A', ...a))] },
   perak: { n: 'Perak', h: 30, e: 0, b: () => [p(sph(.2, 7, 5), '#8F887C', 0, .15, 0, { s: [1.2, .8, 1] }), ...[[-.1, .24, .08], [.12, .2, -.05], [.02, .22, .14]].map((a) => p(sph(.07, 6, 4), '#E6EAF0', ...a))] },
@@ -120,7 +118,7 @@ Object.assign(BARANG, {
   bintanglaut: { n: 'Bintang laut', h: 35, e: 0, b: () => [...[0, 1, 2, 3, 4].map((i) => p(cone(.09, .3, 5), '#F2982C', Math.sin(i * 1.256) * .15, .06, Math.cos(i * 1.256) * .15, { r: [PI / 2, 0, -i * 1.256], s: [1, 1, .5] })), p(sph(.1, 8, 5), '#F2B24C', 0, .07, 0, { s: [1, .5, 1] })] },
   mutiara: { n: 'Mutiara', h: 200, e: 0, b: () => [p(sph(.22, 10, 6), '#E6D9E8', 0, .08, 0, { s: [1.1, .35, 1] }), p(sph(.13, 12, 10), '#FFFFFF', 0, .2, 0)] },
   eskelapa: { n: 'Es kelapa', h: 0, e: 35, b: () => [p(sph(.24, 12, 8), '#5FAE4E', 0, .24, 0), p(cyl(.14, .14, .03, 12), '#FFFFFF', 0, .46, 0), p(cyl(.015, .015, .3, 5), '#E0483A', .06, .56, 0, { r: [0, 0, -.3] })] },
-  ikanbakar: { n: 'Ikan bakar', h: 0, e: 60, b: () => [p(cyl(.012, .012, .7, 5), '#C98443', 0, .2, 0, { r: [0, 0, PI / 2] }), ...ikan('#B8702A', '#8A5220')()] },
+  ikanbakar: { n: 'Ikan bakar', h: 0, e: 60, b: () => [p(cyl(.012, .012, .7, 5), '#C98443', 0, .2, 0, { r: [0, 0, PI / 2] }), ...G.ikan('bakar')] },
 });
 for (const k in BARANG) BARANG[k].m = () => mk(BARANG[k].b());
 const JB = Object.keys(BARANG);

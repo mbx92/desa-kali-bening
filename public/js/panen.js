@@ -35,6 +35,8 @@ const tangkai = (titik, r1, r2, c) => p(batang(titik, titik.map((_, i) => r1 + (
 const daunBuah = (y, a = .6) => helai(a, (v) => [.02 + v * .2, y + .05 * Math.sin(v * PI * .8)], (v) => .055 * Math.sin(v * PI * .96 + .06), '#3F8A3A', '#6FBF4A', { cekung: -1, nu: 2 });
 const bagian = (g, m, o = {}) => p(g, '#FFFFFF', o.x || 0, o.y || 0, o.z || 0, { m, r: o.r, s: o.s });
 
+G.BENTUK = { kulit, warna, campur, lonceng, bagian, putar }; // dipakai juga oleh ikan.js
+
 const RESEP = {
   lobak() {
     const putih = warna('#FFFAF4'), merah = warna('#E888AE'), hijau = warna('#B9CF8A');
