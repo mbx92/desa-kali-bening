@@ -103,6 +103,7 @@ Kalau gambarnya kurang dari kira-kira 45 per detik, game menurunkan mutunya send
   - `inti.js`: layar 3D, pembuat bentuk, suara (angka tuning di bagian atas)
   - `prosedural.js`: pohon, batu, tebing, bukit, tepi air, jalan, dan rumput yang dihitung dari benih (benih sama, bentuk sama di semua perangkat)
   - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
+  - `pekerja-tekstur.js`: menjalankan hitungan tekstur itu di proses terpisah, supaya layar awal cepat tampil
   - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain

@@ -49,28 +49,34 @@ function resep() {
     [.8, (u, v) => { const s = gores(u, v), l = b(u, v); return [s * .4 + l * .2, .3 + s * .2, .42 + s * .16]; }],
   ];
 }
-// Dihitung satu lapis tiap giliran, supaya layar awal langsung tampil dan tidak macet selama tekstur disiapkan.
-// Sampai semuanya selesai, benda memakai lapisan polos (warnanya sudah benar, hanya belum berserat).
-const jeda = () => new Promise((ok) => setTimeout(ok));
-async function buatLarik() {
+function hitungLarik() {
   const L = resep(), D = new Uint8Array(N * N * 4 * L.length), H = new Float32Array(N * N);
-  for (const [n, [kuat, f]] of L.entries()) {
-    await jeda();
+  L.forEach(([kuat, f], n) => {
     const o = n * N * N * 4;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const [h, r, t] = f(x / N, y / N), i = y * N + x; H[i] = h; D[o + i * 4 + 2] = r * 255; D[o + i * 4 + 3] = Math.max(0, Math.min(1, t)) * 255; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = y * N + x, dx = (H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N]) * kuat * 2, dy = (H[(y + 1) % N * N + x] - H[(y + N - 1) % N * N + x]) * kuat * 2, k = 1 / Math.sqrt(dx * dx + dy * dy + 1);
       D[o + i * 4] = (-dx * k * .5 + .5) * 255; D[o + i * 4 + 1] = (-dy * k * .5 + .5) * 255;
     }
-  }
-  const t = new THREE.DataArrayTexture(D, N, N, L.length); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, R.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
+  });
+  return D;
+}
+G.hitungLarik = hitungLarik; // dipanggil pekerja-tekstur.js
+function buatLarik(D) {
+  const t = new THREE.DataArrayTexture(D, N, N, D.length / (N * N * 4)); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, R.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
 }
 
 function lapisPolos() {
   const n = G.ULANG.length, t = new THREE.DataArrayTexture(Uint8Array.from({ length: n * 4 }, (_, i) => [128, 128, 204, 128][i % 4]), 1, 1, n); t.needsUpdate = true; return t;
 }
+// Tekstur dihitung di proses terpisah (pekerja-tekstur.js), supaya layar awal langsung tampil dan tidak macet.
+// Sampai selesai, benda memakai lapisan polos: warnanya sudah benar, hanya belum berserat.
 G.teksturSiap = false;
-addEventListener('load', () => buatLarik().then((t) => { const polos = larik.value; larik.value = t; polos.dispose(); G.teksturSiap = true; }));
+function pasangLarik(D) { if (G.teksturSiap) return; const polos = larik.value; larik.value = buatLarik(D); polos.dispose(); G.teksturSiap = true; }
+if (typeof document != 'undefined') {
+  const sendiri = () => setTimeout(() => G.teksturSiap || pasangLarik(hitungLarik())); // proses terpisah tidak bisa dipakai: hitung di sini
+  try { const w = new Worker('js/pekerja-tekstur.js'); w.onmessage = (e) => { w.terminate(); pasangLarik(e.data); }; w.onerror = () => { w.terminate(); sendiri(); }; } catch (e) { sendiri(); }
+}
 
 // ===== SHADER =====
 // Menyisipkan tekstur PBR ke MeshStandardMaterial. mk() di inti.js mengisi atribut bahan (nomor lapisan) dan uvB.
