@@ -54,8 +54,7 @@ AREA.hutan = {
     // pondok tukang kayu
     A.gedung(G.gedung(7, 5, { atap: '#7A5A34', dinding: '#C9A06A', jendela: [-2.2], pintu: 1.4, cerobong: -2 }), 10, -14.6, 7, 5, [-2.2]);
     A.pasang([[0, .25, 0], [.55, .25, 0], [.27, .7, 0]].flatMap((b) => [p(cyl(.26, .26, 2.2, 10), '#A8703C', ...b, { r: [PI / 2, 0, 0] }), p(cyl(.2, .2, 2.22, 10), '#E8C898', ...b, { r: [PI / 2, 0, 0] })]), 15.5, -10.5, .4); A.blok(15.7, -10.5, 1.3);
-    const wira = G.orang({ sk: '#B97A50', hair: '#4A2A18', kind: 'jenggot', baju: '#3F8F5A', k: 1.28, celana: '#5A4A40', hat: 'petani' });
-    G.warga(A, wira, 10, -9.6, 2.9); A.sentuh({ k: 'wira', nm: 'Pak Wira', p: V(10, 1.2, -8.1), r: 2.3, s: 1.5, a: () => 'Bicara', f() { wira.userData.lambai = 1.6; tukang(); } });
+    G.pasangWarga(A, 'wira', 10, -9.6, { tinggi: 2.9, toko: { n: 'Perluas padang', f: () => tukang() } });
     A.pasang(G.papanB(), 2.6, 3).rotation.y = -.3;
     // gerbang
     A.gerbang({ sisi: 's', x: 0, z: 22.6, ke: 'ladang', tx: 0, tz: -19.5, ry: 0 });

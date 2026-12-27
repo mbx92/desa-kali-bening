@@ -31,7 +31,7 @@ function buka(berkas) {
   const gagal = (kode, pesan) => ({ kode, isi: { pesan } });
   const objek = (d) => d && typeof d === 'object' && !Array.isArray(d);
   return {
-    daftar: () => ({ kode: 200, isi: q.daftar.all().map((r) => { let d = {}; try { d = JSON.parse(r.data); } catch {} return { id: r.id, nama: r.nama, gaya: d.gaya, koin: d.koin }; }) }),
+    daftar: () => ({ kode: 200, isi: q.daftar.all().map((r) => { let d = {}; try { d = JSON.parse(r.data); } catch {} return { id: r.id, nama: r.nama, gaya: d.gaya, koin: d.koin, exp: d.exp }; }) }),
     baru(b) {
       const nama = String(b.nama ?? '').normalize('NFC').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim();
       if (!nama) return gagal(400, 'Tulis namamu dulu, ya.');

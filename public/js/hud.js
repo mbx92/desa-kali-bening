@@ -12,7 +12,7 @@ G.sapa = function (o, x) { G.sapaDi(o === G.badan ? G.pl : o, x); G.ucap(x); };
 let runs = []; try { runs = JSON.parse(localStorage.getItem('desa-runs') || '[]'); } catch (e) {}
 G.run = null; G.runs = runs;
 G.simpanRun = () => { try { localStorage.setItem('desa-runs', JSON.stringify(runs.slice(-30))); } catch (e) {} };
-G.catat = (n) => { if (G.run) G.run.s[n] = (G.run.s[n] || 0) + 1; };
+G.catat = (n) => { if (G.run) G.run.s[n] = (G.run.s[n] || 0) + 1; G.misiCatat(n); };
 
 // ---- gambar barang untuk kartu, dipotret sekali dari model 3D-nya
 const IKON = {};
@@ -22,7 +22,7 @@ function potret(M, wajah) {
     r.setSize(120, 120, false); l.position.set(3, 6, 5); s.add(new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.8), l);
     for (const j in M) {
       const o = M[j](); s.add(o);
-      if (wajah) { c.position.set(.5, 1.7, 3.5); c.lookAt(0, 1.62, 0); }
+      if (wajah) { const [y, z] = wajah == 'warga' ? [1.5, 2.7] : [1.62, 3.5]; c.position.set(.5, y + .08, z); c.lookAt(0, y, 0); }
       else { const b = new THREE.Box3().setFromObject(o), m = b.getCenter(V()), u = b.getSize(V()).length(); c.position.set(m.x + u * .8, m.y + u * .7, m.z + u * 1.7); c.lookAt(m); }
       r.render(s, c); IKON[j] = r.domElement.toDataURL(); s.remove(o); buang(o);
     }
@@ -57,6 +57,8 @@ function ikon(k) {
 }
 // wajah tokoh untuk daftar pemain dan teman
 G.ikonWajah = function (gy) { const k = 'w' + JSON.stringify(gy); if (!IKON[k]) potret({ [k]: () => G.rupa(gy) }, true); return k; };
+// foto warga (lihat WARGA di cerita.js), dipotret dengan ukuran badan yang sama
+G.ikonWarga = function (id) { const k = 'g-' + id; if (!IKON[k]) potret({ [k]: () => G.orang({ ...G.WARGA[id].o, k: 1 }) }, 'warga'); return k; };
 G.ikon = ikon; G.IKON = IKON;
 
 // ---- panel: daftar kartu bergambar. kartu = {i: gambar, n: nama, x: keterangan, f: aksi, off: alasan belum bisa, pilih: sedang dipilih}
@@ -68,15 +70,15 @@ G.buka = function (judul, pesan, isi) {
     for (const a of xs) {
       const b = document.createElement(a.f ? 'button' : 'div'), m = document.createElement('img'), n = document.createElement('b'), x = document.createElement('span');
       m.src = ikon(a.i); m.alt = ''; n.textContent = a.n; x.textContent = a.x || ''; b.append(m, n, x);
-      if (a.off) b.className = 'off'; if (a.pilih) b.classList.add('pilih');
+      if (a.off) b.className = 'off'; if (a.pilih) b.classList.add('pilih'); if (a.redup) b.classList.add('off');
       if (a.f) b.onclick = () => { if (a.off) { G.tolak(); $('pesan').textContent = a.off; G.ucap(a.off); return; } a.f(); };
       g.append(b);
     }
     return [h, g];
   }));
-  e.hidden = false; e.scrollTop = y;
+  $('bincang').hidden = true; e.hidden = false; e.scrollTop = y;
 };
-G.tutup = function () { G.panel = false; G.panelBalai = false; $('panel').hidden = true; };
+G.tutup = function () { G.panel = false; G.panelBalai = false; $('panel').hidden = $('bincang').hidden = true; };
 $('tutup').onclick = G.tutup; $('panel').onclick = (e) => { if (e.target === $('panel')) G.tutup(); };
 addEventListener('keydown', (e) => { if (e.key == 'Escape') { G.tutup(); G.selesaiTaruh(); } });
 $('xTaruh').onclick = () => G.selesaiTaruh();
@@ -101,7 +103,7 @@ $('kuda').onclick = () => G.naikKuda(!G.naik);
 // ---- HUD: koin, tanggal, jam, tenaga, benih, air, daftar teman
 let hudT = 0, temanJs = '';
 G.segarHUD = function () {
-  $('koin').lastElementChild.textContent = S.koin;
+  G.segarMisi(); $('koin').lastElementChild.textContent = S.koin;
   const j = G.pukul(), jam = Math.floor(j) % 24, mnt = Math.floor((j % 1) * 6) * 10, malam = j >= 18.5;
   $('tgl').textContent = `${G.MUSIM[G.musim()].replace('Musim ', '')} ${G.tanggal()}`;
   $('jam').textContent = `${String(jam).padStart(2, '0')}.${String(mnt).padStart(2, '0')}`;
@@ -115,7 +117,7 @@ G.segarHUD = function () {
   $('pulang').lastElementChild.textContent = G.diLadangku() ? 'Desa' : 'Ladangku';
   $('kuda').hidden = !(G.bermain && S.kuda); $('kuda').lastElementChild.textContent = G.naik ? 'Turun' : 'Kuda';
   // daftar teman: nama dan area tempat mereka berada
-  const ts = G.bermain ? [...G.teman.values()].map((a) => [a.nama || 'Teman', G.namaArea(a.area) + (a.tidur ? ' · tidur' : ''), G.BAJU[a.gy.baju]]) : [], s = JSON.stringify(ts);
+  const ts = G.bermain ? [...G.teman.values()].map((a) => [(a.nama || 'Teman') + (a.level ? ` · Lv ${a.level}` : ''), G.namaArea(a.area) + (a.tidur ? ' · tidur' : ''), G.BAJU[a.gy.baju]]) : [], s = JSON.stringify(ts);
   if (s !== temanJs) { temanJs = s; $('teman').replaceChildren(...ts.map(([n, a, c]) => { const d = document.createElement('div'), i = document.createElement('i'), b2 = document.createElement('b'), sp = document.createElement('span'); i.style.background = c; b2.textContent = n; sp.textContent = a; d.append(i, b2, sp); return d; })); $('teman').hidden = !ts.length; }
 };
 G.tikHUD = function (d) { hudT -= d; if (hudT < 0) { hudT = .5; if (G.bermain) G.segarHUD(); } };

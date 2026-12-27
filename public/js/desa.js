@@ -66,7 +66,6 @@ function bukaBalai(pesan = 'Selamat datang di Balai Desa.') {
   G.panelBalai = true;
   G.buka('Balai Desa', pesan, [['Kalender', [{ i: 'kalender', n: `${G.MUSIM[G.musim()]}`, x: `Hari ke-${G.tanggal()}, tahun ${G.tahun()}` }, { i: J.cuaca ? 'hujan' : 'cerah', n: 'Hari ini', x: cuaca(J.cuaca) }, { i: J.besok ? 'hujan' : 'cerah', n: 'Besok', x: cuaca(J.besok) }]], ...bagian]);
 }
-const CERITA = ['Halo! Tanaman perlu disiram tiap hari, kecuali kalau hujan.', 'Masukkan hasil panen ke kotak kirim. Koinnya datang besok pagi.', 'Lelah? Makan di kedai Nenek Lin, atau tidur di rumah.', 'Tiap musim punya benih sendiri. Lihat di toko Bibi Mei.', 'Kalau semua pemain tidur, pagi datang lebih cepat.', 'Goyang pohon di ladangmu sekali sehari untuk dapat kayu.'];
 // gerbang barat: ke ladang sendiri, atau pilih ladang teman yang sedang bermain
 function keLadang() {
   const ts = [...G.teman.values()].filter((a) => a.ladang);
@@ -108,20 +107,19 @@ AREA.desa = {
     A.gedung(G.gedung(5.4, 4.2, { atap: '#C98443', dinding: '#F6E9D0', pintu: 1.2, jendela: [-1.3] }), 7, 16.4, 5.4, 4.2, [-1.3]);
     A.gedung(G.gedung(9, 5.6, { atap: '#3F8F5A', dinding: '#FBEBC8', jendela: [-3, 3], h: 3 }), 16.5, 15.6, 9, 5.6, [-3, 3]);
     // warga dan lapaknya
-    const bicara = (k, nm, o, x, z, f, tinggi, dz = 1.5) => { G.warga(A, o, x, z, tinggi); A.sentuh({ k, nm, p: V(x, 1.2, z + dz), r: 2.3, s: 1.5, a: () => 'Bicara', f() { o.userData.lambai = 1.6; f(); } }); };
+    const warga = (id, x, z, tinggi, toko, dz) => G.pasangWarga(A, id, x, z, { tinggi, toko, dz });
     A.pasang(G.lapakB(), -17, -9.2); A.dinding(-17, -9.6, 3.6, 2);
     [['lobak', -1.2], ['tomat', -.5], ['wortel', .2], ['telur', .8], ['susu', 1.3]].forEach(([k, x]) => { const b = BARANG[k].m(); b.position.set(-17 + x, 1, -9.1); A.o.add(b); });
-    bicara('mei', 'Bibi Mei', G.orang({ sk: '#F0BE95', hair: '#2A1512', kind: 'cepol', baju: '#3FA86A', rok: true, k: 1.1 }), -17, -10.5, () => toko(), 2.5);
+    warga('mei', -17, -10.5, 2.5, { n: 'Belanja', f: () => toko() });
     A.pasang(G.tungkuB(), 14.6, -10.6); A.dinding(14.6, -10.6, 1.8, 1.4); A.pasang(G.landasanB(), 19, -9.4); A.blok(19, -9.4, .8);
-    bicara('darma', 'Pak Darma', G.orang({ sk: '#B97A50', hair: '#3B1F14', kind: 'jenggot', baju: '#6B5A4A', k: 1.3, celana: '#3A3A4A' }), 17, -10.2, () => pandai(), 2.8);
+    warga('darma', 17, -10.2, 2.8, { n: 'Tingkatkan alat', f: () => pandai() });
     A.pasang(G.dapurB(), -19, 9.2); A.dinding(-19, 9.2, 3, 1.6);
     for (const [x, z] of [[-12.5, 7.6], [-10, 10]]) { A.pasang([p(cyl(.9, .9, .12, 18), '#B5432B', 0, .8, 0), p(cyl(.14, .3, .76, 10), '#8E2F22', 0, .38, 0)], x, z); A.blok(x, z, 1); }
-    bicara('lin', 'Nenek Lin', G.orang({ sk: '#F6CDA9', hair: '#D9DCE3', kind: 'nenek', baju: '#7A4B9E', rok: true, k: 1.12 }), -16, 9, () => kedai(), 2.6, -1.2);
+    warga('lin', -16, 9, 2.6, { n: 'Makan dan masak', f: () => kedai() }, -1.2);
     A.pasang(G.papanB('#FFF6E3'), 20, 9.4).scale.setScalar(1.5); A.blok(20, 9.4, .5);
     A.sentuh({ k: 'papan', nm: 'papan pengumuman', p: V(20, 1.3, 9.6), r: 2, s: 1.2, a: () => 'Lihat', f: () => bukaBalai('Ini papan pengumuman desa.') });
-    bicara('lurah', 'Bu Lurah', G.orang({ sk: '#E0A679', hair: '#2A1512', kind: 'kuncir', baju: '#2F6FB0', rok: true, k: 1.15 }), 16, 9, () => bukaBalai('Halo! Ada yang bisa Ibu bantu?'), 2.6, -1.2);
-    const chen = G.orang({ sk: '#E0A679', hair: '#2A1512', kind: 'pak', baju: '#C9523A', k: 1.28, celana: '#3A3A4A' }); let nc = -1;
-    bicara('chen', 'Pak Chen', chen, 9, 4.2, () => { nc++; G.sapa(chen, CERITA[nc % CERITA.length]); }, 2.9);
+    warga('lurah', 16, 9, 2.6, { n: 'Balai Desa', f: () => bukaBalai('Halo! Ada yang bisa Ibu bantu?') }, -1.2);
+    warga('chen', 9, 4.2, 2.9);
     // lampu, bangku, pohon
     for (const [x, z] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) { A.pasang(G.lampuJalan(), x, z, x > 0 ? PI : 0); A.blok(x, z, .35); const h = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), G.halo); h.rotation.x = -PI / 2; h.position.set(x, .05, z); A.o.add(h); }
     for (const [x, z, r] of [[-4.2, -7.6, 0], [4.2, 7.6, PI]]) { A.pasang(G.bangkuB(), x, z, r); A.dinding(x, z, 1.8, .7); }

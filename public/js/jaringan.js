@@ -8,7 +8,7 @@ const teman = G.teman = new Map(); G.IT_teman = []; G.room = null;
 G.aku = () => { const p = room && room.peers().find((p) => p.sameTab); return p ? p.peer : 'a'; };
 G.kirim = function (paksa) {
   if (!room) return; const n = performance.now(); if (!paksa && n - kirimT < 90) return; const r2 = (v) => Math.round(v * 100) / 100, g = G.gaya;
-  const d = G.bermain ? { a: G.areaKu(), x: r2(pl.position.x), z: r2(pl.position.z), r: r2(pl.rotation.y), g: [g.rambut, g.kulit, g.baju, g.topi], nm: (G.P && G.P.nama) || '', k: G.isiKeranjang(), b: G.kini && G.kini.id == 'ladang' ? 1 : 0, m: G.masak ? 1 : 0, t: G.terlelap ? 1 : 0, q: G.naik ? 1 : 0, e: ek } : null, s = JSON.stringify(d);
+  const d = G.bermain ? { a: G.areaKu(), x: r2(pl.position.x), z: r2(pl.position.z), r: r2(pl.rotation.y), g: [g.rambut, g.kulit, g.baju, g.topi], nm: (G.P && G.P.nama) || '', v: G.level(), k: G.isiKeranjang(), b: G.kini && G.kini.id == 'ladang' ? 1 : 0, m: G.masak ? 1 : 0, t: G.terlelap ? 1 : 0, q: G.naik ? 1 : 0, e: ek } : null, s = JSON.stringify(d);
   if (s === kirimS) return; kirimS = s; kirimT = n; room.presence({ desa: d && JSON.parse(s) }).catch(() => {});
 };
 // ringkasan ladang hanya dikirim kalau berubah
@@ -36,7 +36,7 @@ function perbarui(ps) {
       if (G.bermain) G.nyanyi();
     }
     if (a.gs != gs) { a.gs = gs; a.gy = gy; if (a.bd) { a.o.remove(a.bd); buang(a.bd); } a.bd = G.rupa(gy); a.o.add(a.bd); a.ic.style.background = G.BAJU[gy.baju]; a.k = null; }
-    a.nama = String(d.nm || '').slice(0, 14); a.x = num(d.x, -40, 40); a.z = num(d.z, -40, 40); a.r = num(d.r, -50, 50); a.m = !!d.m; a.tidur = !!d.t;
+    a.nama = String(d.nm || '').slice(0, 14); a.x = num(d.x, -40, 40); a.z = num(d.z, -40, 40); a.r = num(d.r, -50, 50); a.m = !!d.m; a.tidur = !!d.t; a.level = bul(d.v, 0, G.MAKS_LEVEL);
     if (area !== a.area) { a.area = area; a.o.position.set(a.x, 0, a.z); if (G.bermain && area === sini && area) setTimeout(() => teman.has(p.peer) && G.bermain && !G.masak && G.sapa(G.badan, `${a.nama || 'Temanku'} datang!`), 300); }
     a.tampak = !!area && area === sini;
     if (!!d.q !== !!a.kuda) { if (a.kuda) { a.o.remove(a.kuda); buang(a.kuda); a.kuda = null; } else { a.kuda = G.kuda(); a.kuda.scale.setScalar(1.3); a.o.add(a.kuda); } }

@@ -32,7 +32,7 @@ async function daftarPemain(otomatis) {
     const xs = await G.api('/pemain'), ini = otomatis && xs.find((a) => a.id === baca('desa-pemain')); if (ini) return pakaiPemain(ini);
     tampilAwal(true);
     const kartu = (gb, n, x, f) => { const b = document.createElement('button'), i = document.createElement(gb ? 'img' : 'i'), t = document.createElement('b'), k = document.createElement('span'); if (gb) { i.src = gb; i.alt = ''; } else i.textContent = '+'; t.textContent = n; k.textContent = x; b.append(i, t, k); b.onclick = f; return b; };
-    $('daftar').replaceChildren(...xs.map((a) => kartu(G.IKON[G.ikonWajah(G.bacaGaya(a.gaya))], a.nama, `${bul(a.koin, 0, 999999, 30)} koin`, () => pakaiPemain(a))), kartu('', 'Pemain baru', '', () => { $('baru').hidden = false; $('nama').focus(); }));
+    $('daftar').replaceChildren(...xs.map((a) => kartu(G.IKON[G.ikonWajah(G.bacaGaya(a.gaya))], a.nama, `Level ${G.levelDari(bul(a.exp, 0, 999999)).l} · ${bul(a.koin, 0, 999999, 30)} koin`, () => pakaiPemain(a))), kartu('', 'Pemain baru', '', () => { $('baru').hidden = false; $('nama').focus(); }));
     $('baru').hidden = xs.length > 0; info('');
   } catch (e) {
     if (e.kode == 501 || e.kode == 404) { G.lokal = true; $('halo').textContent = 'Dandani tokohmu, lalu mulai bertani di desa.'; return tampilAwal(false); }

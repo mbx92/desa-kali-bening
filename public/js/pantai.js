@@ -41,8 +41,7 @@ AREA.pantai = {
     A.gedung(G.gedung(6, 4.2, { atap: '#E0483A', dinding: '#FFF6E3', jendela: [1.6], pintu: -1.2, h: 2.4 }), -17, -13.6, 6, 4.2, [1.6]);
     A.pasang(G.lapakB('#5EC1DE', '#FFF6E3'), -17, -8.2); A.dinding(-17, -8.6, 3.6, 2);
     [['eskelapa', -1], ['ikanbakar', 0], ['eskelapa', 1]].forEach(([k, x]) => { const b = BARANG[k].m(); b.position.set(-17 + x, 1, -8.1); A.o.add(b); });
-    const sinta = G.orang({ sk: '#E0A679', hair: '#3B1F14', kind: 'cepol', baju: '#2F8FD0', rok: true, k: 1.12 });
-    G.warga(A, sinta, -17, -9.5, 2.6); A.sentuh({ k: 'sinta', nm: 'Kak Sinta', p: V(-17, 1.2, -8), r: 2.3, s: 1.5, a: () => 'Bicara', f() { sinta.userData.lambai = 1.6; warung(); } });
+    G.pasangWarga(A, 'sinta', -17, -9.5, { tinggi: 2.6, toko: { n: 'Belanja', f: () => warung() } });
     // api unggun dengan bangku kayu
     A.pasang([...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p(G.bongkah(.38, 97 + i), '#FFFFFF', Math.cos(i * .785) * 1.5, .16, Math.sin(i * .785) * 1.5, { m: 4 })), ...[0, 1, 2].map((i) => p(cyl(.14, .14, 1.6, 8), '#8A5A34', 0, .3, 0, { r: [PI / 2 - .3, i * 2.1, 0] }))], API.x, API.z); A.blok(API.x, API.z, 1.7);
     const nyala = mk([p(cone(.6, 1.4, 8), '#FF8B2E', 0, .9, 0), p(cone(.35, .9, 8), '#FFD84D', 0, .8, 0)], G.LAMP); A.pasang(nyala, API.x, API.z);

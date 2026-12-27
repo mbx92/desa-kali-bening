@@ -81,6 +81,10 @@ function muatS(x) {
   S.kandang = bul(x.kandang, 0, KANDANG.length - 1);                                   // tingkat perluasan padang rumput
   S.tebang = bul(x.tebang, 0, 65535); S.pungut = bul(x.pungut, 0, 65535);              // pohon dan hasil hutan yang sudah diambil hari ini
   S.rendam = bul(x.rendam, 0, 9); S.batuG = bul(x.batuG, 0, 65535); S.kerang = bul(x.kerang, 0, 65535);
+  // exp menentukan level; misi: [id, langkah, hitungan] yang sedang dikerjakan, dan id yang sudah selesai (lihat cerita.js dan misi.js)
+  S.exp = bul(x.exp, 0, 999999); const ms = x.misi && typeof x.misi == 'object' ? x.misi : {};
+  S.misi = { aktif: larik(ms.aktif, 3).map((a) => larik(a, 3)).filter((a) => typeof a[0] == 'string').map((a) => [a[0].slice(0, 20), bul(a[1], 0, 99), bul(a[2], 0, 999)]), selesai: [...new Set(larik(ms.selesai, 200).filter((a) => typeof a == 'string').map((a) => a.slice(0, 20)))] };
+  if (G.rapikanMisi) G.rapikanMisi();
   const tb = larik(x.tambang, 3); S.tambang = [0, 1, 2].map((i) => bul(tb[i], 0, 65535));  // batu tambang yang sudah dipecah hari ini, per lantai
 }
 const bacaGaya = (g) => { g = g && typeof g == 'object' ? g : {}; return { rambut: bul(g.rambut, 0, 3), kulit: bul(g.kulit, 0, 3), baju: bul(g.baju, 0, 4), topi: bul(g.topi, 0, 3) }; };
