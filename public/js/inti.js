@@ -51,7 +51,7 @@ function mk(parts, mat = TM, sh = true) {
   const T = gs.reduce((n, g) => n + g.attributes.position.count, 0), P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), U = new Float32Array(T * 2), M = new Float32Array(T); let k = 0;
   parts.forEach((a, i) => {
     const g = gs[i], n = g.attributes.position.count, bh = a.m == null ? G.bahanWarna(a.c) : a.m;
-    letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
+    if (g.attributes.uvB) U.set(g.attributes.uvB.array, k * 2); else letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
     m.compose(V(a.x, a.y, a.z), q.setFromEuler(new THREE.Euler(...a.r)), V(...a.s)); g.applyMatrix4(m); c.set(a.c);
     P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3);
     const w = g.attributes.color; // bentuk prosedural membawa warnanya sendiri, dikalikan warna potongan

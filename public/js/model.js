@@ -70,21 +70,19 @@ const kuda = () => mk([p(cap(.36, .9), '#A8703C', 0, .95, 0, { r: [PI / 2, 0, 0]
 Object.assign(G, { ayam, domba, sapi, kucing, jerami, bebek, kuda });
 
 // ---- barang. n: nama, h: harga jual, e: tenaga kalau dimakan, b: potongan modelnya
-const daun = (n, r, h, y) => Array.from({ length: n }, (_, i) => p(cone(.06, h, 6), i % 2 ? '#5DAA45' : '#7CC95A', Math.cos(i / n * PI * 2) * r, y, Math.sin(i / n * PI * 2) * r, { r: [Math.sin(i / n * PI * 2) * .5, 0, -Math.cos(i / n * PI * 2) * .5] }));
-const kepalaKubis = () => [p(sph(.34, 12, 8), '#BEE07A', 0, .3, 0), ...[0, 1, 2, 3, 4].map((i) => p(sph(.3, 10, 6), i % 2 ? '#6FBF4A' : '#86CF5C', Math.cos(i * 1.256) * .26, .22, Math.sin(i * 1.256) * .26, { s: [1, .85, .5], r: [0, -i * 1.256 + PI / 2, 0] }))];
 const BARANG = {
-  lobak: { n: 'Lobak', h: 25, e: 6, b: () => [p(sph(.2), '#FFFFFF', 0, .19, 0, { s: [1, 1.1, 1] }), p(sph(.15), '#F3C6DA', 0, .3, 0), ...daun(5, .07, .26, .48)] },
-  kentang: { n: 'Kentang', h: 50, e: 8, b: () => [p(sph(.2), '#C9A06A', -.06, .17, 0, { s: [1.2, .85, .9] }), p(sph(.15), '#B98D58', .14, .13, .08, { s: [1.1, .8, .9] }), p(sph(.03, 5, 4), '#8A6A3E', -.1, .26, .1), p(sph(.03, 5, 4), '#8A6A3E', .02, .2, .17)] },
-  stroberi: { n: 'Stroberi', h: 40, e: 8, b: () => [p(sph(.2), '#E0384A', 0, .22, 0, { s: [1, 1.15, 1] }), ...[0, 1, 2, 3, 4, 5].map((i) => p(sph(.025, 5, 4), '#FFE08A', Math.cos(i * 1.05) * .185, .2 + (i % 2) * .09, Math.sin(i * 1.05) * .185)), ...daun(5, .09, .18, .44)] },
-  tomat: { n: 'Tomat', h: 35, e: 8, b: () => [p(sph(.21), '#E8452F', 0, .21, 0, { s: [1.05, .92, 1.05] }), ...[0, 1, 2, 3, 4].map((i) => p(cone(.04, .16, 4), '#4E9A3C', Math.cos(i * 1.256) * .07, .4, Math.sin(i * 1.256) * .07, { r: [Math.sin(i * 1.256) * 1.1, 0, -Math.cos(i * 1.256) * 1.1] }))] },
-  jagung: { n: 'Jagung', h: 55, e: 10, b: () => [p(cap(.11, .3), '#FFD84D', 0, .3, 0), p(cone(.14, .4, 6), '#6FBF4A', -.08, .2, 0, { r: [0, 0, .25] }), p(cone(.14, .4, 6), '#86CF5C', .08, .2, 0, { r: [0, 0, -.25] })] },
-  semangka: { n: 'Semangka', h: 150, e: 14, b: () => [p(sph(.26), '#3F9A4A', 0, .25, 0, { s: [1.15, .95, 1] }), ...[-1, 0, 1].map((i) => p(sph(.262, 10, 8), '#2A6E36', i * .13, .25, 0, { s: [.22, .95, 1] }))] },
-  wortel: { n: 'Wortel', h: 35, e: 6, b: () => [p(cone(.16, .48, 12), '#F28A2E', 0, .24, 0, { r: [PI, 0, 0] }), ...daun(4, .05, .26, .58)] },
-  ubi: { n: 'Ubi', h: 60, e: 10, b: () => [p(sph(.19), '#A8508A', 0, .16, 0, { s: [1.5, .8, .85] }), p(cone(.08, .2, 6), '#A8508A', .33, .16, 0, { r: [0, 0, -PI / 2] })] },
-  labu: { n: 'Labu', h: 160, e: 14, b: () => [...[0, 1, 2, 3, 4].map((i) => p(sph(.2), i % 2 ? '#F0932B' : '#E67E22', Math.cos(i * 1.256) * .12, .2, Math.sin(i * 1.256) * .12, { s: [1, .95, 1] })), p(cyl(.035, .05, .16, 6), '#4E7A35', 0, .44, 0, { r: [0, 0, .2] })] },
-  kubis: { n: 'Kubis', h: 55, e: 6, b: () => geser(kepalaKubis(), 0, 0, 0, .55) },
-  persik: { n: 'Persik', h: 12, e: 8, b: () => [p(sph(.2, 10, 8), '#FF9A6B', 0, .2, 0), p(sph(.16, 8, 6), '#FFC08A', -.06, .25, .06), p(sph(.08, 6, 4), '#4E9A3C', .05, .4, 0, { s: [1.6, .4, .8] })] },
-  apel: { n: 'Apel', h: 14, e: 8, b: () => [p(sph(.2, 10, 8), '#D93A32', 0, .2, 0, { s: [1, .95, 1] }), p(cyl(.02, .02, .12, 5), '#6B4A2A', 0, .42, 0), p(sph(.07, 6, 4), '#4E9A3C', .07, .44, 0, { s: [1.6, .4, .8] })] },
+  lobak: { n: 'Lobak', h: 25, e: 6, b: () => G.panen('lobak') },
+  kentang: { n: 'Kentang', h: 50, e: 8, b: () => G.panen('kentang') },
+  stroberi: { n: 'Stroberi', h: 40, e: 8, b: () => G.panen('stroberi') },
+  tomat: { n: 'Tomat', h: 35, e: 8, b: () => G.panen('tomat') },
+  jagung: { n: 'Jagung', h: 55, e: 10, b: () => G.panen('jagung') },
+  semangka: { n: 'Semangka', h: 150, e: 14, b: () => G.panen('semangka') },
+  wortel: { n: 'Wortel', h: 35, e: 6, b: () => G.panen('wortel') },
+  ubi: { n: 'Ubi', h: 60, e: 10, b: () => G.panen('ubi') },
+  labu: { n: 'Labu', h: 160, e: 14, b: () => G.panen('labu') },
+  kubis: { n: 'Kubis', h: 55, e: 6, b: () => G.panen('kubis') },
+  persik: { n: 'Persik', h: 12, e: 8, b: () => G.panen('persik') },
+  apel: { n: 'Apel', h: 14, e: 8, b: () => G.panen('apel') },
   telur: { n: 'Telur', h: 30, e: 10, b: () => [p(sph(.17), '#FFF1D6', 0, .2, 0, { s: [1, 1.25, 1] })] },
   wol: { n: 'Wol', h: 70, e: 0, b: () => [p(sph(.2), '#FFF8F0', 0, .2, 0), ...[0, 1, 2, 3, 4, 5].map((i) => p(sph(.1, 8, 6), '#FFFFFF', Math.cos(i * 1.05) * .16, .2 + (i % 2) * .1, Math.sin(i * 1.05) * .16))] },
   susu: { n: 'Susu', h: 90, e: 15, b: () => [p(cyl(.14, .15, .34, 14), '#FFFFFF', 0, .17, 0), p(cyl(.07, .13, .12, 14), '#FFFFFF', 0, .4, 0), p(cyl(.08, .08, .06, 12), '#3B8FD0', 0, .48, 0), p(cyl(.152, .152, .1, 14), '#8CC8F0', 0, .18, 0)] },
@@ -126,7 +124,7 @@ Object.assign(BARANG, {
 });
 for (const k in BARANG) BARANG[k].m = () => mk(BARANG[k].b());
 const JB = Object.keys(BARANG);
-Object.assign(G, { BARANG, JB, kepalaKubis });
+Object.assign(G, { BARANG, JB });
 // tunas dan tanaman muda di petak
 G.tunas = () => [p(cyl(.03, .03, .25, 5), '#4E9A3C', 0, .12, 0), p(sph(.1, 8, 5), '#7CC95A', -.09, .26, 0, { s: [1.3, .5, .8] }), p(sph(.1, 8, 5), '#7CC95A', .09, .26, 0, { s: [1.3, .5, .8] })];
 G.tanamanMuda = () => [p(cyl(.04, .04, .4, 5), '#4E9A3C', 0, .2, 0), ...[0, 1, 2, 3].map((i) => p(sph(.16, 8, 5), i % 2 ? '#6FBF4A' : '#86CF5C', Math.cos(i * 1.57) * .16, .3 + (i % 2) * .12, Math.sin(i * 1.57) * .16, { s: [1.3, .45, .9], r: [0, -i * 1.57, 0] }))];

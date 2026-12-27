@@ -104,6 +104,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `prosedural.js`: pohon, batu, tebing, bukit, tepi air, jalan, dan rumput yang dihitung dari benih (benih sama, bentuk sama di semua perangkat)
   - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
   - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
+  - `panen.js`: bentuk, corak, dan kulit buah dan sayur
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area
