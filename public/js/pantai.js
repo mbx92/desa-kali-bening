@@ -47,7 +47,7 @@ AREA.pantai = {
     A.pasang([...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p(G.bongkah(.38, 97 + i), '#FFFFFF', Math.cos(i * .785) * 1.5, .16, Math.sin(i * .785) * 1.5, { m: 4 })), ...[0, 1, 2].map((i) => p(cyl(.14, .14, 1.6, 8), '#8A5A34', 0, .3, 0, { r: [PI / 2 - .3, i * 2.1, 0] }))], API.x, API.z); A.blok(API.x, API.z, 1.7);
     const nyala = mk([p(cone(.6, 1.4, 8), '#FF8B2E', 0, .9, 0), p(cone(.35, .9, 8), '#FFD84D', 0, .8, 0)], G.LAMP); A.pasang(nyala, API.x, API.z);
     const h = new THREE.Mesh(new THREE.CircleGeometry(5, 28), G.halo); h.rotation.x = -PI / 2; h.position.set(API.x, .05, API.z); A.o.add(h);
-    for (const [x, z, r] of [[0, 2.4, 0], [-4.4, -3, PI / 2], [4.4, -3, PI / 2]]) { A.pasang([p(cyl(.32, .32, 3, 10), '#A8703C', 0, .32, 0, { r: [0, 0, PI / 2] })], x, z, r); r ? A.dinding(x, z, .8, 3.2) : A.dinding(x, z, 3.2, .8); }
+    for (const [x, z, r] of [[0, 2.4, 0], [-4.4, -3, PI / 2], [4.4, -3, PI / 2]]) { A.pasang([...G.geser(G.gelondong(.32, 3, 9), 0, .31, 0)], x, z, r); r ? A.dinding(x, z, .8, 3.2) : A.dinding(x, z, 3.2, .8); }
     A.sentuh({ k: 'api', nm: 'api unggun', p: V(API.x, .8, API.z + 1.9), r: 2, s: 1.6, a: () => 'Lihat', f() { G.sapa(G.badan, G.mal > .5 ? 'Hangatnya api unggun di malam hari!' : 'Di sini nanti ada festival musim panas.'); } });
     // mercusuar di atas karang
     A.pasang([p(G.bongkah(3.5, 96, undefined, .5), '#FFFFFF', 0, .3, 0, { m: 4 }), p(cyl(1.1, 1.5, 6, 14), '#FFFFFF', 0, 4, 0), p(cyl(1.32, 1.4, 1.2, 14), '#E0483A', 0, 3, 0), p(cyl(1.14, 1.2, 1.2, 14), '#E0483A', 0, 5.6, 0), p(cyl(1.3, 1.3, .2, 14), '#3A3A44', 0, 7.1, 0), p(cone(1.2, 1.1, 14), '#E0483A', 0, 8.8, 0)], -24, 7.5); A.blok(-24, 7.5, 3.4);

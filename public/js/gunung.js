@@ -84,7 +84,7 @@ AREA.tambang = {
     // batu tambang: dua kali palu. Bintik warna menunjukkan isinya.
     LUBANG.forEach(([x, z], i) => {
       const isi = isiBatu(L, i), bp = geser(G.batuBesar(G.benih(x, z) + L), 0, 0, 0, 1.3);
-      if (isi != 'batu') for (let n = 0; n < 5; n++) bp.push(p(sph(.13, 6, 4), WBIJIH[isi], Math.cos(n * 1.4) * .45, .45 + (n % 2) * .28, Math.sin(n * 1.4) * .4 + .15));
+      if (isi != 'batu') bp.push(...G.isiBijih(isi));
       const m = mk(bp); m.position.set(x, 0, z); A.o.add(m); tbO.push(m); const c = A.blok(x, z, .85);
       A.sentuh({ k: 'tb' + i, nm: 'menambang', p: V(x, .8, z), r: 1.9, s: 1.2, a: () => (S.tambang[L - 1] >> i & 1 ? '' : 'Palu'), f() {
         if (!G.pakaiTenaga(LELAH.palu)) return;

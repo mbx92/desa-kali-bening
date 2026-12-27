@@ -42,7 +42,7 @@ const sph = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), cone = (r,
 const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10), tor = (r, t, a = PI * 2) => new THREE.TorusGeometry(r, t, 6, 16, a);
 // prisma segitiga untuk atap pelana: puncak di +x, panjang di sumbu y. Lihat gedung() di model.js.
 const PRISMA = new THREE.CylinderGeometry(1, 1, 1, 3, 1, false, PI / 2).toNonIndexed(); PRISMA.computeVertexNormals();
-const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m });
+const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m, u: o.u || 1 }); // m: bahan, u: pengali kerapatan teksturnya
 // menggeser dan memperbesar sekumpulan potongan (untuk menaruh model kecil di dalam mesh besar)
 const geser = (parts, x, y, z, k = 1) => parts.map((a) => ({ ...a, x: a.x * k + x, y: a.y * k + y, z: a.z * k + z, s: a.s.map((v) => v * k) }));
 // tiap potongan juga membawa bahan PBR (a.m, atau ditebak dari warnanya) dan letak teksturnya; lihat bahan.js
@@ -64,8 +64,8 @@ function mk(parts, mat = TM, sh = true) {
 }
 // letak tekstur tiap segitiga: diproyeksikan dari sisi yang paling dihadapinya. Serat kayu dan genting mengikuti sisi terpanjang.
 function letakTekstur(X, a, bh, U, k) {
-  const s = a.s, ul = G.ULANG[bh], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
-  if (bh == 3 || bh == 6) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
+  const s = a.s, ul = G.ULANG[bh] * a.u, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
+  if (bh == 3 || bh == 6 || bh == 21) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
   for (let i = 0; i < X.length; i += 9, k += 6) {
     const t = (v, j) => X[i + v * 3 + j] * s[j], ax = t(1, 0) - t(0, 0), ay = t(1, 1) - t(0, 1), az = t(1, 2) - t(0, 2), bx = t(2, 0) - t(0, 0), by = t(2, 1) - t(0, 1), bz = t(2, 2) - t(0, 2);
     const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);

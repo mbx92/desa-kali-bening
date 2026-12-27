@@ -5,7 +5,7 @@
 {
 const { PI, clamp, V, p } = G;
 // nomor bahan PBR (lihat bahan.js)
-const RUMPUT = 1, BATU = 4, DAUN = 5;
+const RUMPUT = 1, BATU = 4, DAUN = 5, KULITKAYU = { m: 19 };
 
 // ===== ACAK DAN DERAU =====
 // bilangan acak 0..1 dari empat bilangan bulat (hitungan bulat, jadi hasilnya sama di semua perangkat)
@@ -90,30 +90,33 @@ function gumpal(i, rinci = 2) {
 }
 // batang meruncing yang melewati titik-titik, dengan jari-jari di tiap titik
 function batang(titik, jari, s = 7) {
+  // tekstur melingkari batang (u) dan memanjang mengikutinya (v), tanpa sambungan
+  const U = [], putaran = Math.max(1, Math.round(Math.max(...jari) * 5)), jauh = [0]; for (let i = 1; i < titik.length; i++) jauh.push(jauh[i - 1] + Math.hypot(...titik[i].map((v, k) => v - titik[i - 1][k])) * .8);
   const P = [], N = [], R = titik.map((c, i) => {
     const t = V(...titik[Math.min(i + 1, titik.length - 1)]).sub(V(...titik[Math.max(i - 1, 0)])).normalize(), u = V().crossVectors(t, Math.abs(t.z) > .9 ? V(1, 0, 0) : V(0, 0, 1)).normalize(), v = V().crossVectors(t, u);
     return Array.from({ length: s }, (_, k) => { const a = k / s * PI * 2, n = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); return [n.clone().multiplyScalar(jari[i]).add(V(...c)), n]; });
   });
-  for (let i = 1; i < R.length; i++) for (let k = 0; k < s; k++) { const a = R[i - 1][k], b = R[i - 1][(k + 1) % s], c = R[i][(k + 1) % s], d = R[i][k]; for (const [q, n] of [a, b, c, a, c, d]) { P.push(q.x, q.y, q.z); N.push(n.x, n.y, n.z); } }
-  return bentuk(P, N);
+  for (let i = 1; i < R.length; i++) for (let k = 0; k < s; k++) { const a = R[i - 1][k], b = R[i - 1][(k + 1) % s], c = R[i][(k + 1) % s], d = R[i][k]; for (const [q, n] of [a, b, c, a, c, d]) { P.push(q.x, q.y, q.z); N.push(n.x, n.y, n.z); }
+    const e = k / s * putaran, f = (k + 1) / s * putaran, g = jauh[i - 1], h = jauh[i]; U.push(e, g, f, g, f, h, e, g, f, h, e, h); }
+  return bentuk(P, N).setAttribute('uvB', new THREE.Float32BufferAttribute(U, 2));
 }
-const KAYU = ['#8A5A34', '#7F5230', '#946340'];
+const KAYU = ['#7E5B40', '#735038', '#8A664A'];
 // pohon berdaun: batang melengkung, dahan mengelilinginya, segumpal daun di ujung tiap dahan dan satu di puncak
 function pohonDaun(c, s, musim) {
   const r = acakan(s), T = r(1.7, 2.25), mx = r(-.28, .28), mz = r(-.2, .2), kayu = KAYU[Math.floor(r(0, 3))], q = [], n = r() < .45 ? 4 : 3, a0 = r(0, PI * 2), lebar = r(.85, 1.1);
   // musim semi: sebagian pohon berbunga lebat, sebagian hijau dengan sedikit bunga
   const pekat = r(), pilih = (i) => { const k = r(); return musim == 0 ? (pekat < .4 ? (k < .75 ? c[2] : c[1]) : k < .16 ? c[2] : c[i % 2]) : c[Math.floor(k * 3)]; };
   const daun = (x, y, z, k, w) => q.push(p(gumpal(Math.floor(r(0, 8))), w, x, y, z, { s: [k, k * r(.8, .95), k], r: [0, r(0, PI * 2), 0], m: DAUN }));
-  q.push(p(batang([[0, -.05, 0], [mx * .15, .25, mz * .15], [mx * .7, T * .55, mz * .7], [mx, T, mz]], [.36, .24, .19, .13]), kayu));
+  q.push(p(batang([[0, -.05, 0], [mx * .15, .25, mz * .15], [mx * .7, T * .55, mz * .7], [mx, T, mz]], [.36, .24, .19, .13], 9), kayu, 0, 0, 0, KULITKAYU));
   for (let i = 0; i < n; i++) {
     const a = a0 + i * PI * 2 / n + r(-.35, .35), j = r(.72, .95) * lebar, y = T + r(.1, .65), dy = T * r(.5, .68), x = mx + Math.cos(a) * j, z = mz + Math.sin(a) * j;
-    q.push(p(batang([[mx * .8, dy, mz * .8], [(mx + x) / 2, (dy + y) / 2 - .06, (mz + z) / 2], [x, y, z]], [.12, .09, .06], 5), kayu)); daun(x, y + .1, z, r(.72, .92), pilih(i));
+    q.push(p(batang([[mx * .8, dy, mz * .8], [(mx + x) / 2, (dy + y) / 2 - .06, (mz + z) / 2], [x, y, z]], [.12, .09, .06], 5), kayu, 0, 0, 0, KULITKAYU)); daun(x, y + .1, z, r(.72, .92), pilih(i));
   }
   daun(mx, T + r(.95, 1.3), mz, r(.95, 1.12) * lebar, pilih(n)); return q;
 }
 // cemara: tajuk bertingkat yang pinggirnya bergerigi dan sedikit melandai
 function cemara(h, s) {
-  const r = acakan(s), n = r() < .5 ? 4 : 3, tinggi = r(3.5, 4.4), miring = r(-.12, .12), gerigi = 7, q = [p(batang([[0, -.05, 0], [0, .5, 0], [miring * .4, 1.4, 0]], [.27, .2, .14]), '#7A5030')];
+  const r = acakan(s), n = r() < .5 ? 4 : 3, tinggi = r(3.5, 4.4), miring = r(-.12, .12), gerigi = 7, q = [p(batang([[0, -.05, 0], [0, .5, 0], [miring * .4, 1.4, 0]], [.27, .2, .14]), '#6B4A34', 0, 0, 0, KULITKAYU)];
   for (let k = 0; k < n; k++) {
     const f = k / n, y = .95 + f * (tinggi - 1.4), t = (tinggi - .95) / n * 1.55, R = campur(1.28, .5, f) * r(.92, 1.08), P = [], a0 = r(0, PI);
     const tepi = (i) => { const a = a0 + i / (gerigi * 2) * PI * 2, j = R * (i % 2 ? .74 : 1); return [Math.cos(a) * j, i % 2 ? .16 : 0, Math.sin(a) * j]; };
@@ -129,29 +132,36 @@ function semak(c, s) {
 }
 // pohon raksasa: batang berakar, lima dahan besar, dan tajuk lebar
 function pohonRaksasa(c, s) {
-  const r = acakan(s), q = [p(batang([[0, -.1, 0], [.05, .8, 0], [-.1, 2.4, .1], [0, 5, 0]], [1.55, 1.1, .95, .7], 12), '#6B4A2A')];
-  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + r(-.3, .3), j = r(1.9, 2.4); q.push(p(batang([[Math.cos(a) * .7, 1, Math.sin(a) * .7], [Math.cos(a) * 1.4, .35, Math.sin(a) * 1.4], [Math.cos(a + .15) * j, -.05, Math.sin(a + .15) * j]], [.4, .3, .08], 6), i % 2 ? '#6B4A2A' : '#5E4024')); }
-  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + r(-.2, .2), x = Math.cos(a) * 2.7, z = Math.sin(a) * 2, y = r(5, 5.9); q.push(p(batang([[0, 3, 0], [x * .5, 3.9, z * .5], [x, y, z]], [.5, .36, .2], 6), '#6B4A2A'), p(gumpal(i, 4), c[i % 2], x, y + .3, z, { s: [2.5, 2, 2.3], r: [0, r(0, 6), 0], m: DAUN })); }
+  const r = acakan(s), q = [p(batang([[0, -.1, 0], [.05, .8, 0], [-.1, 2.4, .1], [0, 5, 0]], [1.55, 1.1, .95, .7], 16), '#6B4C34', 0, 0, 0, KULITKAYU)];
+  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + r(-.3, .3), j = r(1.9, 2.4); q.push(p(batang([[Math.cos(a) * .7, 1, Math.sin(a) * .7], [Math.cos(a) * 1.4, .35, Math.sin(a) * 1.4], [Math.cos(a + .15) * j, -.05, Math.sin(a + .15) * j]], [.4, .3, .08], 7), i % 2 ? '#6B4C34' : '#5E422C', 0, 0, 0, KULITKAYU)); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + r(-.2, .2), x = Math.cos(a) * 2.7, z = Math.sin(a) * 2, y = r(5, 5.9); q.push(p(batang([[0, 3, 0], [x * .5, 3.9, z * .5], [x, y, z]], [.5, .36, .2], 7), '#6B4C34', 0, 0, 0, KULITKAYU), p(gumpal(i, 4), c[i % 2], x, y + .3, z, { s: [2.5, 2, 2.3], r: [0, r(0, 6), 0], m: DAUN })); }
   q.push(p(gumpal(6, 4), c[0], 0, 7.6, 0, { s: [3, 2.4, 2.8], m: DAUN })); return q;
 }
 
 // ===== BATU =====
-// bongkah bersegi: bola kasar yang didorong derau lalu dipapas beberapa bidang. Sisi atasnya lebih terang.
-function bongkah(R, s, c = ['#8F887C', '#A8A195', '#C9C2B4'], gepeng = .8) {
-  const r = acakan(s), g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position.array, Q = [], C = [], a = V(), b = V(), d = V(), f = r(0, 50);
-  const papas = Array.from({ length: 5 }, () => [V(r(-1, 1), r(-.2, 1), r(-1, 1)).normalize(), r(.72, .92)]);
+// bongkah batu: bola kasar yang didorong derau lalu dipapas beberapa bidang. Sisi atasnya lebih terang, rusuknya sedikit tumpul.
+// c: warna [bawah, sisi, atas], rinci: makin besar makin halus bentuknya
+function bongkah(R, s, c = ['#857D72', '#A39B8E', '#C6BEB0'], gepeng = .8, rinci = R > .45 ? 3 : R > .3 ? 2 : 1) {
+  const r = acakan(s), g = new THREE.IcosahedronGeometry(1, rinci), P = g.attributes.position.array, Q = [], C = [], N = [], F = [], a = V(), b = V(), d = V(), f = r(0, 50), rata = {}, w = c.map(W), k = new THREE.Color();
+  const papas = Array.from({ length: 5 + rinci }, () => [V(r(-1, 1), r(-.2, 1), r(-1, 1)).normalize(), r(.72, .92)]);
   for (let i = 0; i < P.length; i += 3) {
-    a.set(P[i], P[i + 1], P[i + 2]).normalize(); a.multiplyScalar(.82 + .36 * derau(a.x * 1.3 + f, a.y * 1.3 + 9, a.z * 1.3 + 9, s));
+    a.set(P[i], P[i + 1], P[i + 2]).normalize(); const x = a.x, y = a.y, z = a.z; a.multiplyScalar(.82 + .36 * derau(x * 1.3 + f, y * 1.3 + 9, z * 1.3 + 9, s));
     for (const [n, j] of papas) { const k = a.dot(n) - j; if (k > 0) a.addScaledVector(n, -k); }
+    if (rinci > 1) a.multiplyScalar(.965 + .07 * derau(x * 4 + f, y * 4 + 9, z * 4 + 9, s + 1));
     Q.push(a.x * R * 1.12, a.y * R * gepeng, a.z * R);
   }
-  for (let i = 0; i < Q.length; i += 9) { a.set(Q[i], Q[i + 1], Q[i + 2]); b.set(Q[i + 3], Q[i + 4], Q[i + 5]).sub(a); d.set(Q[i + 6], Q[i + 7], Q[i + 8]).sub(a); b.cross(d).normalize(); const w = W(c[b.y > .6 ? 2 : b.y > -.05 ? 1 : 0]); for (let n = 0; n < 3; n++) C.push(w.r, w.g, w.b); }
-  return bentuk(Q, null, C);
+  const kunci = (i) => Math.round(P[i] * 500) + ',' + Math.round(P[i + 1] * 500) + ',' + Math.round(P[i + 2] * 500);
+  for (let i = 0; i < Q.length; i += 9) { a.set(Q[i], Q[i + 1], Q[i + 2]); b.set(Q[i + 3], Q[i + 4], Q[i + 5]).sub(a); d.set(Q[i + 6], Q[i + 7], Q[i + 8]).sub(a); b.cross(d).normalize(); F.push(b.clone()); for (let n = 0; n < 9; n += 3) { const q = kunci(i + n); (rata[q] = rata[q] || V()).add(b); } }
+  for (let i = 0; i < Q.length; i += 3) {
+    a.copy(rata[kunci(i)]).normalize().multiplyScalar(rinci > 1 ? 1.1 : .35).add(F[Math.floor(i / 9)]).normalize(); N.push(a.x, a.y, a.z);
+    const t = a.y, l = .9 + .2 * derau(Q[i] / R * 2 + f, Q[i + 1] / R * 2, Q[i + 2] / R * 2, s + 2); k.copy(w[0]).lerp(w[1], naik(-.6, .15, t)).lerp(w[2], naik(.25, .85, t)).multiplyScalar(l); C.push(k.r, k.g, k.b);
+  }
+  return bentuk(Q, N, C);
 }
 // batu besar yang bisa dipalu: satu bongkah dengan dua pecahan di kakinya
-function batuBesar(s) { const r = acakan(s), a = r(0, 6); return [p(bongkah(.55, s), '#FFFFFF', 0, .28, 0, { m: BATU }), ...[0, 1].map((i) => { const b = a + i * r(2, 3.6), k = r(.16, .26); return p(bongkah(k, s + i + 1), '#FFFFFF', Math.cos(b) * .5, k * .45, Math.sin(b) * .42, { m: BATU }); })]; }
+function batuBesar(s) { const r = acakan(s), a = r(0, 6); return [p(bongkah(.55, s), '#FFFFFF', 0, .28, 0, { m: BATU, u: 1.7 }), ...[0, 1].map((i) => { const b = a + i * r(2, 3.6), k = r(.16, .26); return p(bongkah(k, s + i + 1), '#FFFFFF', Math.cos(b) * .5, k * .45, Math.sin(b) * .42, { m: BATU, u: 1.7 }); })]; }
 // batu-batu kecil mengelilingi kolam lonjong
-function batuTepi(rx, rz, n, s) { const r = acakan(s); return Array.from({ length: n }, (_, i) => { const a = (i + r(-.35, .35)) / n * PI * 2, k = r(.16, .42); return p(bongkah(k, s + i), '#FFFFFF', Math.cos(a) * rx, .08 + k * .2, Math.sin(a) * rz, { m: BATU }); }); }
+function batuTepi(rx, rz, n, s) { const r = acakan(s); return Array.from({ length: n }, (_, i) => { const a = (i + r(-.35, .35)) / n * PI * 2, k = r(.16, .42); return p(bongkah(k, s + i), '#FFFFFF', Math.cos(a) * rx, .08 + k * .2, Math.sin(a) * rz, { m: BATU, u: 1.7 }); }); }
 // dinding batu berlapis sepanjang x1..x2, menghadap +z. Bagian terdepannya di z = 0, sisanya masuk ke belakang.
 // lekuk: [x, setengah lebar, maju] bagian yang diratakan lalu dimajukan (pintu tambang) atau dimundurkan (air terjun)
 function dindingBatu({ x1, x2, h, s, c, puncak, lekuk = [], ragam = 2, dalam = 4.4 }) {
