@@ -1,5 +1,5 @@
 'use strict';
-// Kayu gelondongan, tunggul, bongkah bijih, dan kristal: bentuknya dihitung dari rumus supaya mirip aslinya.
+// Kayu gelondongan, tunggul, bijih, kepingan logam, dan kristal: bentuknya dihitung dari rumus supaya mirip aslinya.
 // Dipakai BARANG di model.js, tunggul di ladang dan hutan, tumpukan kayu, serta batu tambang.
 {
 const { PI, p, box, geser, derau, acakan, bongkah, batang, BAHAN: B } = G, { warna, campur, bagian, putar, kulit } = G.BENTUK;
@@ -37,21 +37,38 @@ const LOGAM = { tembaga: ['#8A4A22', '#C9763A', '#E09A5A'], perak: ['#9AA2AE', '
 const gumpal = (j, k, s, x, y, z) => p(bongkah(k, s, LOGAM[j], .85, 1), '#FFFFFF', x, y, z, { m: B.logam, u: 2 });
 // kristal bersegi enam yang tumbuh dari (x, y, z) ke arah miring (rx, rz)
 function kristal(R, H, x, y, z, rx, rz, s) {
-  const r = acakan(s), P = [], C = [], bawah = warna('#2F9FC4'), atas = warna('#C9F4FF'), k = Array.from({ length: 6 }, () => r(.84, 1.08)), puncak = [R * r(-.25, .25), H, R * r(-.25, .25)], b = H * r(.6, .72);
+  const r = acakan(s), P = [], C = [], bawah = warna('#1E8FC8'), atas = warna('#B4F0FF'), k = Array.from({ length: 6 }, () => r(.84, 1.08)), puncak = [R * r(-.25, .25), H, R * r(-.25, .25)], b = H * r(.6, .72);
   const t = (i, h, m) => { const a = i % 6 / 6 * PI * 2; return [Math.cos(a) * R * k[i % 6] * m, h + (h > .01 ? k[i % 6] * H * .08 : 0), Math.sin(a) * R * k[i % 6] * m]; };
   for (let i = 0; i < 6; i++) { const a = t(i, 0, .8), c = t(i + 1, 0, .8), d = t(i, b, 1), e = t(i + 1, b, 1), g = r(.8, 1.12); for (const v of [a, d, e, a, e, c, d, puncak, e]) { P.push(...v); const w = campur(bawah, atas, v[1] / H); C.push(w.r * g, w.g * g, w.b * g); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
   return p(g, '#FFFFFF', x, y, z, { r: [rx, 0, rz], m: B.licin });
 }
-const permata = () => [p(bongkah(.19, 52, ['#6E675E', '#857D72', '#9C9488'], .55, 2), '#FFFFFF', 0, .08, 0, { m: B.batu, u: 2.6 }), kristal(.085, .44, 0, .08, 0, .05, -.05, 1), kristal(.062, .32, .1, .08, .03, .15, -.5, 2), kristal(.058, .29, -.1, .08, .03, .2, .5, 3), kristal(.05, .24, .02, .08, .12, .65, -.1, 4), kristal(.05, .26, -.03, .08, -.1, -.5, .2, 5)];
-const bijih = (j) => () => (j == 'permata' ? permata() : [p(bongkah(.2, 47, ['#5E574F', '#7C746A', '#968E82'], .8, 3), '#FFFFFF', 0, .15, 0, { m: B.batu, u: 2.6 }),
-  ...[[.075, -.1, .22, .1], [.06, .1, .24, .02], [.065, .04, .15, .17], [.045, -.17, .13, .08], [.05, .19, .14, .07], [.04, -.02, .3, -.02]].map(([k, x, y, z], i) => gumpal(j, k, 60 + i, x, y, z))]);
+// warnanya lebih pekat dan permukaannya licin (bukan bahan logam), supaya tetap cerah di gambar tas
+const KEPING = { tembaga: ['#8E3F16', '#D8702E', '#F2935A'], perak: ['#8D98A8', '#C9D2DE', '#F1F5FA'], emas: ['#C97F08', '#FFB81C', '#FFD84A'] };
+// kepingan logam pipih bertepi tak rata, menghadap ke atas: sisi atas dan bawahnya datar, pinggirnya landai
+function keping(j, R, T, s, x, y, z, r3) {
+  const r = acakan(s), n = 9, P = [], C = [], [gelap, sedang, terang] = KEPING[j].map(warna), k = Array.from({ length: n }, () => [r(.78, 1.12), r(-.2, .2), r(-.25, .25)]);
+  // cincin titik: m pengali jari-jari, h tinggi
+  const t = (i, m, h) => { const [q, g, l] = k[i % n], a = (i % n + g) / n * PI * 2; return [Math.cos(a) * R * q * m, h + l * T * .5, Math.sin(a) * R * q * m * .82]; };
+  const segi = (w, ...v) => { const g = r(.88, 1.1); for (const q of v) { P.push(...q); C.push(w.r * g, w.g * g, w.b * g); } };
+  const a = [r(-.2, .2) * R, T * 1.15, r(-.2, .2) * R], b = [0, -T * .1, 0];
+  for (let i = 0; i < n; i++) {
+    const c = t(i, .74, T), d = t(i + 1, .74, T), e = t(i, 1, T * .5), f = t(i + 1, 1, T * .5), g = t(i, .84, 0), h = t(i + 1, .84, 0);
+    segi(terang, a, d, c); segi(sedang, c, d, f); segi(sedang, c, f, e); segi(gelap, e, f, h); segi(gelap, e, h, g); segi(gelap, b, g, h);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+  return p(g, '#FFFFFF', x, y, z, { r: r3, m: B.licin });
+}
+// hasil tambang di tas: setumpuk kepingan logam
+const kepingan = (j) => () => [keping(j, .16, .07, 11, -.12, .005, .03, [0, .4, 0]), keping(j, .15, .065, 12, .13, .005, .07, [0, 2, 0]), keping(j, .14, .06, 13, .03, .005, -.14, [0, 4, 0]), keping(j, .155, .065, 14, .03, .075, .01, [.1, 1, .06]), keping(j, .135, .06, 15, -.07, .125, -.03, [.12, 3, .1]), keping(j, .12, .055, 16, .07, .15, -.04, [.5, .5, -.2]), keping(j, .07, .045, 17, -.2, .003, .2, [0, 0, 0]), keping(j, .06, .04, 18, .04, .003, .25, [0, 1, 0])];
+// permata: gugusan kristal bening tanpa batu, satu besar di tengah
+const permata = () => [kristal(.115, .56, 0, 0, 0, .04, -.06, 1), kristal(.08, .4, .08, 0, .04, .16, -.5, 2), kristal(.075, .37, -.08, 0, .04, .2, .52, 3), kristal(.06, .27, .02, 0, .08, .75, -.15, 4), kristal(.065, .32, -.02, 0, -.07, -.5, .2, 5), kristal(.045, .2, .1, 0, .08, .6, -.9, 6), kristal(.045, .19, -.1, 0, .07, .6, .95, 7)];
 // isi yang menyembul dari batu tambang (lihat batuBesar): supaya terlihat batu itu berisi apa
 G.isiBijih = (j) => (j == 'permata' ? [0, 1, 2, 3, 4].map((n) => { const a = n * 1.3 + .2; return kristal(.1, .4 + (n % 2) * .12, Math.cos(a) * .34, .42 + (n % 2) * .12, Math.sin(a) * .3 + .12, Math.sin(a) * .7, -Math.cos(a) * .7, 70 + n); })
   : Array.from({ length: 8 }, (_, n) => { const a = n * 1.25; return gumpal(j, .15 + (n % 3) * .03, 80 + n, Math.cos(a) * .47, .3 + (n % 3) * .2, Math.sin(a) * .42 + .12); }));
 
 // tiap model dihitung sekali lalu dipakai ulang
-const RESEP = { kayu: tumpuk, batu, tunggul, tembaga: bijih('tembaga'), perak: bijih('perak'), emas: bijih('emas'), permata: bijih('permata') }, jadi = {};
+const RESEP = { kayu: tumpuk, batu, tunggul, tembaga: kepingan('tembaga'), perak: kepingan('perak'), emas: kepingan('emas'), permata }, jadi = {};
 G.kayuBatu = (k) => jadi[k] || (jadi[k] = RESEP[k]());
 G.gelondong = gelondong;
 }
