@@ -24,6 +24,22 @@ G.musim = () => Math.floor(J.hari / K.HARI_MUSIM) % 4;
 G.tanggal = () => J.hari % K.HARI_MUSIM + 1;
 G.tahun = () => Math.floor(J.hari / (K.HARI_MUSIM * 4)) + 1;
 G.pukul = () => K.JAM_BANGUN + clamp(lewatKini() / J.ms, 0, 1) * (K.JAM_AKHIR - K.JAM_BANGUN);
+// Tempat ternak ditentukan jam desa, jadi sama di semua perangkat: siang cerah di padang rumput, malam atau hujan di kandang.
+// Cuaca hanya berganti di pagi hari, saat ternak masih di kandang. Ternak ke-i berangkat sedikit setelah yang sebelumnya.
+// Hasil: [tempat, k]. 'luar': berjalan di ladang, k 0 padang sampai 1 pintu kandang. 'dalam': berjalan di kandang, k 0 pintu sampai 1 bilik.
+G.letakTernak = function (i) {
+  const j = G.pukul(), T = K.TERNAK, sore = j >= T.masuk; if (J.cuaca) return ['kandang', 1];
+  const w = j - (sore ? T.masuk : T.keluar) - i * T.jeda;
+  if (sore) return w < 0 ? ['padang', 0] : w < T.luar ? ['luar', w / T.luar, 1] : w < T.luar + T.dalam ? ['dalam', (w - T.luar) / T.dalam, 1] : ['kandang', 1];
+  return w < 0 ? ['kandang', 1] : w < T.dalam ? ['dalam', 1 - w / T.dalam, -1] : w < T.dalam + T.luar ? ['luar', 1 - (w - T.dalam) / T.luar, -1] : ['padang', 0];
+};
+// menaruh h.o di titik k (0 sampai 1) sepanjang jalur [[x, z], ...], menghadap arah jalannya (arah -1: jalur ditempuh terbalik)
+G.diJalur = function (h, jalur, k, arah, d) {
+  const u = jalur.slice(1).map(([x, z], i) => Math.hypot(x - jalur[i][0], z - jalur[i][1])); let s = clamp(k, 0, 1) * u.reduce((a, b) => a + b, 0), i = 0;
+  while (i < u.length - 1 && s > u[i]) s -= u[i++];
+  const [ax, az] = jalur[i], [bx, bz] = jalur[i + 1], t = u[i] ? s / u[i] : 0, o = h.o; o.position.set(ax + (bx - ax) * t, Math.abs(Math.sin(G.t * 9)) * .06 + Math.sin(h.lon * PI) * .5, az + (bz - az) * t);
+  let a = Math.atan2((bx - ax) * arah, (bz - az) * arah) - o.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.rotation.y += h.baru ? a : a * Math.min(1, d * 6);
+};
 G.terimaJam = function (m) {
   if (!m || !Number.isFinite(m.h)) return;
   Object.assign(J, { hari: m.h, lewat: G.num(m.l, 0, 1e9), cuaca: m.c ? 1 : 0, besok: m.b ? 1 : 0, ms: G.num(m.ms, 10000, 1e8, J.ms), jalan: !!m.jalan, kapan: performance.now(), tahu: true, server: true });

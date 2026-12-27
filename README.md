@@ -61,6 +61,7 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
 - **Tidur:** masuk ke rumah, lalu sentuh kasur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.
+- **Tempat ternak:** siang cerah mereka merumput di padang. Sore (17.30) mereka berjalan pulang ke kandang merah, dan pagi keluar lagi. Kalau hujan atau salju turun, mereka berteduh di kandang seharian.
 - **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias. Semuanya lewat papan di samping rumah.
 - **Masuk bangunan:** rumah dan kandang merah di ladang bisa dimasuki lewat pintunya, juga milik teman yang dikunjungi. Ruang dalam rumah membesar mengikuti tingkatnya. Di kandang, ternak bisa diberi makan, dielus, dan diambil hasilnya. Keluar lewat keset di pintu.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).

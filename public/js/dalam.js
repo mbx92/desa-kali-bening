@@ -39,7 +39,7 @@ function pintuKeluar(A, ke) {
 G.masukRuang = function (id) {
   const o = G.isiLadang(); if (!o || G.sedangPindah()) return;
   const milik = G.pemilik, nama = milik && ((G.teman.get(milik) || {}).nama || 'temanku');
-  const pesan = id == 'rumah' ? (milik ? `Ini rumah ${nama}!` : '') : !milik && !S.ternak.length ? 'Kandangku masih kosong. Beli ternak dulu, yuk!' : '';
+  const pesan = id == 'rumah' ? (milik ? `Ini rumah ${nama}!` : '') : !milik && !S.ternak.length ? 'Kandangku masih kosong. Beli ternak dulu, yuk!' : G.letakTernak(0)[0] == 'padang' ? 'Ternaknya sedang merumput di padang.' : '';
   G.lupakan(id); G.pindah(id, 0, (id == 'rumah' ? UKURAN[o.r[0]][1] : DK) / 2 - 2.1, { ry: PI, pemilik: milik, pesan });
 };
 
@@ -99,7 +99,7 @@ function segarKandang() {
   const o = G.isiLadang(); if (!At || G.kini !== At || !o) return;
   if (isi.map((h) => h.j).join() != o.t.map((a) => a[0]).join()) {
     At.o.remove(kelompok); G.buang(kelompok); kelompok = new THREE.Group(); At.o.add(kelompok);
-    isi = o.t.map(([j], i) => { const b = TERNAK[j].m(), [x, z] = BILIK[i]; b.position.set(x, 0, z); b.rotation.y = i < 4 ? rnd(-.5, .5) : -Math.sign(x) * PI / 2 + rnd(-.4, .4); kelompok.add(b); return { j, o: b, x, z, rx: x, rz: z, w: rnd(1, 5), s: -1, tanda: null, lon: 0 }; });
+    isi = o.t.map(([j], i) => { const b = TERNAK[j].m(), [x, z] = BILIK[i]; b.position.set(x, 0, z); b.rotation.y = i < 4 ? rnd(-.5, .5) : -Math.sign(x) * PI / 2 + rnd(-.4, .4); b.visible = false; kelompok.add(b); return { j, o: b, x, z, rx: x, rz: z, w: rnd(1, 5), s: -1, tanda: null, lon: 0 }; });
   }
   o.t.forEach(([, s], i) => G.tandaTernak(isi[i], s, kelompok));
 }
@@ -128,7 +128,7 @@ AREA.kandang = {
     A.o.add(mk(q));
     jendela(A, -3.6 + 1.8, -Z, 2.2, 1.3); jendela(A, 1.8, -Z, 2.2, 1.3);
     for (const x of [-3.6, 3.6]) { A.pasang([p(box(.08, .08, .5), '#5A4A40', x, 2.95, -Z + .35)]); A.o.add(mk([p(cyl(.13, .16, .34, 8), '#FFE9A8', x, 2.65, -Z + .55)], G.LAMP, false)); cahaya(A, x, -2, 3); }
-    BILIK.forEach((_, i) => A.sentuh({ k: 'bilik' + i, nm: 'ternak', get p() { return isi[i] ? isi[i].o.position : JAUH; }, r: 1.8, s: .8, a: () => (isi[i] ? G.aksiTernak(i, isi) : ''), f: () => G.kerjaTernak(i, isi) }));
+    BILIK.forEach((_, i) => A.sentuh({ k: 'bilik' + i, nm: 'ternak', get p() { return isi[i] && isi[i].o.visible ? isi[i].o.position : JAUH; }, r: 1.8, s: .8, a: () => (isi[i] ? G.aksiTernak(i, isi) : ''), f: () => G.kerjaTernak(i, isi) }));
     pintuKeluar(A, () => G.depanKandang());
     A.tik.push(tikKandang);
   },
@@ -136,15 +136,21 @@ AREA.kandang = {
   segar: segarKandang,
 };
 const JAUH = V(999, 0, 999);
+// jalan tiap ternak dari pintu ke biliknya, memutari pagar dan tumpukan jerami
+const JALUR = BILIK.map(([x, z], i) => { const s = Math.sign(x); return [[0, DK / 2 - .3], ...(i < 2 ? [[0, -1.5], [x, -1.6]] : i < 4 ? [[0, -1.2], [s * 3.85, -1.4], [s * 3.85, -2.6]] : i < 6 ? [[0, -.9], [s * 3.6, -.9]] : [[0, z]]), [x, z]]; });
 function tikKandang(d) {
-  for (const h of isi) {
-    const o = h.o; h.w -= d; h.lon = Math.max(0, h.lon - d * 2); if (h.w < 0) { h.w = rnd(3, 8); h.x = h.rx + rnd(-.45, .45); h.z = h.rz + rnd(-.3, .35); }
+  isi.forEach((h, i) => {
+    const o = h.o, [di, k, arah] = G.letakTernak(i); h.lon = Math.max(0, h.lon - d * 2); o.visible = di == 'kandang' || di == 'dalam';
+    if (di == 'dalam') { h.baru = h.di != di && arah > 0; if (h.di != di) h.bilik = h.di == 'kandang' ? [o.position.x, o.position.z] : BILIK[i]; G.diJalur(h, [...JALUR[i].slice(0, -1), h.bilik], k, arah, d); }
+    else if (h.di == 'padang' || h.di == 'luar') { o.position.x = h.x = h.rx; o.position.z = h.z = h.rz; } // waktu melompat (tidur, layar mati): langsung di biliknya
+    h.di = di; G.goyangTanda(h); if (di != 'kandang') return;
+    h.w -= d; if (h.w < 0) { h.w = rnd(3, 8); h.x = h.rx + rnd(-.45, .45); h.z = h.rz + rnd(-.3, .35); }
     const x = h.x - o.position.x, z = h.z - o.position.z, n = Math.hypot(x, z), jalan = n > .05;
     if (jalan) { const k = Math.min(n, d * .5); o.position.x += x / n * k; o.position.z += z / n * k; }
     // menoleh ke pemain yang mendekat
     const ax = pl.position.x - o.position.x, az = pl.position.z - o.position.z; if (Math.hypot(ax, az) < 3) { let a = Math.atan2(ax, az) - o.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.rotation.y += a * Math.min(1, d * 2.5); }
-    o.position.y = (jalan ? Math.abs(Math.sin(G.t * 9)) * .04 : 0) + Math.sin(h.lon * PI) * .5; G.goyangTanda(h);
-  }
+    o.position.y = (jalan ? Math.abs(Math.sin(G.t * 9)) * .04 : 0) + Math.sin(h.lon * PI) * .5;
+  });
 }
 G.tikRuang = function (mal, hujan) { LUAR.color.copy(LSIANG).lerp(LMENDUNG, hujan * .6).lerp(LMALAM, mal); };
 }
