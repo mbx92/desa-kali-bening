@@ -2,7 +2,7 @@
 // Hutan: menebang pohon untuk kayu, memungut hasil hutan yang berganti tiap musim, dan pondok tukang kayu.
 // Pohon dan hasil hutan milik masing-masing pemain: yang sudah diambil temanmu tetap ada untukmu.
 {
-const { K, PI, rnd, V, p, mk, buang, geser, puff, tone, S, BARANG, KANDANG, HASIL_HUTAN, LELAH, box, cyl, sph, cone, AREA } = G;
+const { K, PI, V, p, mk, buang, geser, puff, tone, S, BARANG, KANDANG, HASIL_HUTAN, LELAH, box, cyl, sph, cone, AREA } = G;
 let A = null, pohon = [], pungutG = null, pungutJs = null, pukul = {};
 const TEBANG = [[-9, -6], [-20, -2], [-12, 5], [14, 6], [22, -8], [-6, 14], [8, 16], [20, 10]];  // pohon yang bisa ditebang
 // tempat memungut: [x, z, kelompok]. Kelompok menentukan hasilnya tiap musim (lihat HASIL_HUTAN di data.js)
@@ -34,15 +34,15 @@ AREA.hutan = {
     G.tepi(A, [['u', 0], ['s', 0], ['t', 0]]);
     // rumpun pohon hiasan: tiap rumpun satu mesh, memendek kalau menutupi tokoh
     for (const [cx, cz] of RUMPUN) {
-      const q = []; [[0, 0], [2.3, 1], [-1.5, 1.9]].forEach(([x, z], i) => { q.push(...geser(G.pohonB(musim, (Math.round(cx) + i) % 3 ? 'daun' : 'cemara'), x, 0, z, rnd(1, 1.3))); A.blok(cx + x, cz + z, .6); });
+      const q = []; [[0, 0], [2.3, 1], [-1.5, 1.9]].forEach(([x, z], i) => { q.push(...geser(G.pohonB(musim, (Math.round(cx) + i) % 3 ? 'daun' : 'cemara', G.benih(cx + x, cz + z)), x, 0, z, 1 + acak(cx + cz + i) * .3)); A.blok(cx + x, cz + z, .6); });
       const o = mk(q); A.pasang(o, cx, cz); A.redup.push({ o, x: cx + .3, z: cz + 1, hw: 4 });
     }
     // pohon raksasa
-    A.pasang([p(cyl(1.1, 1.5, 4, 10), '#6B4A2A', 0, 2, 0), p(sph(4, 14, 10), W.daun[0], 0, 6, 0), p(sph(3, 12, 9), W.daun[1], 2.6, 5, .6), p(sph(3, 12, 9), W.daun[2] == '#FFC6D4' ? W.daun[1] : W.daun[2], -2.4, 5.2, .4), p(sph(2.4, 12, 9), W.daun[1], .3, 8, -.3)], -18, -14); A.blok(-18, -14, 1.7);
+    A.pasang(G.pohonRaksasa([W.daun[0], W.daun[1]], 77), -18, -14); A.blok(-18, -14, 1.7);
     A.sentuh({ k: 'raksasa', nm: 'pohon raksasa', p: V(-18, 1.5, -12.2), r: 2.4, s: 2, a: () => 'Lihat', f() { G.sapa(G.badan, 'Pohon ini sudah ratusan tahun umurnya. Teduh sekali di bawahnya!'); } });
     // pohon yang bisa ditebang sekali sehari: tiga kali kapak, tiga kayu
     TEBANG.forEach(([x, z], i) => {
-      const o = mk(G.pohonB(musim)), tunggul = mk(G.tunggul()); o.position.set(x, 0, z); tunggul.position.set(x, 0, z); A.o.add(o, tunggul); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 });
+      const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))), tunggul = mk(G.tunggul()); o.position.set(x, 0, z); tunggul.position.set(x, 0, z); A.o.add(o, tunggul); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 });
       pohon.push(A.sentuh({ k: 'tebang' + i, nm: 'tebang pohon', p: V(x, 1.5, z), r: 1.8, s: 1.2, o, tunggul, sw: 0, a: () => (S.tebang >> i & 1 ? '' : 'Tebang'), f() {
         if (!G.pakaiTenaga(LELAH.kapak)) return;
         pukul[i] = (pukul[i] || 0) + 1; this.sw = 1; G.badan.userData.ayun = 1; (G.bunyi('kapak', .5, .93 + Math.random() * .14) || tone(200, .08, 'square', .12, 120)); puff(V(x, 1.2, z), 6, '#E3BE87'); G.aksi(5, 'tebang' + i);

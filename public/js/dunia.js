@@ -74,8 +74,10 @@ G.tidur = function () {
 G.bangun = function (pagi) { if (!G.terlelap) return; G.terlelap = false; $('tidur').hidden = true; G.kirim(true); if (!pagi) G.sapa(G.badan, 'Aku bangun lagi.'); };
 
 // ---- langit, cahaya, hujan dan salju
-const SIANG = { sky: new THREE.Color('#9BD9F0'), h: 1.7, s: 2.3, hc: new THREE.Color('#FFFFFF') }, MALAM = { sky: new THREE.Color('#1E2A5A'), h: 1.45, s: .5, hc: new THREE.Color('#8FA2FF') };
+const SIANG = { sky: new THREE.Color('#9BD9F0'), h: 1.75, s: 2.7, hc: new THREE.Color('#FFFFFF') }, MALAM = { sky: new THREE.Color('#1E2A5A'), h: 1.45, s: .5, hc: new THREE.Color('#8FA2FF') };
 const GUA = new THREE.Color('#231B17'), MENDUNG = new THREE.Color('#A9BAC6'), KUNING = new THREE.Color('#FFD877'), BIRU = new THREE.Color('#7FB6C9'), halo = G.halo = new THREE.MeshBasicMaterial({ color: '#FFB347', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+// cahaya lampu di tanah: terang di tengah, memudar ke pinggir (uv lingkaran berpusat di .5, .5)
+halo.defines = { USE_UV: '' }; halo.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= 1.8 * pow( 1. - smoothstep( 0., .5, length( vUv - .5 ) ), 1.4 );'); };
 G.mal = 0;
 function tikWaktu(d) {
   if (!J.server && J.tahu) { J.jalan = G.bermain; if (!G.bermain) { J.lewat = lewatKini(); J.kapan = performance.now(); } else if (lewatKini() >= J.ms) hariMandiri(); }
@@ -87,13 +89,14 @@ function tikWaktu(d) {
   const j = G.pukul(), target = !G.bermain ? 0 : j < 6.6 ? 1 - (j - 6) / .6 * .7 - .3 : j < 17.5 ? 0 : j < 19.5 ? (j - 17.5) / 2 : 1, hujan = G.bermain && J.cuaca == 1 ? 1 : 0;
   G.mal += clamp(clamp(target, 0, 1) - G.mal, -d * .5, d * .5); const mal = G.mal;
   G.hujanK = (G.hujanK || 0) + clamp(hujan - (G.hujanK || 0), -d * .5, d * .5);
-  scene.background.lerpColors(SIANG.sky, MALAM.sky, mal).lerp(MENDUNG, G.hujanK * .6 * (1 - mal)); scene.fog.color.copy(scene.background);
+  scene.fog.color.lerpColors(SIANG.sky, MALAM.sky, mal).lerp(MENDUNG, G.hujanK * .6 * (1 - mal)); scene.background.copy(scene.fog.color);
   hemi.color.lerpColors(SIANG.hc, MALAM.hc, mal); hemi.intensity = SIANG.h + (MALAM.h - SIANG.h) * mal;
   sun.intensity = (SIANG.s + (MALAM.s - SIANG.s) * mal) * (1 - G.hujanK * .35);
   LAMP.emissiveIntensity = .05 + mal * .75; halo.opacity = mal * .3; GLOW.color.copy(BIRU).lerp(KUNING, mal);
   // di dalam tambang: gelap, tanpa langit dan tanpa hujan
   const dalam = !!G.kini && G.kini.def.dalam;
   if (dalam) { scene.background.copy(GUA); scene.fog.color.copy(GUA); hemi.intensity = 1.25; sun.intensity = .9; LAMP.emissiveIntensity = .8; halo.opacity = .3; }
+  G.tikLangit(mal, G.hujanK, dalam);
   if (hujan && !G.masak && !dalam) { const salju = G.musim() == 3, n = G.calm.matches ? 12 : 55; if (Math.random() < d * n) for (let i = 0; i < 2; i++) part(pl.position.x + rnd(-13, 13), 9, pl.position.z + rnd(-12, 5), salju ? rnd(-.4, .4) : 0, salju ? -2.2 : -15, 0, salju ? 4 : .62, salju ? '#FFFFFF' : '#BFE3F2', salju ? 1 : .55, 0); }
 }
 G.tikWaktu = tikWaktu;
@@ -174,34 +177,46 @@ G.tikArea = function (d) {
 };
 
 // ---- pembantu untuk membangun area
-// tanah, jalan [x,z,lebar,panjang], bintik rumput, dan bunga
+// tanah, jalan [x,z,lebar,panjang], bintik rumput, dan bunga. Benihnya dari nama area, jadi susunannya sama di semua perangkat.
+const benihArea = (A, n) => G.benih(A.id.length * 31 + A.id.charCodeAt(0), A.id.charCodeAt(1) + n * 40);
 G.tanah = function (A, jalan = [], lingkar = []) {
-  const W = G.WARNA[A.musim], cj = A.musim == 3 ? '#E3D6BC' : '#EBCF97', g = [p(new THREE.CircleGeometry(95, 48), W.tanah, 0, 0, 0, { r: [-PI / 2, 0, 0] })];
-  for (const [x, z, w, d] of jalan) g.push(p(new THREE.PlaneGeometry(w, d), cj, x, .015 + g.length * .0006, z, { r: [-PI / 2, 0, 0] }));
-  for (const [x, z, r, c] of lingkar) g.push(p(new THREE.CircleGeometry(r, 32), c, x, .02 + g.length * .0006, z, { r: [-PI / 2, 0, 0] }));
-  for (let i = 0; i < 70; i++) g.push(p(new THREE.CircleGeometry(rnd(.3, .9), 8), W.bintik[i % 2], rnd(-A.hw - 6, A.hw + 6), .008, rnd(-A.hd - 6, A.hd + 6), { r: [-PI / 2, 0, 0] }));
+  const W = G.WARNA[A.musim], cj = A.musim == 3 ? '#E3D6BC' : '#EBCF97', s = benihArea(A, 1), r = G.acakan(s), rumput = A.musim == 3 ? 7 : 1, bt = W.bintik;
+  const g = [p(G.lembar(50, 40, (i, j) => [-100 + i * 4, 0, 80 - j * 4], () => W.tanah), '#FFFFFF', 0, 0, 0, { m: rumput })];
+  A.jalan = jalan;
+  // tiap jalan sedikit lebih tinggi dari sebelumnya, supaya persimpangan tidak berkedip
+  jalan.forEach(([x, z, w, d], i) => g.push(p(G.pita(w, d, s + i), cj, x, .016 + i * .0012, z, { m: 2 })));
+  lingkar.forEach(([x, z, k, c], i) => g.push(p(G.cakram(k, k, s + 50 + i, { amp: k > 3.5 && c != '#F0DBAE' && c != '#D9B97E' ? .4 : .05 }), c, x, .03 + i * .0012, z)));
+  // bercak rumput yang lebih muda dan lebih tua
+  for (let i = 0; i < 60; i++) { const k = r(.4, 1.5); g.push(p(G.cakram(k, k * r(.6, 1), s + 100 + i, { amp: k * .35, n: 12 }), bt[i % 2], r(-A.hw - 6, A.hw + 6), .005 + i * .0001, r(-A.hd - 6, A.hd + 6), { m: rumput })); }
+  // kerikil di pinggir jalan
+  for (const [x, z, w, d] of jalan) for (let i = 0; i < (w + d) / 5; i++) { const X = w > d, u = r(-.48, .48), v = r() < .5 ? -1 : 1, k = r(.07, .17), t = (X ? d : w) / 2 + r(.05, .3); const kx = x + (X ? u * w : v * t), kz = z + (X ? v * t : u * d); if (!diJalan(A, kx, kz, 0) && !lingkar.some(([a, b, q]) => Math.hypot(kx - a, kz - b) < q + .3)) g.push(p(G.bongkah(k, s + i * 7 + Math.round(x * 3 + z)), '#FFFFFF', kx, k * .3, kz, { m: 4 })); }
   const m = mk(g, TM, false); m.receiveShadow = true; A.o.add(m);
 };
-G.bunga = function (A, n, boleh) {
-  if (!G.WARNA[A.musim].bunga) return; const f = [], fc = ['#FF8FA8', '#FFD84D', '#FFFFFF', '#C78BE0'];
-  for (let i = 0; i < n; i++) { const x = rnd(-A.hw, A.hw), z = rnd(-A.hd, A.hd); if (boleh && !boleh(x, z)) continue; f.push(p(cyl(.02, .02, .24, 4), '#4E9A3C', x, .12, z), p(sph(.1, 7, 5), fc[i % 4], x, .27, z, { s: [1, .6, 1] }), p(sph(.045, 5, 4), '#F2A23A', x, .32, z)); }
+// apakah titik (x, z) berada di jalan, dengan jarak tambahan t
+const diJalan = (A, x, z, t = .35) => (A.jalan || []).some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + t && Math.abs(z - b) < d / 2 + t);
+G.bunga = function (A, n, boleh = () => true) {
+  const W = G.WARNA[A.musim], s = benihArea(A, 2), r = G.acakan(s), bisa = (x, z) => boleh(x, z) && !diJalan(A, x, z);
+  if (A.musim != 3) { const g = G.rumput(A.hw, A.hd, 1500, s, [W.bintik[0], ...W.semak], bisa); if (g) { const o = mk([p(g, '#FFFFFF', 0, 0, 0, { m: 0 })], TM, false); o.receiveShadow = true; A.o.add(o); } }
+  if (!W.bunga) return; const f = [], fc = ['#FF8FA8', '#FFD84D', '#FFFFFF', '#C78BE0'];
+  // bunga tumbuh berkelompok; tiap bunga punya jumlah kelopak dan ukuran sendiri
+  for (let i = 0; i < n / 3; i++) {
+    const cx = r(-A.hw, A.hw), cz = r(-A.hd, A.hd), w = fc[Math.floor(r(0, 4))];
+    for (let j = 0; j < 4; j++) { const x = cx + r(-.9, .9), z = cz + r(-.7, .7), h = r(.2, .34), k = Math.floor(r(4, 7)), u = r(.8, 1.2); if (!bisa(x, z)) continue; f.push(p(cyl(.018, .022, h, 4), '#4E9A3C', x, h / 2, z), ...Array.from({ length: k }, (_, q) => { const a = q / k * PI * 2; return p(new THREE.OctahedronGeometry(.07 * u), w, x + Math.cos(a) * .075 * u, h + .02, z + Math.sin(a) * .075 * u, { s: [1.1, .4, .8], r: [0, -a, 0] }); }), p(new THREE.OctahedronGeometry(.045 * u), '#F2A23A', x, h + .045, z)); }
+  }
   if (f.length) A.o.add(mk(f, TM, false));
 };
 // tepi area: pohon di utara, barat, dan timur; semak rendah di selatan supaya kamera tidak terhalang.
 // celah: [sisi, posisi] gerbang yang harus dibiarkan terbuka. lewati: sisi yang tidak diberi tanaman (misalnya 's' di pantai)
 G.tepi = function (A, celah = [], lewati = '') {
-  const q = [], m = A.musim, buka = (s, v) => lewati.includes(s) || celah.some(([a, b]) => a == s && Math.abs(b - v) < 3.4);
+  const q = [], m = A.musim, s = benihArea(A, 3), r = G.acakan(s), buka = (s, v) => lewati.includes(s) || celah.some(([a, b]) => a == s && Math.abs(b - v) < 3.4);
+  const pohon = (x, z) => { const jenis = r() < .7 ? 'daun' : 'cemara', k = r(.95, 1.25), b = Math.floor(r(0, 1e6)); q.push(...G.geser(G.pohonB(m, jenis, b), x, 0, z, k)); };
   for (let x = -A.hw - 2; x <= A.hw + 2; x += 3.1) {
-    if (!buka('u', x)) q.push(...G.geser(G.pohonB(m, Math.abs(Math.round(x)) % 3 ? 'daun' : 'cemara'), x + rnd(-.5, .5), 0, -A.hd - 1.6 + rnd(-.6, .6), rnd(.95, 1.25)));
-    if (!buka('s', x)) q.push(...G.geser(G.semakB(m, Math.round(x)), x, 0, A.hd + 1.6, rnd(.6, .8)));
+    if (!buka('u', x)) pohon(x + r(-.5, .5), -A.hd - 1.6 + r(-.6, .6));
+    if (!buka('s', x)) q.push(...G.geser(G.semakB(m, Math.floor(r(0, 1e6))), x, 0, A.hd + 1.6, r(.7, .95)));
   }
-  for (let z = -A.hd + 1; z <= A.hd; z += 3.1) for (const s of [-1, 1]) if (!buka(s < 0 ? 'b' : 't', z)) q.push(...G.geser(G.pohonB(m, Math.abs(Math.round(z)) % 3 ? 'daun' : 'cemara'), s * (A.hw + 1.8 + rnd(-.4, .6)), 0, z + rnd(-.5, .5), rnd(.95, 1.25)));
+  for (let z = -A.hd + 1; z <= A.hd; z += 3.1) for (const s of [-1, 1]) if (!buka(s < 0 ? 'b' : 't', z)) pohon(s * (A.hw + 1.8 + r(-.4, .6)), z + r(-.5, .5));
   const o = mk(q); o.castShadow = false; A.o.add(o);
-  // perbukitan dan gunung di kejauhan (utara)
-  const h = [], sal = m == 3;
-  for (let i = 0; i < 15; i++) { const x = -49 + i * 7; h.push(p(sph(8, 16, 10), sal ? (i % 2 ? '#DDEAEE' : '#EEF5F7') : i % 2 ? '#6DB257' : '#7CC163', x, -2.5, -A.hd - 9 - (i % 3) * 3, { s: [1, .75 + .22 * (i % 3), .7] })); }
-  for (let i = 0; i < 9; i++) h.push(p(cone(9, 15 + i % 3 * 4, 6), i % 2 ? '#8FB8CF' : '#A5C9DB', -48 + i * 12, 4, -A.hd - 26), p(cone(3, 5, 6), '#F6FBFF', -48 + i * 12, 9.6 + i % 3 * 2, -A.hd - 26));
-  A.o.add(mk(h, TM, false));
+  A.o.add(mk(G.perbukitan(-A.hd - 3, s, m), TM, false)); // perbukitan dan gunung di kejauhan (utara)
 };
 // tokoh warga yang berdiri di tempat dan menoleh ke pemain
 G.warga = function (A, o, x, z, tinggi = 2.6) {

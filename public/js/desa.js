@@ -85,7 +85,7 @@ AREA.desa = {
     segarTengah(); A.blok(0, 0, 2.1);
     A.sentuh({ k: 'sumur', nm: 'isi air', p: V(0, .8, 0), r: 3, s: 1.6, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(V(pl.position.x, .3, pl.position.z)); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // sungai di timur dan jembatan yang belum selesai diperbaiki
-    const air = mk([p(new THREE.PlaneGeometry(4.6, 70), '#D9CDA0', 25.2, .02, 0, { r: [-PI / 2, 0, 0] }), p(new THREE.PlaneGeometry(3.6, 70), '#5EC1DE', 25.2, .03, 0, { r: [-PI / 2, 0, 0] })], G.TM, false); A.o.add(air);
+    const air = mk([p(G.pita(4.7, 70, 41, { amp: .3 }), '#D9CDA0', 25.2, .05, 0), p(G.pita(3.7, 70, 41, { amp: .3 }), '#5EC1DE', 25.2, .065, 0)], G.TM, false); A.o.add(air);
     const utuh = proyek('jembatan').selesai; // jembatan rusak sampai gotong royong selesai
     A.pasang(utuh ? [p(box(5.2, .2, 2.8), '#C98443', 0, .32, 0), ...[-2, -1, 0, 1, 2].map((i) => p(box(.12, .22, 2.8), '#8A5220', i, .33, 0)), ...[-1.3, 1.3].flatMap((z) => [p(box(5.2, .12, .12), '#8A5220', 0, .9, z), p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])]
       : [p(box(1.4, .2, 2.8), '#C98443', -1.9, .32, 0), p(box(1, .2, 2.8), '#A8703C', 2.1, .32, 0, { r: [0, 0, -.12] }), p(box(.9, .16, .5), '#A8703C', -.3, .2, .9, { r: [0, .5, .3] }), ...[-1.3, 1.3].flatMap((z) => [p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])], 25.2, 0);
@@ -125,7 +125,7 @@ AREA.desa = {
     // lampu, bangku, pohon
     for (const [x, z] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) { A.pasang(G.lampuJalan(), x, z, x > 0 ? PI : 0); A.blok(x, z, .35); const h = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), G.halo); h.rotation.x = -PI / 2; h.position.set(x, .05, z); A.o.add(h); }
     for (const [x, z, r] of [[-4.2, -7.6, 0], [4.2, 7.6, PI]]) { A.pasang(G.bangkuB(), x, z, r); A.dinding(x, z, 1.8, .7); }
-    for (const [x, z] of [[-24, -20], [-11.5, -9], [11, -8.5], [-24, 6], [-11, 20], [11.5, 20.5], [21, 20.5], [-25, 20], [21, -20.5]]) { const o = mk(G.pohonB(musim)); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
+    for (const [x, z] of [[-24, -20], [-11.5, -9], [11, -8.5], [-24, 6], [-11, 20], [11.5, 20.5], [21, 20.5], [-25, 20], [21, -20.5]]) { const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
     // air mancur memercik setelah jadi
     A.tik.push((d) => { if (tengahJs && Math.random() < d * 14) G.part(G.rnd(-.2, .2), 2.3, G.rnd(-.2, .2), G.rnd(-1.2, 1.2), G.rnd(2.5, 4), G.rnd(-1.2, 1.2), .9, '#BFEAF7', .7, 9); });
   },

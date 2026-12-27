@@ -49,7 +49,7 @@ AREA.ternak = {
     for (const [x, z] of [[-12, 9], [-10.5, 10.2]]) A.pasang([p(sph(1.1, 10, 8), '#E8C25A', 0, .7, 0, { s: [1, .8, 1] })], x, z);
     A.pasang([p(box(3, .45, .8), '#8A5220', 0, .22, 0), p(box(2.7, .12, .5), '#5EC1DE', 0, .46, 0)], 17, 7.6);
     [2, 2, 1, 1, 0, 3].forEach((j, i) => { const o = TERNAK[j].m(), x = rnd(PADANG.x1 + 2, PADANG.x2 - 2), z = rnd(PADANG.z1 + 2, PADANG.z2 - 2); o.position.set(x, 0, z); A.o.add(o); const h = { j, o, x, z, w: rnd(0, 4), lon: 0 }; hewan.push(h); A.sentuh({ k: 'hewan' + i, nm: 'ternak peternakan', p: o.position, r: 1.6, s: .8, a: () => 'Elus', f() { h.lon = 1; TERNAK[j].u(); puff(o.position.clone().add(V(0, 1.1, 0)), 5, '#FF6F91', 1); G.sapa(G.badan, `${TERNAK[j].n} yang lucu!`); } }); });
-    for (const [x, z] of [[-26, -20], [26, -20], [26, 2], [-26, 20.5], [25.5, 21]]) { const o = mk(G.pohonB(musim)); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
+    for (const [x, z] of [[-26, -20], [26, -20], [26, 2], [-26, 20.5], [25.5, 21]]) { const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
     A.gerbang({ sisi: 'b', x: -28.4, z: 0, ke: 'desa', tx: 25.5, tz: 0, ry: -PI / 2 });
     A.tik.push((d) => {
       baling.rotation.z -= d * (G.jam.cuaca ? 1.6 : .7);

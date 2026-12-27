@@ -66,7 +66,7 @@ const kucing = () => mk([p(cap(.2, .36), '#F2F2F2', 0, .34, 0, { r: [PI / 2, 0, 
 const jerami = () => mk([0, 1, 2, 3, 4, 5, 6].map((i) => p(cone(.05, .5, 5), i % 2 ? '#E8C25A' : '#8CC95A', (i - 3) * .05, .25, (i % 3 - 1) * .05, { r: [0, 0, (3 - i) * .13] })));
 const bebek = () => mk([p(sph(.34, 12, 8), '#FFFFFF', 0, .3, 0, { s: [.85, .75, 1.15] }), p(sph(.2, 10, 8), '#FFFFFF', 0, .68, .28), p(cone(.1, .22, 8), '#F2982C', 0, .66, .5, { r: [PI / 2, 0, 0] }), p(sph(.03, 6, 5), '#2A1512', -.1, .74, .42), p(sph(.03, 6, 5), '#2A1512', .1, .74, .42), p(cone(.14, .25, 6), '#FFFFFF', 0, .44, -.4, { r: [-1, 0, 0] }), p(cyl(.025, .025, .14, 4), '#F2982C', -.1, .07, 0), p(cyl(.025, .025, .14, 4), '#F2982C', .1, .07, 0)]);
 // kuda tunggangan: punggungnya setinggi 0.95
-const kuda = () => mk([p(cap(.36, .9), '#A8703C', 0, .95, 0, { r: [PI / 2, 0, 0] }), p(cap(.2, .5), '#A8703C', 0, 1.35, .72, { r: [.9, 0, 0] }), p(sph(.24), '#A8703C', 0, 1.62, 1, { s: [.85, .9, 1.35] }), p(sph(.13), '#E8C898', 0, 1.56, 1.28, { s: [1, .9, 1] }), p(box(.1, .5, .5), '#5E3A1C', 0, 1.5, .6, { r: [.9, 0, 0] }), p(cap(.07, .5), '#5E3A1C', 0, .85, -.85, { r: [-.5, 0, 0] }), ...[-1, 1].flatMap((i) => [p(cone(.07, .16, 4), '#A8703C', i * .13, 1.86, .9), p(sph(.035, 6, 5), '#2A1512', i * .19, 1.66, 1.12), ...[-.5, .45].map((z) => p(cyl(.09, .08, .7, 8), '#8A5A34', i * .22, .35, z)), ...[-.5, .45].map((z) => p(cyl(.1, .1, .1, 8), '#3A2A22', i * .22, .05, z))]), p(box(.6, .08, .5), '#C9382A', 0, 1.33, -.05)]);
+const kuda = () => mk([p(cap(.36, .9), '#A8703C', 0, .95, 0, { r: [PI / 2, 0, 0] }), p(cap(.2, .5), '#A8703C', 0, 1.35, .72, { r: [.9, 0, 0] }), p(sph(.24), '#A8703C', 0, 1.62, 1, { s: [.85, .9, 1.35] }), p(sph(.13), '#E8C898', 0, 1.56, 1.28, { s: [1, .9, 1] }), p(box(.1, .5, .5), '#5E3A1C', 0, 1.5, .6, { r: [.9, 0, 0] }), p(cap(.07, .5), '#5E3A1C', 0, .85, -.85, { r: [-.5, 0, 0] }), ...[-1, 1].flatMap((i) => [p(cone(.07, .16, 4), '#A8703C', i * .13, 1.86, .9), p(sph(.035, 6, 5), '#2A1512', i * .19, 1.66, 1.12), ...[-.5, .45].map((z) => p(cyl(.09, .08, .7, 8), '#8A5A34', i * .22, .35, z)), ...[-.5, .45].map((z) => p(cyl(.1, .1, .1, 8), '#3A2A22', i * .22, .05, z))]), p(box(.6, .08, .5), '#C9382A', 0, 1.33, -.05)].map((a) => ({ ...a, m: 0 })));
 Object.assign(G, { ayam, domba, sapi, kucing, jerami, bebek, kuda });
 
 // ---- barang. n: nama, h: harga jual, e: tenaga kalau dimakan, b: potongan modelnya
@@ -132,7 +132,6 @@ G.tunas = () => [p(cyl(.03, .03, .25, 5), '#4E9A3C', 0, .12, 0), p(sph(.1, 8, 5)
 G.tanamanMuda = () => [p(cyl(.04, .04, .4, 5), '#4E9A3C', 0, .2, 0), ...[0, 1, 2, 3].map((i) => p(sph(.16, 8, 5), i % 2 ? '#6FBF4A' : '#86CF5C', Math.cos(i * 1.57) * .16, .3 + (i % 2) * .12, Math.sin(i * 1.57) * .16, { s: [1.3, .45, .9], r: [0, -i * 1.57, 0] }))];
 // rintangan di ladang
 G.gulma = () => [0, 1, 2, 3, 4].map((i) => p(cone(.1, .5 + (i % 2) * .2, 5), i % 2 ? '#3F8A3F' : '#5FAE4E', Math.cos(i * 1.256) * .22, .25, Math.sin(i * 1.256) * .22, { r: [Math.sin(i * 1.256) * .3, 0, -Math.cos(i * 1.256) * .3] }));
-G.batuBesar = () => [p(sph(.5, 8, 6), '#A8A195', 0, .3, 0, { s: [1.15, .8, 1] }), p(sph(.3, 7, 5), '#C9C2B4', .3, .2, .25), p(sph(.22, 6, 5), '#8F887C', -.35, .15, -.2)];
 G.tunggul = () => [p(cyl(.42, .5, .5, 10), '#8A5A34', 0, .25, 0), p(cyl(.36, .36, .04, 10), '#E8C898', 0, .51, 0), p(cyl(.18, .18, .045, 10), '#C9A06A', 0, .512, 0), p(box(.16, .2, .3), '#8A5A34', .5, .1, .1, { r: [0, .4, 0] })];
 
 // ---- ransel di punggung. Hasil panen yang dibawa terlihat menyembul dari atasnya (paling banyak 3).
@@ -150,12 +149,12 @@ G.muat = function (g, o, isi) {
 // ---- bangunan beratap pelana. Pintu dan jendela menghadap selatan (ke kamera).
 function gedung(w, d, o = {}) {
   const h = o.h || 2.7, wd = o.dinding || '#F3E2BF', at = o.atap || '#C9523A', kayu = o.kayu || '#8A5A34', th = o.tinggiAtap || Math.max(1.3, d * .36), q = [];
-  q.push(p(box(w + .5, .3, d + .5), '#BDB3A4', 0, .15, 0), p(box(w, h, d), wd, 0, h / 2 + .3, 0), p(box(w + .12, .22, d + .12), kayu, 0, h + .2, 0));
+  q.push(p(box(w + .5, .3, d + .5), '#BDB3A4', 0, .15, 0), p(box(w, h, d), wd, 0, h / 2 + .3, 0, { m: 7 }), p(box(w + .12, .22, d + .12), kayu, 0, h + .2, 0));
   for (const i of [-1, 1]) q.push(p(box(.22, h, .22), kayu, i * w / 2, h / 2 + .3, d / 2 + .02));
   const px = o.pintu == null ? 0 : o.pintu;
   if (o.pintu !== false) q.push(p(box(1.3, 1.9, .12), kayu, px, 1.25, d / 2 + .04), p(box(1.5, .14, .16), kayu, px, 2.26, d / 2 + .04), p(sph(.07), '#FFC94A', px + .4, 1.2, d / 2 + .14), p(box(1.7, .16, .7), '#D9CDB8', px, .08, d / 2 + .55));
   for (const x of o.jendela || []) q.push(p(box(1.25, 1.05, .1), kayu, x, 1.75, d / 2 + .03), p(box(1.4, .1, .22), kayu, x, 1.2, d / 2 + .08));
-  q.push(p(PRISMA, at, 0, h + .3 + th / 3, 0, { r: [0, 0, PI / 2], s: [th / 1.5, w + 1, (d + 1.3) / 1.732] }), p(box(w + 1.1, .14, .34), '#3A2A22', 0, h + .3 + th, 0));
+  q.push(p(PRISMA, at, 0, h + .3 + th / 3, 0, { m: 6, r: [0, 0, PI / 2], s: [th / 1.5, w + 1, (d + 1.3) / 1.732] }), p(box(w + 1.1, .14, .34), '#3A2A22', 0, h + .3 + th, 0));
   if (o.cerobong != null) q.push(p(box(.6, 1.5, .6), '#9A8F84', o.cerobong, h + th * .7, -d * .15), p(box(.72, .14, .72), '#7F756B', o.cerobong, h + th * .7 + .8, -d * .15));
   return q;
 }
@@ -173,12 +172,9 @@ function rumahku([l, , dn, at]) {
 Object.assign(G, { gedung, kaca, rumahku, WDINDING, WATAP });
 
 // ---- pohon dan semak, warnanya mengikuti musim
-G.pohonB = function (musim, jenis = 'daun') {
-  const c = G.WARNA[musim].daun;
-  if (jenis == 'cemara') { const h = musim == 3 ? ['#4F8A5A', '#EAF4F8'] : ['#3F8A3F', '#4F9A48']; return [p(cyl(.18, .26, 1.2, 8), '#7A5030', 0, .6, 0), p(cone(1.2, 1.6, 8), h[0], 0, 1.8, 0), p(cone(.95, 1.4, 8), h[1], 0, 2.7, 0), p(cone(.65, 1.2, 8), h[0], 0, 3.5, 0)]; }
-  return [p(cyl(.2, .32, 1.9, 8), '#8A5A34', 0, .95, 0), p(cyl(.1, .14, 1, 6), '#8A5A34', .4, 1.7, 0, { r: [0, 0, -.8] }), p(sph(1.05, 12, 9), c[0], 0, 2.7, 0), p(sph(.8, 12, 9), c[1], .8, 2.35, .2), p(sph(.8, 12, 9), c[2], -.75, 2.4, .1), p(sph(.7, 12, 9), c[2], .1, 3.4, -.1)];
-};
-G.semakB = (musim, i = 0) => [p(sph(1, 10, 7), G.WARNA[musim].semak[i % 2], 0, .2, 0, { s: [1.5, .75, 1] })];
+// Bentuknya dari prosedural.js; s: benih, biasanya G.benih(x, z) letaknya, supaya tiap pohon berbeda.
+G.pohonB = (musim, jenis = 'daun', s = 1) => (jenis == 'cemara' ? G.cemara(musim == 3 ? ['#4F8A5A', '#EAF4F8'] : ['#3F8A3F', '#4F9A48'], s) : G.pohonDaun(G.WARNA[musim].daun, s, musim));
+G.semakB = (musim, s = 1) => G.semakP(G.WARNA[musim].semak, s);
 
 // ---- perabot
 // pagar dari (x1,z1) ke (x2,z2)
@@ -190,7 +186,7 @@ G.pagarB = function (x1, z1, x2, z2, c = '#FFFFFF') {
 };
 G.papanB = (c = '#E9D3AE') => [p(cyl(.06, .08, 1.1, 8), '#8A5220', 0, .55, 0), p(box(1.2, .66, .1), '#8A5220', 0, 1.1, 0), p(box(1.04, .5, .1), c, 0, 1.1, .03)];
 G.kotakKirimB = () => [p(box(1.5, .8, 1), '#8A5220', 0, .4, 0), p(box(1.6, .14, 1.1), '#C98443', 0, .87, 0, { r: [-.15, 0, 0] }), p(box(.3, .2, .06), '#FFC94A', 0, .5, .51), p(box(.1, .6, 1.04), '#6B3F1A', -.5, .4, 0), p(box(.1, .6, 1.04), '#6B3F1A', .5, .4, 0)];
-G.sumurB = () => [p(cyl(1, 1.05, .8, 16), '#BDB3A4', 0, .4, 0), p(cyl(.8, .8, .82, 16), '#5EC1DE', 0, .4, 0), ...[-1, 1].map((i) => p(box(.14, 1.9, .14), '#8A5A34', i * .95, .95, 0)), p(PRISMA, '#C9523A', 0, 2.1, 0, { r: [0, 0, PI / 2], s: [.4, 2.4, .8] })];
+G.sumurB = () => [p(cyl(1, 1.05, .8, 16), '#BDB3A4', 0, .4, 0), p(cyl(.8, .8, .82, 16), '#5EC1DE', 0, .4, 0), ...[-1, 1].map((i) => p(box(.14, 1.9, .14), '#8A5A34', i * .95, .95, 0)), p(PRISMA, '#C9523A', 0, 2.1, 0, { m: 6, r: [0, 0, PI / 2], s: [.4, 2.4, .8] })];
 // lapak dengan tenda bergaris, untuk toko dan kedai
 G.lapakB = function (c1 = '#E0483A', c2 = '#FFF6E3') {
   const q = [p(box(3.4, .9, 1), '#C77B4A', 0, .45, 0), p(box(3.6, .12, 1.2), '#E9D3AE', 0, .95, 0)];
