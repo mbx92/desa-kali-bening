@@ -106,7 +106,7 @@ G.MISI = [
     pelajaran: 'Perhatian kecil bisa membuat orang lain sangat bahagia.', hadiah: { exp: 55, koin: 100 } },
   { id: 'rini1', w: 'rini', lv: 4, n: 'Belajar menyayangi ternak', tujuan: 'Ternak di ladangmu sehat dan gembira.', panggil: 'Kamu suka hewan? Ada yang ingin Ibu ajarkan.',
     minta: ['Ternak tidak bisa bilang kalau lapar atau kesepian.', 'Jadi kita yang harus ingat merawatnya tiap hari.', 'Coba beri makan dan elus ternakmu, lalu ceritakan ke Ibu.'], terima: 'Bagus! Kalau ternakmu cuma sedikit, lanjutkan besok. Tidak apa-apa.',
-    L: [{ k: 'memberi makan', n: 3, x: 'Beri makan ternak 3 kali', c: 'Dekati ternak di padang rumput Ladangku. Tiap ternak makan sekali sehari.' }, { k: 'mengelus ternak', n: 3, x: 'Elus ternak 3 kali', c: 'Setelah makan, elus ternakmu. Bisa sekali sehari tiap ternak.' },
+    L: [{ k: 'memberi makan', n: 3, x: 'Beri makan ternak 3 kali', c: 'Dekati ternak di padang rumput Ladangku. Malam atau hujan, mereka ada di kandang merah. Tiap ternak makan sekali sehari.' }, { k: 'mengelus ternak', n: 3, x: 'Elus ternak 3 kali', c: 'Setelah makan, elus ternakmu. Bisa sekali sehari tiap ternak.' },
       { ke: 'rini', x: 'Ceritakan ke Bu Rini', c: 'Bu Rini ada di Peternakan, di seberang jembatan timur Desa.', kata: ['Mereka jadi senang, ya? Ibu bangga padamu.', 'Merawat itu tiap hari, bukan hanya sekali.'] }],
     pelajaran: 'Menyayangi berarti merawat setiap hari.', hadiah: { exp: 55, koin: 80, b: [['susu', 1]] } },
   { id: 'wira2', w: 'wira', lv: 5, n: 'Rumah untuk burung', tujuan: 'Burung-burung punya rumah saat hujan.', panggil: 'Dengar? Burung-burung itu kehilangan sarangnya.',
