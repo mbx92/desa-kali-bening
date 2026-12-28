@@ -52,15 +52,16 @@ function pondok(pesan = 'Mau memancing? Lempar pancing, tunggu pelampungnya berg
 AREA.danau = {
   nama: 'Danau', hw: 30, hd: 24,
   bangun(A, musim) {
-    const es = musim == 3, air = es ? '#BFE3F2' : '#5EC1DE', dalam = es ? '#A9D6EA' : '#4FB3D9';
     G.tanah(A, [[-24.5, 0, 9, 2.4], [-21, 7, 2.4, 16.4], [-4.9, 14, 34.6, 2.4], [0, 19, 2.4, 10], [15, 17.2, 8, 1.8], [20, 5.6, 1.8, 15.4], [20, -8, 1.8, 12], [17, -14.6, 7.8, 1.8], [14, -18.5, 1.8, 9.4]]);
     G.bunga(A, 60, (x, z) => ((x - DANAU.x) / 17) ** 2 + ((z - DANAU.z) / 13) ** 2 > 1 && Math.abs(z - 14) > 1.6);
     G.tepi(A, [['u', 14], ['s', 0], ['b', 0]]);
     // danau, pulau kecil, dan sungai keluar ke timur
-    const D = DANAU, d = mk([p(G.cakram(D.rx + .2, D.rz + .2, 31, { amp: .7, lereng: .7, n: 80, kelok: 3 }), '#D9CDA0', D.x, .15, D.z), p(G.cakram(D.rx - .3, D.rz - .3, 31, { amp: .7, n: 80, kelok: 3 }), air, D.x, .18, D.z), p(G.cakram(D.rx * .62, D.rz * .58, 32, { amp: 1.4 }), dalam, D.x + 1, .2, D.z + .5), ...G.batuTepi(D.rx + .55, D.rz + .55, 22, 33).map((a) => ({ ...a, x: a.x + D.x, z: a.z + D.z })),
-      p(G.pita(20, 3.4, 34, { amp: .25 }), '#D9CDA0', 20.5, .05, 1.2), p(G.pita(20, 2.5, 34, { amp: .25 }), air, 20.5, .065, 1.2),
+    const D = DANAU, d = mk([p(G.cakram(D.rx + .2, D.rz + .2, 31, { amp: .7, lereng: .7, n: 80, kelok: 3 }), '#D9CDA0', D.x, .15, D.z), ...G.batuTepi(D.rx + .55, D.rz + .55, 22, 33).map((a) => ({ ...a, x: a.x + D.x, z: a.z + D.z })),
+      p(G.pita(20, 3.4, 34, { amp: .25 }), '#D9CDA0', 20.5, .05, 1.2),
       p(G.gumpal(2, 3), G.WARNA[musim].tanah, D.x, -.5, D.z - 1.5, { s: [2.7, 1.2, 2.3] }), ...[.5, 2.2, 3.4, 5].map((t) => p(cyl(.5, .5, .04, 12), '#4FAE5A', D.x + Math.cos(t) * D.rx * .78, .22, D.z + Math.sin(t) * D.rz * .78)), p(sph(.2, 8, 6), '#FF9DBB', D.x + Math.cos(2.2) * D.rx * .78, .32, D.z + Math.sin(2.2) * D.rz * .78, { s: [1, .8, 1] })], G.TM, false);
-    d.receiveShadow = true; A.o.add(d); A.pasang(G.geser(G.pohonB(musim, 'daun', 35), 0, .6, 0, .8), D.x, D.z - 1.5);
+    d.receiveShadow = true; A.o.add(d);
+    A.o.add(G.airJernih([[G.cakram(D.rx - .3, D.rz - .3, 31, { amp: .7, n: 80, kelok: 3 }), D.x, .18, D.z, 'pulau'], [G.pita(20, 2.5, 34, { amp: .25 }), 20.5, .065, 1.2, .3]], musim));
+    A.pasang(G.geser(G.pohonB(musim, 'daun', 35), 0, .6, 0, .8), D.x, D.z - 1.5);
     A.ELI.push({ x: D.x, z: D.z, rx: D.rx + .2, rz: D.rz + .2, kecuali: (x, z) => Math.abs(x + 4) < 1.5 && z > 3.6 && z < 10.8 });
     // dermaga: papan, tiang, dan pembatas supaya tidak jatuh ke air
     A.pasang([p(box(2.6, .2, 6.6), '#C98443', 0, .32, 0), ...[-2.6, -1.3, 0, 1.3, 2.6].map((z) => p(box(2.6, .21, .1), '#8A5220', 0, .325, z)), ...[-1, 1].flatMap((x) => [-3, 0, 3].map((z) => p(cyl(.12, .12, 1, 8), '#8A5220', x * 1.25, .3, z)))], -4, 7.4); A.titi(-4, 7.4, 2.6, 6.6, .43);

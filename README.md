@@ -110,6 +110,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `ladang.js`: Ladangku
   - `desa.js`: desa dan toko-tokonya
   - `hutan.js`, `danau.js`, `ternak.js`: Hutan, Danau, Peternakan (dan kuda tunggangan)
+  - `air.js`: air danau yang jernih, dasarnya dihitung per piksel (dipakai lewat `G.airJernih`)
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai
   - `hud.js`: panel, tas, jam, koin, tenaga
   - `kendali.js`: sentuhan, analog, tombol aksi, kamera
