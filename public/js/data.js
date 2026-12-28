@@ -38,7 +38,8 @@ const HASIL_HUTAN = [['bunga', 'beri', 'bunga'], ['jamur', 'beri', 'bunga'], ['j
 const ALAT = [{ n: 'Cangkul', harga: [0, 0, 150, 400], bijih: [0, 0, ['tembaga', 5], ['perak', 5]] }, { n: 'Penyiram', harga: [0, 0, 150, 400], bijih: [0, 0, ['tembaga', 5], ['perak', 5]] }];
 const MAKANAN = [{ j: 'nasi', b: 20 }, { j: 'sup', b: 45 }];
 // tenaga yang dipakai tiap kali memakai alat
-const LELAH = { cangkul: 2, siram: 1, sabit: 1, kapak: 3, palu: 3, pancing: 2 };
+// kapak dan palu dihitung tiap pukulan (tiga pukulan sampai selesai). Menyiram gratis supaya tanaman selalu bisa dirawat.
+const LELAH = { cangkul: 1, siram: 0, sabit: 1, kapak: 1, palu: 1, pancing: 1, gali: 1 };
 const BUTUH_KUBIS = 3;
 // gotong royong desa: bahan yang dibutuhkan (harus sama dengan PROYEK di server.js)
 const PROYEK = { airmancur: { n: 'Air mancur alun-alun', butuh: { kayu: 20, batu: 10, koin: 200 }, hadiah: 100 }, jembatan: { n: 'Jembatan ke peternakan', butuh: { kayu: 30, batu: 15, koin: 300 }, hadiah: 150 } };

@@ -2,7 +2,7 @@
 // Meja tukang: membuat bahan, mengisi bahan ke tahap rumah, memalu, dan memasang tambahan. Daftar bahan dan tahapnya ada di rumah.js.
 {
 const { $, K, V, S, BARANG, BANGUN, RESEP, CARI, TAMBAHAN, bahanTahap, puff, tone, p, mk, geser } = G;
-const kecil = (x) => x.toLowerCase(), LELAH_GALI = 2, HASIL_GALI = 3;
+const kecil = (x) => x.toLowerCase(), HASIL_GALI = 3;
 const tahap = () => { const b = S.bangun; return b && BANGUN[b.t].T[b.s]; };
 // bahan tahap sekarang: [barang, butuh, sudah diisi]; kosong kalau bahan dindingnya atau atapnya belum dipilih
 const daftar = () => { const b = S.bangun, T = tahap(); return bahanTahap(T, b[T.k]).map(([j, n]) => [j, n, Math.min(n, b.isi[j] || 0)]); };
@@ -91,7 +91,7 @@ G.tempatGali = function (A, tempat, j, awal, warna) {
   tempat.forEach(([x, z], i) => {
     const bit = awal + i, o = mk([p(G.sph(.75, 12, 7), warna[0], 0, .06, 0, { s: [1.2, .42, 1], m: 0 }), p(G.sph(.4, 10, 6), warna[1], .45, .12, .4, { s: [1.1, .5, 1], m: 0 }), p(G.sph(.3, 9, 6), warna[1], -.55, .1, .25, { s: [1, .5, 1], m: 0 })]); A.pasang(o, x, z);
     A.sentuh({ k: 'gali' + i, nm: 'menggali', p: V(x, .4, z), r: 1.7, s: 1, a: () => (S.gali >> bit & 1 ? '' : 'Gali'), f() {
-      if (!G.pakaiTenaga(LELAH_GALI)) return; S.gali |= 1 << bit; G.dapat(j, HASIL_GALI); G.badan.userData.ayun = 1; (G.bunyi('cangkul', .5, .9 + Math.random() * .15) || tone(180, .12, 'square', .1, 90)); puff(V(x, .4, z), 10, warna[0]); G.catat('menggali ' + kecil(BARANG[j].n)); G.ubah(); G.sapa(G.badan, `Dapat ${HASIL_GALI} ${kecil(BARANG[j].n)}!`);
+      if (!G.pakaiTenaga(G.LELAH.gali)) return; S.gali |= 1 << bit; G.dapat(j, HASIL_GALI); G.badan.userData.ayun = 1; (G.bunyi('cangkul', .5, .9 + Math.random() * .15) || tone(180, .12, 'square', .1, 90)); puff(V(x, .4, z), 10, warna[0]); G.catat('menggali ' + kecil(BARANG[j].n)); G.ubah(); G.sapa(G.badan, `Dapat ${HASIL_GALI} ${kecil(BARANG[j].n)}!`);
     } }); A.tik.push(() => { o.visible = !(S.gali >> bit & 1); });
   });
 };

@@ -57,7 +57,7 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 
 - **Ladangku:** cangkul tanah, tanam benih, siram tiap hari, lalu panen. Gulma disabit, batu dipalu, tunggul dikapak (tombol aksi memilih alatnya sendiri). Penyiram diisi di kolam ladang atau sumur desa.
 - **Kotak kirim:** masukkan hasil panen dan ternak. Koinnya datang besok pagi.
-- **Tenaga:** memakai alat mengurangi tenaga. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
+- **Tenaga:** mencangkul, menyabit, memancing, menggali, dan tiap pukulan kapak atau palu memakai 1 tenaga dari 100. Menyiram gratis. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
 - **Tidur:** sentuh rumah, lalu pilih Tidur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.

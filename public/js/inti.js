@@ -10,7 +10,7 @@ G.K = {
   HARI_MUSIM: 8,                 // jumlah hari tiap musim
   JAM_BANGUN: 6, JAM_AKHIR: 24,  // satu hari berjalan dari pukul 06.00 sampai 24.00
   TENAGA: 100,                   // tenaga penuh
-  TENAGA_BEGADANG: 60,           // tenaga pagi hari kalau tidak sempat tidur
+  TENAGA_BEGADANG: 80,           // tenaga pagi hari kalau tidak sempat tidur
   KOLOM: 10, BARIS: 6, JARAK: 2, // petak ladang
   MAKS_TERNAK: 8, MAKS_HIAS: 24, PALU: 4,
   LAJU_KUDA: 1.6,                // naik kuda: berapa kali lebih cepat dari jalan kaki
