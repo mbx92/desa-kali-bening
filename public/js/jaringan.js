@@ -8,7 +8,7 @@ const teman = G.teman = new Map(); G.IT_teman = []; G.room = null;
 G.aku = () => { const p = room && room.peers().find((p) => p.sameTab); return p ? p.peer : 'a'; };
 G.kirim = function (paksa) {
   if (!room) return; const n = performance.now(); if (!paksa && n - kirimT < 90) return; const r2 = (v) => Math.round(v * 100) / 100, g = G.gaya;
-  const d = G.bermain ? { a: G.areaKu(), x: r2(pl.position.x), z: r2(pl.position.z), r: r2(pl.rotation.y), g: [g.rambut, g.kulit, g.baju, g.topi], nm: (G.P && G.P.nama) || '', k: G.isiKeranjang(), b: G.kini && G.kini.id == 'ladang' ? 1 : 0, m: G.masak ? 1 : 0, t: G.terlelap ? 1 : 0, q: G.naik ? 1 : 0, e: ek } : null, s = JSON.stringify(d);
+  const d = G.bermain ? { a: G.areaKu(), x: r2(pl.position.x), z: r2(pl.position.z), r: r2(pl.rotation.y), g: [g.rambut, g.kulit, g.baju, g.topi, ...Object.keys(G.TEMPAT).map((t) => g[t])], nm: (G.P && G.P.nama) || '', v: G.level(), k: G.isiKeranjang(), b: G.kini && G.kini.id == 'ladang' ? 1 : 0, m: G.masak ? 1 : 0, t: G.terlelap ? 1 : 0, q: G.naik ? 1 : 0, e: ek } : null, s = JSON.stringify(d);
   if (s === kirimS) return; kirimS = s; kirimT = n; room.presence({ desa: d && JSON.parse(s) }).catch(() => {});
 };
 // ringkasan ladang hanya dikirim kalau berubah
@@ -28,7 +28,7 @@ function perbarui(ps) {
   for (const p of ps) {
     const d = p.presence && p.presence.desa; if (p.sameTab || p.kind != 'viewer' || !d || typeof d != 'object') continue;
     if (teman.size >= 7 && !teman.has(p.peer)) continue; ada.add(p.peer); let a = teman.get(p.peer);
-    const g = Array.isArray(d.g) ? d.g : [], gy = { rambut: num(g[0], 0, 3) | 0, kulit: num(g[1], 0, 3) | 0, baju: num(g[2], 0, 4) | 0, topi: num(g[3], 0, 3) | 0 }, gs = JSON.stringify(gy), area = String(d.a || '').slice(0, 40);
+    const g = Array.isArray(d.g) ? d.g : [], gy = { rambut: num(g[0], 0, 3) | 0, kulit: num(g[1], 0, 3) | 0, baju: num(g[2], 0, 4) | 0, topi: num(g[3], 0, 3) | 0, ...Object.fromEntries(Object.keys(G.TEMPAT).map((t, i) => [t, G.kosmetik(t, g[4 + i]) ? g[4 + i] : ''])) }, gs = JSON.stringify(gy), area = String(d.a || '').slice(0, 40);
     if (!a) {
       a = { peer: p.peer, o: new THREE.Group(), b: new THREE.Group(), k: 0, e: null, sp: 0, area: '' }; a.o.add(a.b); scene.add(a.o);
       a.it = { k: 'teman-' + p.peer, nm: 'tos teman', p: a.o.position, h: 1, r: 1.5, s: 1.1, a: () => (a.tampak ? 'Tos' : ''), f() { tampil(G.badan, 4); tampil(a.bd, 4); G.aksi(4, p.peer); } }; G.IT_teman.push(a.it);
@@ -36,12 +36,12 @@ function perbarui(ps) {
       if (G.bermain) G.nyanyi();
     }
     if (a.gs != gs) { a.gs = gs; a.gy = gy; if (a.bd) { a.o.remove(a.bd); buang(a.bd); } a.bd = G.rupa(gy); a.o.add(a.bd); a.ic.style.background = G.BAJU[gy.baju]; a.k = null; }
-    a.nama = String(d.nm || '').slice(0, 14); a.x = num(d.x, -40, 40); a.z = num(d.z, -40, 40); a.r = num(d.r, -50, 50); a.m = !!d.m; a.tidur = !!d.t;
+    a.nama = String(d.nm || '').slice(0, 14); a.x = num(d.x, -40, 40); a.z = num(d.z, -40, 40); a.r = num(d.r, -50, 50); a.m = !!d.m; a.tidur = !!d.t; a.level = bul(d.v, 0, G.MAKS_LEVEL);
     if (area !== a.area) { a.area = area; a.o.position.set(a.x, 0, a.z); if (G.bermain && area === sini && area) setTimeout(() => teman.has(p.peer) && G.bermain && !G.masak && G.sapa(G.badan, `${a.nama || 'Temanku'} datang!`), 300); }
     a.tampak = !!area && area === sini;
     if (!!d.q !== !!a.kuda) { if (a.kuda) { a.o.remove(a.kuda); buang(a.kuda); a.kuda = null; } else { a.kuda = G.kuda(); a.kuda.scale.setScalar(1.3); a.o.add(a.kuda); } }
     a.bd.userData.naik = a.kuda ? 1 : 0;
-    const ls = JSON.stringify(p.presence.ladang || null); if (ls !== a.ls) { a.ls = ls; a.ladang = G.bacaLadang(p.presence.ladang); if (G.pemilik === p.peer) G.segarLadang(); }
+    const ls = JSON.stringify(p.presence.ladang || null); if (ls !== a.ls) { a.ls = ls; a.ladang = G.bacaLadang(p.presence.ladang); if (G.pemilik === p.peer) { G.segarLadang(); if (G.kini.def.ruang && G.kini.def.segar) G.kini.def.segar(); } }
     const isi = larik(d.k, 3).map((v) => bul(v, 0, JB.length - 1)), k = isi.join() + (d.b ? 'b' : ''); if (k != a.k) { a.k = k; G.muat(a.b, a.bd, isi, d.b ? 1 : 0); }
     const e = Array.isArray(d.e) ? d.e : [0, 0, ''];
     if (a.e != null && e[0] != a.e && G.bermain && !G.masak) {

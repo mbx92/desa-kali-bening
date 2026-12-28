@@ -29,9 +29,7 @@ AREA.gunung = {
     A.sentuh({ k: 'puncak', nm: 'puncak', p: V(21, 1.4, -10.4), r: 2.2, s: 2, a: () => 'Lihat', f() { const j = G.pukul(); G.sapa(G.badan, j < 8 ? 'Matahari terbit dari sini indah sekali!' : j > 18 ? 'Lampu-lampu desa terlihat dari sini!' : 'Dari puncak, seluruh desa terlihat kecil!'); G.lompat(); } });
     // pos penambang
     A.gedung(G.gedung(5.6, 4, { atap: '#8A7A6A', dinding: '#D9CDB8', pintu: -1.2, jendela: [1.4], h: 2.4 }), 21, 2, 5.6, 4, [1.4]);
-    const karta = G.orang({ sk: '#B97A50', hair: '#2A1512', kind: 'pak', baju: '#8A7A6A', k: 1.28, celana: '#3A3A4A', hat: 'koki' }); let nk = -1;
-    const KATA = ['Di tambang, batu berbintik berisi bijih. Yang polos hanya batu biasa.', 'Lantai 1 ada tembaga, lantai 2 ada perak, lantai 3 ada emas dan permata.', 'Pak Darma si pandai besi butuh bijih untuk memperbagus alatmu.', 'Batu di tambang kembali lagi tiap pagi.', 'Memalu itu melelahkan. Bawa bekal makanan!'];
-    G.warga(A, karta, 21, 6, 2.9); A.sentuh({ k: 'karta', nm: 'Pak Karta', p: V(21, 1.2, 7.5), r: 2.3, s: 1.5, a: () => 'Bicara', f() { karta.userData.lambai = 1.6; nk++; G.sapa(karta, KATA[nk % KATA.length]); } });
+    G.pasangWarga(A, 'karta', 21, 6, { tinggi: 2.9 });
     // batu yang bisa dipecah sekali sehari
     BATU.forEach(([x, z], i) => {
       const o = mk(geser(G.batuBesar(G.benih(x, z)), 0, 0, 0, 1.5)); o.position.set(x, 0, z); A.o.add(o); batuO.push(o);
@@ -84,7 +82,7 @@ AREA.tambang = {
     // batu tambang: dua kali palu. Bintik warna menunjukkan isinya.
     LUBANG.forEach(([x, z], i) => {
       const isi = isiBatu(L, i), bp = geser(G.batuBesar(G.benih(x, z) + L), 0, 0, 0, 1.3);
-      if (isi != 'batu') for (let n = 0; n < 5; n++) bp.push(p(sph(.13, 6, 4), WBIJIH[isi], Math.cos(n * 1.4) * .45, .45 + (n % 2) * .28, Math.sin(n * 1.4) * .4 + .15));
+      if (isi != 'batu') bp.push(...G.isiBijih(isi));
       const m = mk(bp); m.position.set(x, 0, z); A.o.add(m); tbO.push(m); const c = A.blok(x, z, .85);
       A.sentuh({ k: 'tb' + i, nm: 'menambang', p: V(x, .8, z), r: 1.9, s: 1.2, a: () => (S.tambang[L - 1] >> i & 1 ? '' : 'Palu'), f() {
         if (!G.pakaiTenaga(LELAH.palu)) return;

@@ -6,12 +6,13 @@ const AWAL = { x: -18, z: -9.5 };   // di depan rumah
 
 function bersih() { G.naikKuda(false); G.tutup(); G.selesaiTaruh(); G.bersihJatuh(); G.bukaEmote(false); G.tj = G.hold = null; G.lepasAnalog(); }
 function begin() {
+  if (G.rapikanGaya()) G.dandan();
   G.bermain = true; G.baruMasuk = true; setTimeout(() => { G.baruMasuk = false; }, 8000);
   bersih(); G.pindah('ladang', AWAL.x, AWAL.z, { cepat: true }); G.tampilHUD(true);
   G.run = { at: Date.now(), t: 0, j: 0, gerak: null, s: {} }; G.runs.push(G.run);
   $('start').hidden = true; $('home').hidden = $('snd').hidden = false;
   G.ubah(); G.tone(520, .1, 'triangle');
-  setTimeout(() => G.bermain && S.hari === G.jam.hari && G.sapa(G.badan, S.petak.some((a) => a[1] >= 0) ? 'Ayo rawat ladangku!' : 'Cangkul tanahnya, tanam benih, lalu siram. Ayo!'), 900);
+  setTimeout(() => G.bermain && S.hari === G.jam.hari && G.sapa(G.badan, S.petak.some((a) => a[1] >= 0) ? 'Ayo rawat ladangku!' : S.bangun && S.bangun.t == 1 ? 'Ini tendaku. Tanam benih, lalu kumpulkan batu dan kayu untuk membangun rumah!' : 'Cangkul tanahnya, tanam benih, lalu siram. Ayo!'), 900);
 }
 function home() {
   if (G.run) G.simpanRun(); if (G.P) G.kirimSimpan(G.P); $('luring').hidden = true;
@@ -32,7 +33,7 @@ async function daftarPemain(otomatis) {
     const xs = await G.api('/pemain'), ini = otomatis && xs.find((a) => a.id === baca('desa-pemain')); if (ini) return pakaiPemain(ini);
     tampilAwal(true);
     const kartu = (gb, n, x, f) => { const b = document.createElement('button'), i = document.createElement(gb ? 'img' : 'i'), t = document.createElement('b'), k = document.createElement('span'); if (gb) { i.src = gb; i.alt = ''; } else i.textContent = '+'; t.textContent = n; k.textContent = x; b.append(i, t, k); b.onclick = f; return b; };
-    $('daftar').replaceChildren(...xs.map((a) => kartu(G.IKON[G.ikonWajah(G.bacaGaya(a.gaya))], a.nama, `${bul(a.koin, 0, 999999, 30)} koin`, () => pakaiPemain(a))), kartu('', 'Pemain baru', '', () => { $('baru').hidden = false; $('nama').focus(); }));
+    $('daftar').replaceChildren(...xs.map((a) => kartu(G.IKON[G.ikonWajah(G.bacaGaya(a.gaya))], a.nama, `Level ${G.levelDari(bul(a.exp, 0, 999999)).l} · ${bul(a.koin, 0, 999999, 30)} koin`, () => pakaiPemain(a))), kartu('', 'Pemain baru', '', () => { $('baru').hidden = false; $('nama').focus(); }));
     $('baru').hidden = xs.length > 0; info('');
   } catch (e) {
     if (e.kode == 501 || e.kode == 404) { G.lokal = true; $('halo').textContent = 'Dandani tokohmu, lalu mulai bertani di desa.'; return tampilAwal(false); }
@@ -43,7 +44,7 @@ $('baru').onsubmit = async (e) => {
   e.preventDefault(); const b = $('baru').querySelector('button'); if (b.disabled) return; b.disabled = true;
   try {
     // progres lama di perangkat ini (sebelum ada database) ikut pindah ke pemain pertama yang dibuat
-    const lama = baca('desa-lahan'); G.muatS(lama); const a = await G.api('/pemain', { nama: $('nama').value, data: { ...S, gaya } });
+    const lama = baca('desa-lahan'); G.muatS(lama); G.rapikanGaya(); const a = await G.api('/pemain', { nama: $('nama').value, data: { ...S, gaya } });
     if (lama) { tulisL('desa-lahan-lama', lama); tulisL('desa-lahan', null); } $('nama').value = ''; $('nama').blur(); pakaiPemain({ ...a, gaya });
   } catch (e) { info(e.message); }
   b.disabled = false;
@@ -59,7 +60,7 @@ $('mulai').onclick = async () => {
   } catch (e) { info(e.message); if (e.kode == 404) { G.P = null; daftarPemain(false).then(() => info(e.message)); } }
   finally { membuka = false; }
 };
-document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const k = b.dataset.d; gaya[k] = (gaya[k] + 1) % { rambut: 4, kulit: 4, baju: 5, topi: 4 }[k]; gayaUbah = true; G.dandan(); G.isiBawa(); G.lompat(); G.kirim(true); G.tone(440, .1, 'triangle', .16, 660); });
+document.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { const k = b.dataset.d; gaya[k] = (gaya[k] + 1) % { rambut: 4, kulit: 4, baju: 5, topi: 4 }[k]; if (k == 'topi') gaya.kepala = ''; gayaUbah = true; G.dandan(); G.isiBawa(); G.lompat(); G.kirim(true); G.tone(440, .1, 'triangle', .16, 660); });
 $('home').onclick = home;
 $('snd').onclick = () => { window.SUARA = !window.SUARA; $('wav').setAttribute('d', window.SUARA ? 'M17 9q3 3 0 6' : 'M17 9l5 6M22 9l-5 6'); if (!window.SUARA) G.ucap(''); };
 

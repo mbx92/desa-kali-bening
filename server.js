@@ -1,6 +1,6 @@
 // Server LAN Desa Kali Bening. Butuh Node.js 22.13+ untuk menyimpan progres, tanpa npm install.
 // Jalankan: node server.js   (port lain: node server.js 9000)
-const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
+const zlib = require('zlib'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const simpanan = require('./simpanan.js');
 const PILIHAN = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) || process.env.PORT);
 let PORT = PILIHAN || 8080;
@@ -22,6 +22,25 @@ function alamat() {
   return a.sort((x, y) => x.n - y.n).map((x) => `http://${x.ip}:${PORT}`);
 }
 
+// Berkas web. Browser selalu bertanya dulu (no-cache), tetapi berkas yang belum berubah cukup dijawab 304 tanpa dikirim ulang.
+// Teks dimampatkan sekali lalu diingat; suara, gambar, dan font sudah mampat dari asalnya.
+const mampat = new Map();
+function layaniBerkas(f, req, res) {
+  const tidakAda = () => res.writeHead(404).end('Tidak ada'), jenis = path.extname(f);
+  fs.stat(f, (e, st) => {
+    if (e || !st.isFile()) return tidakAda();
+    const gz = /^\.(html|js|css|json|svg|webmanifest)$/.test(jenis) && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    const tag = `W/"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, h = { 'Content-Type': TIPE[jenis], 'Cache-Control': 'no-cache', ETag: tag, Vary: 'Accept-Encoding' };
+    if ((req.headers['if-none-match'] || '').split(/\s*,\s*/).includes(tag)) return res.writeHead(304, h).end();
+    if (gz) h['Content-Encoding'] = 'gzip';
+    const ada = gz && mampat.get(f); if (ada && ada.tag === tag) return res.writeHead(200, h).end(ada.isi);
+    fs.readFile(f, (e, isi) => {
+      if (e) return tidakAda(); if (!gz) return res.writeHead(200, h).end(isi);
+      zlib.gzip(isi, (e, kecil) => { if (e) { delete h['Content-Encoding']; return res.writeHead(200, h).end(isi); } mampat.set(f, { tag, isi: kecil }); res.writeHead(200, h).end(kecil); });
+    });
+  });
+}
+
 const server = http.createServer((req, res) => {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
@@ -29,7 +48,7 @@ const server = http.createServer((req, res) => {
   if (p === '/pemain' || p.startsWith('/pemain/')) { simpanan.layani(db, req, res, p); return; }
   const f = path.join(AKAR, p === '/' ? 'index.html' : p);
   if (!f.startsWith(AKAR + path.sep) || !TIPE[path.extname(f)]) { res.writeHead(404).end('Tidak ada'); return; }
-  fs.readFile(f, (e, isi) => e ? res.writeHead(404).end('Tidak ada') : res.writeHead(200, { 'Content-Type': TIPE[path.extname(f)], 'Cache-Control': 'no-cache' }).end(isi));
+  layaniBerkas(f, req, res);
 });
 
 // ---- WebSocket sederhana: menerima keadaan tiap pemain lalu meneruskannya ke yang lain

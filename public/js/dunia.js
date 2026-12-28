@@ -24,6 +24,22 @@ G.musim = () => Math.floor(J.hari / K.HARI_MUSIM) % 4;
 G.tanggal = () => J.hari % K.HARI_MUSIM + 1;
 G.tahun = () => Math.floor(J.hari / (K.HARI_MUSIM * 4)) + 1;
 G.pukul = () => K.JAM_BANGUN + clamp(lewatKini() / J.ms, 0, 1) * (K.JAM_AKHIR - K.JAM_BANGUN);
+// Tempat ternak ditentukan jam desa, jadi sama di semua perangkat: siang cerah di padang rumput, malam atau hujan di kandang.
+// Cuaca hanya berganti di pagi hari, saat ternak masih di kandang. Ternak ke-i berangkat sedikit setelah yang sebelumnya.
+// Hasil: [tempat, k]. 'luar': berjalan di ladang, k 0 padang sampai 1 pintu kandang. 'dalam': berjalan di kandang, k 0 pintu sampai 1 bilik.
+G.letakTernak = function (i) {
+  const j = G.pukul(), T = K.TERNAK, sore = j >= T.masuk; if (J.cuaca) return ['kandang', 1];
+  const w = j - (sore ? T.masuk : T.keluar) - i * T.jeda;
+  if (sore) return w < 0 ? ['padang', 0] : w < T.luar ? ['luar', w / T.luar, 1] : w < T.luar + T.dalam ? ['dalam', (w - T.luar) / T.dalam, 1] : ['kandang', 1];
+  return w < 0 ? ['kandang', 1] : w < T.dalam ? ['dalam', 1 - w / T.dalam, -1] : w < T.dalam + T.luar ? ['luar', 1 - (w - T.dalam) / T.luar, -1] : ['padang', 0];
+};
+// menaruh h.o di titik k (0 sampai 1) sepanjang jalur [[x, z], ...], menghadap arah jalannya (arah -1: jalur ditempuh terbalik)
+G.diJalur = function (h, jalur, k, arah, d) {
+  const u = jalur.slice(1).map(([x, z], i) => Math.hypot(x - jalur[i][0], z - jalur[i][1])); let s = clamp(k, 0, 1) * u.reduce((a, b) => a + b, 0), i = 0;
+  while (i < u.length - 1 && s > u[i]) s -= u[i++];
+  const [ax, az] = jalur[i], [bx, bz] = jalur[i + 1], t = u[i] ? s / u[i] : 0, o = h.o; o.position.set(ax + (bx - ax) * t, Math.abs(Math.sin(G.t * 9)) * .06 + Math.sin(h.lon * PI) * .5, az + (bz - az) * t);
+  let a = Math.atan2((bx - ax) * arah, (bz - az) * arah) - o.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); o.rotation.y += h.baru ? a : a * Math.min(1, d * 6);
+};
 G.terimaJam = function (m) {
   if (!m || !Number.isFinite(m.h)) return;
   Object.assign(J, { hari: m.h, lewat: G.num(m.l, 0, 1e9), cuaca: m.c ? 1 : 0, besok: m.b ? 1 : 0, ms: G.num(m.ms, 10000, 1e8, J.ms), jalan: !!m.jalan, kapan: performance.now(), tahu: true, server: true });
@@ -43,14 +59,15 @@ setInterval(simpanJam, 5000);
 // ---- pergantian hari: tanaman tumbuh, ternak menghasilkan, kotak kirim dibayar
 let musimLama = -1;
 function hariBaru() {
-  const pertama = S.hari < 0, tidur = G.terlelap || G.baruMasuk; let hasil = 0;
+  const pertama = S.hari < 0, tidur = G.terlelap || G.baruMasuk; let hasil = 0, tungku = '';
   if (!pertama) {
+    tungku = G.panenTungku();
     for (const a of S.petak) if (a[1] >= 0 && a[3] && a[2] < TANAMAN[a[1]].d) a[2]++;
     for (const a of S.ternak) { if (a[1]) { a[3] = 1; a[2] = Math.min(100, a[2] + 4); } else a[2] = Math.max(0, a[2] - 3); a[1] = 0; a[4] = 0; }
     for (const k of JB) { hasil += S.kirim[k] * BARANG[k].h; S.kirim[k] = 0; }
     S.koin = Math.min(999999, S.koin + hasil);
     S.tenaga = tidur ? K.TENAGA : Math.max(S.tenaga, K.TENAGA_BEGADANG);
-    S.goyang = S.tebang = S.pungut = S.rendam = S.batuG = S.kerang = 0; S.tambang = [0, 0, 0];
+    S.goyang = S.tebang = S.pungut = S.rendam = S.batuG = S.kerang = S.gali = 0; S.tambang = [0, 0, 0];
   }
   // hujan menyiram semua tanaman
   for (const a of S.petak) a[3] = a[1] >= 0 && J.cuaca == 1 ? 1 : 0;
@@ -59,7 +76,7 @@ function hariBaru() {
   G.ubah();
   if (hasil) G.bunyiKoin(); else if (!bangun) G.nyanyi(); if (bangun) setTimeout(() => G.bunyi('pagi', .35) || hasil || G.nyanyi(), hasil ? 500 : 0);
   const x = pertama ? `Selamat datang di Desa Kali Bening! Hari ini ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.`
-    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${J.cuaca ? ' Hari ini hujan.' : ''}`;
+    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${tungku}${J.cuaca ? ' Hari ini hujan.' : ''}${G.kabarFestival()}`;
   setTimeout(() => G.bermain && G.sapa(G.badan, x), bangun ? 900 : 300);
   G.catat('hari baru');
 }
@@ -96,6 +113,8 @@ function tikWaktu(d) {
   // di dalam tambang: gelap, tanpa langit dan tanpa hujan
   const dalam = !!G.kini && G.kini.def.dalam;
   if (dalam) { scene.background.copy(GUA); scene.fog.color.copy(GUA); hemi.intensity = 1.25; sun.intensity = .9; LAMP.emissiveIntensity = .8; halo.opacity = .3; }
+  // di dalam rumah dan kandang: terang dan hangat, sedikit meredup saat malam
+  if (dalam && G.kini.def.ruang) { hemi.color.set('#FFF3E0'); hemi.intensity = 1.75 - mal * .35; sun.intensity = 1.9 - mal * .9; halo.opacity = .12 + mal * .2; G.tikRuang(mal, G.hujanK); }
   G.tikLangit(mal, G.hujanK, dalam);
   if (hujan && !G.masak && !dalam) { const salju = G.musim() == 3, n = G.calm.matches ? 12 : 55; if (Math.random() < d * n) for (let i = 0; i < 2; i++) part(pl.position.x + rnd(-13, 13), 9, pl.position.z + rnd(-12, 5), salju ? rnd(-.4, .4) : 0, salju ? -2.2 : -15, 0, salju ? 4 : .62, salju ? '#FFFFFF' : '#BFE3F2', salju ? 1 : .55, 0); }
 }
@@ -126,15 +145,20 @@ function buatArea(id) {
   def.bangun(A, G.musim()); return A;
 }
 let pindahT = 0;
+// g.r: jarak yang memicu pintu (gerbang area 1.5). Pintu aktif lagi setelah pemain menjauh sejauh ini
+const jauhPintu = (g) => (g.r ? g.r + .5 : 2.6);
+// area yang punya pemilik: ladang, serta rumah dan kandang di dalamnya
+G.milik = (id) => id == 'ladang' || !!AREA[id].ruang;
 G.sedangPindah = () => pindahT > 0;
 // pindah ke area lain. o.pemilik: ladang teman, o.cepat: tanpa layar gelap
 G.pindah = function (id, x, z, o = {}) {
   const jalan = () => {
     if (G.kini) { scene.remove(G.kini.o); if (G.kini.def.keluar) G.kini.def.keluar(G.kini); if (G.kini.usang) buang(G.kini.o); }
+    G.pemilik = G.milik(id) ? o.pemilik || null : null;
     let A = jadi[id]; if (!A || A.musim !== G.musim()) { if (A) buang(A.o); A = jadi[id] = buatArea(id); }
-    G.kini = A; G.pemilik = id == 'ladang' ? o.pemilik || null : null; scene.add(A.o);
+    G.kini = A; scene.add(A.o);
     pl.position.set(x, 0, z); pl.rotation.y = o.ry == null ? PI : o.ry; G.tj = G.hold = null;
-    for (const g of A.pintu) g.siap = Math.hypot(g.x - x, g.z - z) > 2.6;
+    for (const g of A.pintu) g.siap = Math.hypot(g.x - x, g.z - z) > jauhPintu(g);
     if (A.def.masuk) A.def.masuk(A);
     G.isiBawa(); G.segarLadang(); G.segarHUD(); G.kamera(0, true); G.kirim(true);
   };
@@ -171,7 +195,7 @@ G.tikArea = function (d) {
   const A = G.kini; if (!A) return; pindahT = Math.max(0, pindahT - d);
   // tokoh naik ke atas papan jembatan atau dermaga, bukan menembusnya
   pl.position.y += (G.tinggi(pl.position.x, pl.position.z) - pl.position.y) * Math.min(1, d * 14);
-  if (G.bermain && !G.panel && !G.terlelap && pindahT <= 0) for (const g of A.pintu) { const n = Math.hypot(g.x - pl.position.x, g.z - pl.position.z); if (!g.siap) { if (n > 2.6) g.siap = true; } else if (n < 1.5) { g.siap = false; g.f(); break; } }
+  if (G.bermain && !G.panel && !G.terlelap && pindahT <= 0) for (const g of A.pintu) { const n = Math.hypot(g.x - pl.position.x, g.z - pl.position.z); if (!g.siap) { if (n > jauhPintu(g)) g.siap = true; } else if (n < (g.r || 1.5)) { g.siap = false; g.f(); break; } }
   for (const a of A.redup) { const z = a.z - pl.position.z, k = G.bermain && z > .6 && z < 12 && Math.abs(a.x - pl.position.x) < a.hw ? .3 : 1; a.o.scale.y += (k - a.o.scale.y) * Math.min(1, d * 6); }
   for (const f of A.tik) f(d);
 };

@@ -53,9 +53,8 @@ AREA.hutan = {
     PUNGUT.forEach(([x, z], i) => A.sentuh({ k: 'pungut' + i, nm: 'memungut', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (hasilDi(i) ? 'Pungut' : ''), f() { const j = hasilDi(i); if (!j) return; S.pungut |= 1 << i; G.dapat(j); (G.bunyi('pungut', .45, .90 + Math.random() * .20) || tone(520, .12, 'triangle', .16, 780)); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
     // pondok tukang kayu
     A.gedung(G.gedung(7, 5, { atap: '#7A5A34', dinding: '#C9A06A', jendela: [-2.2], pintu: 1.4, cerobong: -2 }), 10, -14.6, 7, 5, [-2.2]);
-    A.pasang([[0, .25, 0], [.55, .25, 0], [.27, .7, 0]].flatMap((b) => [p(cyl(.26, .26, 2.2, 10), '#A8703C', ...b, { r: [PI / 2, 0, 0] }), p(cyl(.2, .2, 2.22, 10), '#E8C898', ...b, { r: [PI / 2, 0, 0] })]), 15.5, -10.5, .4); A.blok(15.7, -10.5, 1.3);
-    const wira = G.orang({ sk: '#B97A50', hair: '#4A2A18', kind: 'jenggot', baju: '#3F8F5A', k: 1.28, celana: '#5A4A40', hat: 'petani' });
-    G.warga(A, wira, 10, -9.6, 2.9); A.sentuh({ k: 'wira', nm: 'Pak Wira', p: V(10, 1.2, -8.1), r: 2.3, s: 1.5, a: () => 'Bicara', f() { wira.userData.lambai = 1.6; tukang(); } });
+    A.pasang([[0, .25, 0], [.55, .25, 0], [.27, .7, 0]].flatMap(([x, y, z], i) => G.gelondong(.27, 2.2, 6 + i).map((a) => (a.m == 19 ? { ...a, x, y, z, r: [PI / 2, 0, 0] } : { ...a, x, y, z: z - a.x, r: [a.r[2] > 0 ? PI / 2 : -PI / 2, 0, 0] }))), 15.5, -10.5, .4); A.blok(15.7, -10.5, 1.3);
+    G.pasangWarga(A, 'wira', 10, -9.6, { tinggi: 2.9, toko: { n: 'Perluas padang', f: () => tukang() } });
     A.pasang(G.papanB(), 2.6, 3).rotation.y = -.3;
     // gerbang
     A.gerbang({ sisi: 's', x: 0, z: 22.6, ke: 'ladang', tx: 0, tz: -19.5, ry: 0 });

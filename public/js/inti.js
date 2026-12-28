@@ -10,9 +10,11 @@ G.K = {
   HARI_MUSIM: 8,                 // jumlah hari tiap musim
   JAM_BANGUN: 6, JAM_AKHIR: 24,  // satu hari berjalan dari pukul 06.00 sampai 24.00
   TENAGA: 100,                   // tenaga penuh
-  TENAGA_BEGADANG: 60,           // tenaga pagi hari kalau tidak sempat tidur
+  TENAGA_BEGADANG: 80,           // tenaga pagi hari kalau tidak sempat tidur
   KOLOM: 10, BARIS: 6, JARAK: 2, // petak ladang
   MAKS_TERNAK: 8, MAKS_HIAS: 24, PALU: 4,
+  // ternak (jam desa): pulang ke kandang, keluar ke padang, jeda antar-ekor, lama berjalan di ladang dan di dalam kandang
+  TERNAK: { masuk: 17.5, keluar: 6.05, jeda: .05, luar: .3, dalam: .2 },
   LAJU_KUDA: 1.6,                // naik kuda: berapa kali lebih cepat dari jalan kaki
   ISI_PENYIRAM: [0, 12, 24, 36], // isi penyiram tiap tingkat
 };
@@ -42,7 +44,7 @@ const sph = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), cone = (r,
 const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10), tor = (r, t, a = PI * 2) => new THREE.TorusGeometry(r, t, 6, 16, a);
 // prisma segitiga untuk atap pelana: puncak di +x, panjang di sumbu y. Lihat gedung() di model.js.
 const PRISMA = new THREE.CylinderGeometry(1, 1, 1, 3, 1, false, PI / 2).toNonIndexed(); PRISMA.computeVertexNormals();
-const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m });
+const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m, u: o.u || 1 }); // m: bahan, u: pengali kerapatan teksturnya
 // menggeser dan memperbesar sekumpulan potongan (untuk menaruh model kecil di dalam mesh besar)
 const geser = (parts, x, y, z, k = 1) => parts.map((a) => ({ ...a, x: a.x * k + x, y: a.y * k + y, z: a.z * k + z, s: a.s.map((v) => v * k) }));
 // tiap potongan juga membawa bahan PBR (a.m, atau ditebak dari warnanya) dan letak teksturnya; lihat bahan.js
@@ -51,7 +53,7 @@ function mk(parts, mat = TM, sh = true) {
   const T = gs.reduce((n, g) => n + g.attributes.position.count, 0), P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), U = new Float32Array(T * 2), M = new Float32Array(T); let k = 0;
   parts.forEach((a, i) => {
     const g = gs[i], n = g.attributes.position.count, bh = a.m == null ? G.bahanWarna(a.c) : a.m;
-    letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
+    if (g.attributes.uvB) U.set(g.attributes.uvB.array, k * 2); else letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
     m.compose(V(a.x, a.y, a.z), q.setFromEuler(new THREE.Euler(...a.r)), V(...a.s)); g.applyMatrix4(m); c.set(a.c);
     P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3);
     const w = g.attributes.color; // bentuk prosedural membawa warnanya sendiri, dikalikan warna potongan
@@ -64,8 +66,8 @@ function mk(parts, mat = TM, sh = true) {
 }
 // letak tekstur tiap segitiga: diproyeksikan dari sisi yang paling dihadapinya. Serat kayu dan genting mengikuti sisi terpanjang.
 function letakTekstur(X, a, bh, U, k) {
-  const s = a.s, ul = G.ULANG[bh], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
-  if (bh == 3 || bh == 6) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
+  const s = a.s, ul = G.ULANG[bh] * a.u, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
+  if (bh == 3 || bh == 6 || bh == 21) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
   for (let i = 0; i < X.length; i += 9, k += 6) {
     const t = (v, j) => X[i + v * 3 + j] * s[j], ax = t(1, 0) - t(0, 0), ay = t(1, 1) - t(0, 1), az = t(1, 2) - t(0, 2), bx = t(2, 0) - t(0, 0), by = t(2, 1) - t(0, 1), bz = t(2, 2) - t(0, 2);
     const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
@@ -85,6 +87,7 @@ function part(x, y, z, vx, vy, vz, l, c, k = 1, gr = 6) { const i = pi_++ % PN, 
 function puff(o, n, c, slow) { if (calm.matches) n = Math.min(n, 4); for (let i = 0; i < n; i++) part(o.x + rnd(-.4, .4) * (slow ? 2.6 : 1), o.y + rnd(-.2, .3), o.z + rnd(-.4, .4) * (slow ? 2.6 : 1), rnd(-2, 2) * (slow ? .4 : 1), slow ? rnd(-.5, .5) : rnd(1, 3.6), rnd(-2, 2) * (slow ? .4 : 1), slow ? 2.4 : .8, c, slow ? .8 : 1, slow ? 1.2 : 7); }
 const kucur = (o) => { for (let i = 0; i < 18; i++) setTimeout(() => part(o.x + rnd(-.5, .5), 2, o.z + rnd(-.5, .5), 0, -2, 0, .5, '#5EC1DE', .8, 10), i * 35); };
 function tikPartikel(d) {
+  pg.visible = PS.some((a) => a.l > 0); if (!pg.visible) return;
   for (let i = 0; i < PN; i++) { const a = PS[i]; if (a.l > 0) { a.l -= d; a.v.y -= a.g * d; a.p.addScaledVector(a.v, d); dm.position.copy(a.p); dm.scale.setScalar(Math.max(0, a.l / a.m) * a.k); } else dm.scale.setScalar(0); dm.updateMatrix(); pg.setMatrixAt(i, dm.matrix); }
   pg.instanceMatrix.needsUpdate = true;
 }
@@ -104,7 +107,7 @@ const nyanyi = () => bunyi('berhasil', .4) || [587, 740, 880].forEach((f, i) => 
 const SFX = ['koin', 'cangkul', 'siram', 'petik', 'tanam', 'sabit', 'kapak', 'palu', 'bangun', 'tempa', 'pohon', 'air', 'pungut', 'makan', 'lempar', 'gigit',
   'ayam', 'domba', 'sapi', 'bebek', 'kucing', 'kuda', 'pindah', 'berhasil', 'tolak', 'rendam', 'tidur', 'pagi'];
 // area -> lagu (audio/lagu) dan area -> suara suasana (audio/suasana). Malam hari semua area luar memakai lagu 'malam'.
-const LAGU = { ladang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
+const LAGU = { ladang: 'ladang', rumah: 'ladang', kandang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
 const SUASANA = { pantai: 'ombak', terjun: 'airterjun' };
 const VOL_LAGU = .3, VOL_SUASANA = .3, rekam = {};
 const muatAudio = (f) => fetch(f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => new Promise((ok, gagal) => konteks().decodeAudioData(b, ok, gagal)));

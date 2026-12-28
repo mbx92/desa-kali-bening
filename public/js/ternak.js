@@ -8,7 +8,7 @@ const PADANG = { x1: -16, x2: 22, z1: 6, z2: 20 };
 // ---- kuda tunggangan: tombol Kuda di layar menaikkan dan menurunkan pemain
 let kudaO = null; G.naik = false;
 G.naikKuda = function (y) {
-  y = !!y && !!S.kuda && G.bermain; if (y === G.naik) return; G.naik = y;
+  y = !!y && !!S.kuda && G.bermain && !(G.kini && G.kini.def.ruang); if (y === G.naik) return; G.naik = y;
   if (y) { kudaO = G.kuda(); kudaO.scale.setScalar(1.3); pl.add(kudaO); (G.bunyi('kuda', .4) || tone(300, .35, 'sawtooth', .07, 520)); } else if (kudaO) { pl.remove(kudaO); buang(kudaO); kudaO = null; }
   G.badan.userData.naik = y ? 1 : 0; puff(pl.position.clone().add(V(0, .6, 0)), 10, '#E3BE87'); G.catat(y ? 'naik kuda' : 'turun kuda'); G.kirim(true); G.segarHUD();
 };
@@ -32,8 +32,7 @@ AREA.ternak = {
     A.gedung(G.gedung(9, 5.6, { atap: '#D9843A', jendela: [-3, 3] }), -8, -15.4, 9, 5.6, [-3, 3]);
     A.pasang(G.lapakB('#F2A82C', '#FFF6E3'), -8, -9); A.dinding(-8, -9.4, 3.6, 2);
     [['telur', -1.1], ['susu', -.4], ['wol', .4], ['telurbebek', 1.1]].forEach(([k, x]) => { const b = BARANG[k].m(); b.position.set(-8 + x, 1, -8.9); A.o.add(b); });
-    const rini = G.orang({ sk: '#E0A679', hair: '#3B1F14', kind: 'kuncir', baju: '#F2A82C', rok: true, k: 1.12, hat: 'petani' });
-    G.warga(A, rini, -8, -10.3, 2.7); A.sentuh({ k: 'rini', nm: 'Bu Rini', p: V(-8, 1.2, -8.8), r: 2.3, s: 1.5, a: () => 'Bicara', f() { rini.userData.lambai = 1.6; toko(); } });
+    G.pasangWarga(A, 'rini', -8, -10.3, { tinggi: 2.7, toko: { n: 'Beli ternak', f: () => toko() } });
     // kandang kuda, dengan seekor kuda yang bisa dielus
     A.gedung(G.gedung(6, 4.4, { atap: '#8A5A34', dinding: '#C9A06A', h: 2.5 }), -21, -15, 6, 4.4);
     const kd = G.kuda(); kd.position.set(-17.2, 0, -9.4); kd.rotation.y = -.5; A.o.add(kd); A.blok(-17.2, -9.4, 1);
