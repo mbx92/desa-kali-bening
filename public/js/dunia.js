@@ -219,7 +219,7 @@ G.tanah = function (A, jalan = [], lingkar = []) {
 // apakah titik (x, z) berada di jalan, dengan jarak tambahan t
 const diJalan = (A, x, z, t = .35) => (A.jalan || []).some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + t && Math.abs(z - b) < d / 2 + t);
 G.bunga = function (A, n, boleh = () => true) {
-  const W = G.WARNA[A.musim], s = benihArea(A, 2), r = G.acakan(s), bisa = (x, z) => boleh(x, z) && !diJalan(A, x, z);
+  const W = G.WARNA[A.musim], s = benihArea(A, 2), r = G.acakan(s), bisa = (x, z) => boleh(x, z) && !diJalan(A, x, z) && !G.diSungai(A, x, z, .1);
   if (A.musim != 3) { const g = G.rumput(A.hw, A.hd, 1500, s, [W.bintik[0], ...W.semak], bisa); if (g) { const o = mk([p(g, '#FFFFFF', 0, 0, 0, { m: 0 })], TM, false); o.receiveShadow = true; A.o.add(o); } }
   if (!W.bunga) return; const f = [], fc = ['#FF8FA8', '#FFD84D', '#FFFFFF', '#C78BE0'];
   // bunga tumbuh berkelompok; tiap bunga punya jumlah kelopak dan ukuran sendiri
@@ -233,10 +233,10 @@ G.bunga = function (A, n, boleh = () => true) {
 // celah: [sisi, posisi] gerbang yang harus dibiarkan terbuka. lewati: sisi yang tidak diberi tanaman (misalnya 's' di pantai)
 G.tepi = function (A, celah = [], lewati = '') {
   const q = [], m = A.musim, s = benihArea(A, 3), r = G.acakan(s), buka = (s, v) => lewati.includes(s) || celah.some(([a, b]) => a == s && Math.abs(b - v) < 3.4);
-  const pohon = (x, z) => { const jenis = r() < .7 ? 'daun' : 'cemara', k = r(.95, 1.25), b = Math.floor(r(0, 1e6)); q.push(...G.geser(G.pohonB(m, jenis, b), x, 0, z, k)); };
+  const pohon = (x, z) => { if (G.diSungai(A, x, z, .8)) return; const jenis = r() < .7 ? 'daun' : 'cemara', k = r(.95, 1.25), b = Math.floor(r(0, 1e6)); q.push(...G.geser(G.pohonB(m, jenis, b), x, 0, z, k)); };
   for (let x = -A.hw - 2; x <= A.hw + 2; x += 3.1) {
     if (!buka('u', x)) pohon(x + r(-.5, .5), -A.hd - 1.6 + r(-.6, .6));
-    if (!buka('s', x)) q.push(...G.geser(G.semakB(m, Math.floor(r(0, 1e6))), x, 0, A.hd + 1.6, r(.7, .95)));
+    if (!buka('s', x) && !G.diSungai(A, x, A.hd + 1.6, .8)) q.push(...G.geser(G.semakB(m, Math.floor(r(0, 1e6))), x, 0, A.hd + 1.6, r(.7, .95)));
   }
   for (let z = -A.hd + 1; z <= A.hd; z += 3.1) for (const s of [-1, 1]) if (!buka(s < 0 ? 'b' : 't', z)) pohon(s * (A.hw + 1.8 + r(-.4, .6)), z + r(-.5, .5));
   const o = mk(q); o.castShadow = false; A.o.add(o);
