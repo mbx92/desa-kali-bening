@@ -85,10 +85,11 @@ function muatS(x) {
   S.exp = bul(x.exp, 0, 999999); const ms = x.misi && typeof x.misi == 'object' ? x.misi : {};
   S.misi = { aktif: larik(ms.aktif, 3).map((a) => larik(a, 3)).filter((a) => typeof a[0] == 'string').map((a) => [a[0].slice(0, 20), bul(a[1], 0, 99), bul(a[2], 0, 999)]), selesai: [...new Set(larik(ms.selesai, 200).filter((a) => typeof a == 'string').map((a) => a.slice(0, 20)))] };
   if (G.rapikanMisi) G.rapikanMisi();
+  S.kosmetik = [...new Set(larik(x.kosmetik, 200).filter((a) => typeof a == 'string').map((a) => a.slice(0, 30)))]; // yang sudah dibeli (lihat lemari.js)
   const tb = larik(x.tambang, 3); S.tambang = [0, 1, 2].map((i) => bul(tb[i], 0, 65535));  // batu tambang yang sudah dipecah hari ini, per lantai
 }
-const bacaGaya = (g) => { g = g && typeof g == 'object' ? g : {}; return { rambut: bul(g.rambut, 0, 3), kulit: bul(g.kulit, 0, 3), baju: bul(g.baju, 0, 4), topi: bul(g.topi, 0, 3) }; };
-const ac4 = () => Math.floor(Math.random() * 4), gaya = G.gaya = { rambut: ac4(), kulit: ac4(), baju: ac4(), topi: 0 };
+const bacaGaya = (g) => { g = g && typeof g == 'object' ? g : {}; return { rambut: bul(g.rambut, 0, 3), kulit: bul(g.kulit, 0, 3), baju: bul(g.baju, 0, 4), topi: bul(g.topi, 0, 3), ...Object.fromEntries(Object.keys(G.TEMPAT).map((t) => [t, G.kosmetik(t, g[t]) ? g[t] : ''])) }; };
+const ac4 = () => Math.floor(Math.random() * 4), gaya = G.gaya = { rambut: ac4(), kulit: ac4(), baju: ac4(), topi: 0, ...Object.fromEntries(Object.keys(G.TEMPAT).map((t) => [t, ''])) };
 try { Object.assign(gaya, bacaGaya({ ...gaya, ...baca('desa-gaya') })); } catch (e) {}
 muatS(baca('desa-lahan'));
 Object.assign(G, { muatS, bacaGaya });

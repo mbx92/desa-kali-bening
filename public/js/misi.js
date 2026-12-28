@@ -96,7 +96,7 @@ G.bicara = function (w, toko) {
   pilihan.push({ n: 'Dadah!', f: G.tutup, sec: true }); G.bincang(w, isi, pilihan);
 };
 function tawarkan(m) {
-  G.bincang(m.w, [...m.minta, { x: `Tujuannya: ${m.tujuan}`, hadiah: [['', `${m.L.length} langkah`], ['', `+${m.hadiah.exp} exp`], ...(m.hadiah.koin ? [['koin', `+${m.hadiah.koin}`]] : [])] }], [
+  G.bincang(m.w, [...m.minta, { x: `Tujuannya: ${m.tujuan}`, hadiah: [['', `${m.L.length} langkah`], ['', `+${m.hadiah.exp} exp`], ...(m.hadiah.koin ? [['koin', `+${m.hadiah.koin}`]] : []), ...G.hadiahGaya(m.id)] }], [
     { n: 'Aku bantu!', f() {
       if (aktif().length >= MAKS_AKTIF) return G.bincang(m.w, [`Kamu sedang membantu ${MAKS_AKTIF} orang. Selesaikan salah satu dulu, lalu kembali ke sini, ya.`]);
       aktif().unshift([m.id, 0, 0]); let x = [m.terima];
@@ -119,13 +119,14 @@ function kerjakan(a) {
   if (H.pancing) { if (S.pancing) koin += 60; else { S.pancing = 1; dapat.push(['pancing', 'Pancing']); } }
   if (koin) { S.koin = Math.min(999999, S.koin + koin); dapat.push(['koin', `+${koin}`]); }
   (H.b || []).forEach(([j, n]) => { G.dapat(j, n); dapat.push([j, `${BARANG[j].n} ×${n}`]); });
+  dapat.push(...G.hadiahGaya(m.id));
   const naik = tambahExp(H.exp); rayakan(); G.catat('misi selesai'); G.ubah();
   isi.push({ x: `Tujuan tercapai! ${m.tujuan}`, daftar: m.L.map((x) => x.x) }, { x: m.pelajaran, hadiah: dapat });
   G.bincang(l.ke, isi, [{ n: 'Hore!', f: () => (naik ? rayakanLevel(naik) : G.tutup()) }]);
 }
 function rayakanLevel(l) {
   rayakan(); const n = terbuka(l);
-  G.bincang('aku', [{ x: `Aku naik ke level ${l}!${n ? ` Ada ${n} misi baru dari warga.` : ''}`, hadiah: [['koin', `+${G.koinLevel(l)}`]] }], [{ n: 'Asyik!', f: G.tutup }]);
+  G.bincang('aku', [{ x: `Aku naik ke level ${l}!${n ? ` Ada ${n} misi baru dari warga.` : ''}${G.gayaTerbuka(l - 1, l) ? ' Lemari gayaku juga bertambah.' : ''}`, hadiah: [['koin', `+${G.koinLevel(l)}`]] }], [{ n: 'Asyik!', f: G.tutup }]);
 }
 
 // ===== DI LAYAR =====

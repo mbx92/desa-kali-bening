@@ -112,6 +112,7 @@ function bukaRumah(pesan = 'Rumah dan halaman ini milikmu.') {
   if (r[1] < K.PALU) isi.push(['Rumah', [{ i: 'rumah' + l, n: 'Sedang dibangun', x: 'Sentuh rumahnya', off: 'Tutup ini, lalu sentuh rumahnya untuk memalu.', f() {} }]]);
   else isi.push(['Rumah', [...(B ? [{ i: 'rumah' + (l + 1), n: B.n, x: `${B.k} kayu, ${B.b} koin`, off: S.tas.kayu < B.k ? `Kayunya kurang ${B.k - S.tas.kayu}. Goyang pohon atau belah tunggul untuk dapat kayu.` : G.kurang(B.b), f() { S.tas.kayu -= B.k; S.koin -= B.b; r[0]++; r[1] = 0; G.catat('bangun rumah'); G.tutup(); G.nyanyi(); G.ubah(); pl.position.set(RUMAH.x, 0, RUMAH.z + 4.2); G.sapa(G.badan, 'Ayo palu rumahnya! Sentuh rumahnya.'); } }] : []),
     { i: 'dinding', n: 'Cat dinding', x: 'Gratis', f() { r[2] = (r[2] + 1) % 5; tone(520, .1, 'triangle'); G.ubah(); G.tutup(); G.sapa(G.badan, 'Warna baru!'); } }, { i: 'atap', n: 'Cat atap', x: 'Gratis', f() { r[3] = (r[3] + 1) % 5; tone(520, .1, 'triangle'); G.ubah(); G.tutup(); G.sapa(G.badan, 'Warna baru!'); } }]]);
+  isi.push(['Penampilan', [G.kartuLemari()]]);
   isi.push(['Hiasan halaman', [...HIASAN.map((a, j) => ({ i: 'hias' + j, n: a.n, x: `${a.b} koin`, off: S.hias.length >= K.MAKS_HIAS ? 'Halamanmu sudah penuh hiasan.' : G.kurang(a.b), f() { G.tutup(); mulaiTaruh(j); } })), ...(S.hias.length ? [{ i: 'angkat', n: 'Angkat hiasan', x: 'Koin kembali', f() { G.tutup(); mulaiTaruh(-1); } }] : [])]]);
   G.buka('Rumahku', pesan, isi);
 }

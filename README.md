@@ -73,6 +73,7 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Pantai** (gerbang selatan desa): pungut kerang, bintang laut, dan sesekali mutiara. Dermaga untuk memancing ikan laut. Warung pantai menjual es kelapa dan ikan bakar.
 - **Misi menolong:** warga yang butuh bantuan punya tanda seru di atas kepalanya. Bicaralah dengannya, lalu kerjakan langkahnya satu per satu. Tanda centang berarti ada yang bisa diserahkan atau disampaikan ke warga itu. Kotak Misi di layar menunjukkan langkah sekarang; sentuh untuk melihat tujuan, semua langkah, dan cara mengerjakannya. Ada 20 misi, dan paling banyak 3 dikerjakan bersamaan.
 - **Level dan exp:** exp datang dari misi, dan sedikit dari menanam, memanen, memancing, menambang, menebang, serta memberi makan ternak. Naik level memberi koin dan membuka misi baru.
+- **Lemari gaya** (di Tas, Rumah, atau toko Bibi Mei): coba, beli, dan pakai kosmetik untuk kepala, wajah, leher, punggung, dan motif baju. Sebagian terbuka lewat level, sebagian hadiah misi. Kosmetik punggung menggantikan ransel di badan; isi tas tetap aman. Teman melihat gaya yang dipakai.
 - **Suara:** efek, lagu latar tiap area, suara suasana (hujan, ombak, jangkrik malam), dan narator yang membacakan teks gelembung. Tombol pengeras suara di pojok kanan atas mematikan semuanya.
 - **Main bersama:** teman terlihat kalau berada di area yang sama. Dari gerbang barat desa, pemain bisa berkunjung ke ladang teman untuk membantu menyiram dan mengelus ternak. Barang bisa diberikan lewat Tas saat berdiri di dekat teman.
 
@@ -107,6 +108,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
   - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
+  - `kosmetik.js`: bentuk, harga, dan syarat kosmetik tokoh
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
   - `cerita.js`: warga desa dan sapaannya, misi (kalimat, langkah, hadiah), dan angka level
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area
@@ -116,6 +118,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai
   - `hud.js`: panel, tas, jam, koin, tenaga
   - `misi.js`: level, kotak dialog warga, dan jalannya misi
+  - `lemari.js`: lemari untuk mencoba, membeli, dan memakai kosmetik
   - `kendali.js`: sentuhan, analog, tombol aksi, kamera
   - `jaringan.js`: main bersama
   - `mulai.js`: layar awal dan pilih pemain

@@ -19,10 +19,10 @@ const IKON = {};
 function potret(M, wajah) {
   try {
     const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 80), l = new THREE.DirectionalLight('#FFF1D0', 2.2);
-    r.setSize(120, 120, false); l.position.set(3, 6, 5); s.add(new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.8), l);
+    r.setSize(...(wajah == 'badan' ? [240, 240] : [120, 120]), false); l.position.set(3, 6, 5); s.add(new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.8), l);
     for (const j in M) {
-      const o = M[j](); s.add(o);
-      if (wajah) { const [y, z] = wajah == 'warga' ? [1.5, 2.7] : [1.62, 3.5]; c.position.set(.5, y + .08, z); c.lookAt(0, y, 0); }
+      if (j == 'tinggi') continue; const o = M[j](); s.add(o);
+      if (wajah) { const [y, z] = wajah == 'warga' ? [1.5, 2.7] : wajah == 'badan' ? (M.tinggi ? [1.45, 6.2] : [1.24, 5.3]) : [1.62, 3.5]; c.position.set(.5, y + .08, z); c.lookAt(0, y, 0); }
       else { const b = new THREE.Box3().setFromObject(o), m = b.getCenter(V()), u = b.getSize(V()).length(); c.position.set(m.x + u * .8, m.y + u * .7, m.z + u * 1.7); c.lookAt(m); }
       r.render(s, c); IKON[j] = r.domElement.toDataURL(); s.remove(o); buang(o);
     }
@@ -30,6 +30,10 @@ function potret(M, wajah) {
   } catch (e) { console.warn('ikon', e); }
 }
 function ikon(k) {
+  if (k.startsWith('k-') && !IKON[k]) {   // kosmetik baru dipotret saat lemari dibuka pertama kali
+    const K = {}; for (const a of G.KOSMETIK) K[`k-${a.t}-${a.id}`] = () => { const o = mk(a.m()); if (a.t != 'motif') return o; const g = new THREE.Group(); g.add(mk([p(G.cap(.28, .3), G.BAJU[1], 0, .74, 0, { s: [1, 1, .85] })]), o); return g; };
+    potret(K);
+  }
   if (!IKON.siap) {
     IKON.siap = 1;
     const M = {
@@ -46,6 +50,7 @@ function ikon(k) {
       alat1: () => mk([p(cyl(.34, .3, .6, 16), '#5B8FD0', 0, .3, 0), p(cyl(.06, .09, .6, 8), '#5B8FD0', .5, .42, 0, { r: [0, 0, -.9] }), p(cyl(.14, .1, .08, 12), '#3F6FA8', .76, .62, 0, { r: [0, 0, -.9] }), p(tor(.24, .05, PI), '#3F6FA8', -.3, .36, 0, { r: [0, 0, PI / 2] })]),
       air: () => mk([p(sph(.34), '#5EC1DE', 0, .38, 0), p(cone(.3, .5, 14), '#5EC1DE', 0, .82, 0)]),
       pancing: () => mk([p(cyl(.03, .05, 1.8, 8), '#C98443', 0, .9, 0, { r: [0, 0, -.6] }), p(cyl(.012, .012, 1, 4), '#3A1715', .52, 1.14, 0), p(sph(.1, 8, 6), '#E0483A', .52, .6, 0)]),
+      lemari: () => mk([p(box(1, 1.5, .5), '#A8703C', 0, .85, 0), ...[-1, 1].flatMap((i) => [p(box(.44, 1.3, .05), '#C98443', i * .235, .85, .26), p(sph(.04, 8, 6), '#FFC94A', i * .06, .85, .31), p(box(.12, .12, .4), '#8A5220', i * .4, .05, 0)]), p(box(1.12, .1, .6), '#8A5220', 0, 1.62, 0)]),
       kuda: G.kuda,
       kandang: () => mk([...G.pagarB(-1, 0, 1, 0), ...G.pagarB(-1, 0, -1, -1.2), ...G.pagarB(1, 0, 1, -1.2), p(sph(.3), '#FFF8F0', 0, .35, -.6)]),
     };
@@ -59,6 +64,13 @@ function ikon(k) {
 G.ikonWajah = function (gy) { const k = 'w' + JSON.stringify(gy); if (!IKON[k]) potret({ [k]: () => G.rupa(gy) }, true); return k; };
 // foto warga (lihat WARGA di cerita.js), dipotret dengan ukuran badan yang sama
 G.ikonWarga = function (id) { const k = 'g-' + id; if (!IKON[k]) potret({ [k]: () => G.orang({ ...G.WARGA[id].o, k: 1 }) }, 'warga'); return k; };
+// pemain utuh dari depan dan belakang, untuk cermin di lemari
+let badanKini = '', badanGbr = [];
+G.ikonBadan = function (gy) {
+  const k = JSON.stringify(gy); if (k == badanKini) return badanGbr;
+  const f = (r) => () => { const o = G.rupa(gy); G.muat(new THREE.Group(), o, []); o.rotation.y = r; const g = new THREE.Group(); g.add(o); return g; };
+  potret({ tinggi: gy.punggung == 'balon', badan0: f(0), badan1: f(Math.PI + .3) }, 'badan'); badanKini = k; return badanGbr = [IKON.badan0, IKON.badan1];
+};
 G.ikon = ikon; G.IKON = IKON;
 
 // ---- panel: daftar kartu bergambar. kartu = {i: gambar, n: nama, x: keterangan, f: aksi, off: alasan belum bisa, pilih: sedang dipilih}
@@ -91,6 +103,7 @@ function bukaTas(pesan) {
     ['Barang', ada.map((k) => ({ i: k, n: `${BARANG[k].n} (${S.tas[k]})`, x: BARANG[k].e ? `Makan · tenaga +${BARANG[k].e}` : BARANG[k].h ? `${BARANG[k].h} koin` : '', ...(BARANG[k].e ? { f: () => makan(k) } : {}) }))],
     ...(dekat ? [[`Beri ke ${dekat.nama || 'teman'}`, ada.map((k) => ({ i: k, n: BARANG[k].n, x: 'Beri 1', f() { if (!G.beri(dekat, k)) return bukaTas('Temanku sudah menjauh.'); bukaTas(`${BARANG[k].n} diberikan ke ${dekat.nama || 'teman'}.`); } }))]] : []),
     ['Benih', TANAMAN.filter((a) => S.benih[a.j] > 0).map((a) => ({ i: a.j, n: `${BARANG[a.j].n} (${S.benih[a.j]})`, x: a.j == S.pilih ? 'Dipilih' : G.MUSIM[a.m], pilih: a.j == S.pilih, f() { S.pilih = a.j; G.ubah(); bukaTas(`Benih ${BARANG[a.j].n.toLowerCase()} dipilih.`); } }))],
+    ['Penampilan', [G.kartuLemari()]],
     ['Alat', [{ i: 'alat0', n: `Cangkul tingkat ${S.alat[0]}`, x: '' }, { i: 'alat1', n: `Penyiram tingkat ${S.alat[1]}`, x: `Air ${S.air}/${K.ISI_PENYIRAM[S.alat[1]]}` }]]]);
 }
 $('tasku').onclick = () => bukaTas();
