@@ -16,24 +16,44 @@ G.catat = (n) => { if (G.run) G.run.s[n] = (G.run.s[n] || 0) + 1; G.misiCatat(n)
 
 // ---- gambar barang untuk kartu, dipotret sekali dari model 3D-nya
 const IKON = {};
+// studio foto dibuka sekali untuk beberapa potret berurutan (menyiapkannya paling lama), lalu ditutup setelah 5 detik tidak dipakai
+let studio = null, tutupS = 0;
+function bukaStudio() {
+  if (!studio) {
+    const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), l = new THREE.DirectionalLight('#FFF1D0', 2.2);
+    l.position.set(3, 6, 5); s.add(new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.8), l); studio = { r, s, c: new THREE.PerspectiveCamera(30, 1, .05, 80), u: 0 };
+  }
+  clearTimeout(tutupS); tutupS = setTimeout(() => { studio.r.dispose(); studio.r.forceContextLoss(); studio = null; }, 5000); return studio;
+}
 function potret(M, wajah) {
   try {
-    const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 80), l = new THREE.DirectionalLight('#FFF1D0', 2.2);
-    r.setSize(...(wajah == 'badan' ? [240, 240] : [120, 120]), false); l.position.set(3, 6, 5); s.add(new THREE.HemisphereLight('#FFFFFF', '#B9A27A', 1.8), l);
+    const st = bukaStudio(), { r, s, c } = st, uk = wajah == 'badan' ? 240 : 120; if (st.u != uk) r.setSize(st.u = uk, uk, false);
     for (const j in M) {
       if (j == 'tinggi') continue; const o = M[j](); s.add(o);
       if (wajah) { const [y, z] = wajah == 'warga' ? [1.5, 2.7] : wajah == 'badan' ? (M.tinggi ? [1.45, 6.2] : [1.24, 5.3]) : [1.62, 3.5]; c.position.set(.5, y + .08, z); c.lookAt(0, y, 0); }
       else { const b = new THREE.Box3().setFromObject(o), m = b.getCenter(V()), u = b.getSize(V()).length(); c.position.set(m.x + u * .8, m.y + u * .7, m.z + u * 1.7); c.lookAt(m); }
       r.render(s, c); IKON[j] = r.domElement.toDataURL(); s.remove(o); buang(o);
     }
-    r.dispose(); r.forceContextLoss();
   } catch (e) { console.warn('ikon', e); }
 }
+// kosmetik dipotret satu per satu, hanya yang akan terlihat. k: 'k-<tempat>-<id>'
+function potretKosmetik(k) {
+  const a = G.KOSMETIK.find((a) => `k-${a.t}-${a.id}` == k); if (!a) return;
+  potret({ [k]: () => { const o = mk(a.m()); if (a.t != 'motif') return o; const g = new THREE.Group(); g.add(mk([p(G.cap(.28, .3), G.BAJU[1], 0, .74, 0, { s: [1, 1, .85] })]), o); return g; } });
+}
+// kartu kosmetik tampil dulu, gambarnya menyusul sedikit demi sedikit (sekitar 10 md tiap bingkai) supaya game tidak macet
+const KOSONG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', antre = new Map(); let jalan = false;
+function gilir() {
+  const t = performance.now();
+  for (const [k, m] of antre) { antre.delete(k); if (!m.isConnected) continue; m.src = ikon(k); if (performance.now() - t > 10) break; }
+  jalan = antre.size > 0; if (jalan) requestAnimationFrame(() => setTimeout(gilir));
+}
+function pasangIkon(m, k) {
+  if (!k.startsWith('k-') || IKON[k]) { m.src = ikon(k); return; }
+  m.src = KOSONG; antre.set(k, m); if (!jalan) { jalan = true; requestAnimationFrame(() => setTimeout(gilir)); }
+}
 function ikon(k) {
-  if (k.startsWith('k-') && !IKON[k]) {   // kosmetik baru dipotret saat lemari dibuka pertama kali
-    const K = {}; for (const a of G.KOSMETIK) K[`k-${a.t}-${a.id}`] = () => { const o = mk(a.m()); if (a.t != 'motif') return o; const g = new THREE.Group(); g.add(mk([p(G.cap(.28, .3), G.BAJU[1], 0, .74, 0, { s: [1, 1, .85] })]), o); return g; };
-    potret(K);
-  }
+  if (k.startsWith('k-')) { if (!IKON[k]) potretKosmetik(k); return IKON[k] || ''; }
   if (!IKON.siap) {
     IKON.siap = 1;
     const M = {
@@ -66,12 +86,15 @@ function ikon(k) {
 G.ikonWajah = function (gy) { const k = 'w' + JSON.stringify(gy); if (!IKON[k]) potret({ [k]: () => G.rupa(gy) }, true); return k; };
 // foto warga (lihat WARGA di cerita.js), dipotret dengan ukuran badan yang sama
 G.ikonWarga = function (id) { const k = 'g-' + id; if (!IKON[k]) potret({ [k]: () => G.orang({ ...G.WARGA[id].o, k: 1 }) }, 'warga'); return k; };
-// pemain utuh dari depan dan belakang, untuk cermin di lemari
-let badanKini = '', badanGbr = [];
-G.ikonBadan = function (gy) {
-  const k = JSON.stringify(gy); if (k == badanKini) return badanGbr;
-  const f = (r) => () => { const o = G.rupa(gy); G.muat(new THREE.Group(), o, []); o.rotation.y = r; const g = new THREE.Group(); g.add(o); return g; };
-  potret({ tinggi: gy.punggung == 'balon', badan0: f(0), badan1: f(Math.PI + .3) }, 'badan'); badanKini = k; return badanGbr = [IKON.badan0, IKON.badan1];
+// pemain utuh dari depan dan belakang, untuk cermin di lemari. Panelnya tampil dulu; sampai potret baru jadi, yang terlihat potret sebelumnya.
+let badanKini = '', badanGbr = [KOSONG, KOSONG];
+G.pasangCermin = function (ms, gy) {
+  const k = JSON.stringify(gy), isi = () => ms.forEach((m, i) => { m.src = badanGbr[i]; }); isi(); if (k == badanKini) return;
+  requestAnimationFrame(() => setTimeout(() => {
+    if (!ms[0].isConnected) return;
+    const f = (r) => () => { const o = G.rupa(gy); G.muat(new THREE.Group(), o, []); o.rotation.y = r; const g = new THREE.Group(); g.add(o); return g; };
+    potret({ tinggi: gy.punggung == 'balon', badan0: f(0), badan1: f(Math.PI + .3) }, 'badan'); badanKini = k; badanGbr = [IKON.badan0, IKON.badan1]; isi();
+  }));
 };
 G.ikon = ikon; G.IKON = IKON;
 
@@ -83,7 +106,7 @@ G.buka = function (judul, pesan, isi) {
     const h = document.createElement('h3'), g = document.createElement('div'); h.textContent = j; g.className = 'kt';
     for (const a of xs) {
       const b = document.createElement(a.f ? 'button' : 'div'), m = document.createElement('img'), n = document.createElement('b'), x = document.createElement('span');
-      m.src = ikon(a.i); m.alt = ''; n.textContent = a.n; x.textContent = a.x || ''; b.append(m, n, x);
+      pasangIkon(m, a.i); m.alt = ''; n.textContent = a.n; x.textContent = a.x || ''; b.append(m, n, x);
       if (a.off) b.className = 'off'; if (a.pilih) b.classList.add('pilih'); if (a.redup) b.classList.add('off');
       if (a.f) b.onclick = () => { if (a.off) { G.tolak(); $('pesan').textContent = a.off; G.ucap(a.off); return; } a.f(); };
       g.append(b);
