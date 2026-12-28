@@ -41,19 +41,20 @@ AREA.pantai = {
     A.gedung(G.gedung(6, 4.2, { atap: '#E0483A', dinding: '#FFF6E3', jendela: [1.6], pintu: -1.2, h: 2.4 }), -17, -13.6, 6, 4.2, [1.6]);
     A.pasang(G.lapakB('#5EC1DE', '#FFF6E3'), -17, -8.2); A.dinding(-17, -8.6, 3.6, 2);
     [['eskelapa', -1], ['ikanbakar', 0], ['eskelapa', 1]].forEach(([k, x]) => { const b = BARANG[k].m(); b.position.set(-17 + x, 1, -8.1); A.o.add(b); });
-    const sinta = G.orang({ sk: '#E0A679', hair: '#3B1F14', kind: 'cepol', baju: '#2F8FD0', rok: true, k: 1.12 });
-    G.warga(A, sinta, -17, -9.5, 2.6); A.sentuh({ k: 'sinta', nm: 'Kak Sinta', p: V(-17, 1.2, -8), r: 2.3, s: 1.5, a: () => 'Bicara', f() { sinta.userData.lambai = 1.6; warung(); } });
+    G.pasangWarga(A, 'sinta', -17, -9.5, { tinggi: 2.6, toko: { n: 'Belanja', f: () => warung() } });
     // api unggun dengan bangku kayu
     A.pasang([...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => p(G.bongkah(.38, 97 + i), '#FFFFFF', Math.cos(i * .785) * 1.5, .16, Math.sin(i * .785) * 1.5, { m: 4 })), ...[0, 1, 2].map((i) => p(cyl(.14, .14, 1.6, 8), '#8A5A34', 0, .3, 0, { r: [PI / 2 - .3, i * 2.1, 0] }))], API.x, API.z); A.blok(API.x, API.z, 1.7);
     const nyala = mk([p(cone(.6, 1.4, 8), '#FF8B2E', 0, .9, 0), p(cone(.35, .9, 8), '#FFD84D', 0, .8, 0)], G.LAMP); A.pasang(nyala, API.x, API.z);
     const h = new THREE.Mesh(new THREE.CircleGeometry(5, 28), G.halo); h.rotation.x = -PI / 2; h.position.set(API.x, .05, API.z); A.o.add(h);
     for (const [x, z, r] of [[0, 2.4, 0], [-4.4, -3, PI / 2], [4.4, -3, PI / 2]]) { A.pasang([...G.geser(G.gelondong(.32, 3, 9), 0, .31, 0)], x, z, r); r ? A.dinding(x, z, .8, 3.2) : A.dinding(x, z, 3.2, .8); }
-    A.sentuh({ k: 'api', nm: 'api unggun', p: V(API.x, .8, API.z + 1.9), r: 2, s: 1.6, a: () => 'Lihat', f() { G.sapa(G.badan, G.mal > .5 ? 'Hangatnya api unggun di malam hari!' : 'Di sini nanti ada festival musim panas.'); } });
+    A.sentuh({ k: 'api', nm: 'api unggun', p: V(API.x, .8, API.z + 1.9), r: 2, s: 1.6, a: () => 'Lihat', f() { G.sapa(G.badan, G.mal > .5 ? 'Hangatnya api unggun di malam hari!' : 'Tiap akhir Musim Panas ada festival layang-layang di sini.'); } });
     // mercusuar di atas karang
     A.pasang([p(G.bongkah(3.5, 96, undefined, .5), '#FFFFFF', 0, .3, 0, { m: 4 }), p(cyl(1.1, 1.5, 6, 14), '#FFFFFF', 0, 4, 0), p(cyl(1.32, 1.4, 1.2, 14), '#E0483A', 0, 3, 0), p(cyl(1.14, 1.2, 1.2, 14), '#E0483A', 0, 5.6, 0), p(cyl(1.3, 1.3, .2, 14), '#3A3A44', 0, 7.1, 0), p(cone(1.2, 1.1, 14), '#E0483A', 0, 8.8, 0)], -24, 7.5); A.blok(-24, 7.5, 3.4);
     const lampu = mk([p(cyl(.9, .9, 1.1, 12), '#FFE9A8', 0, 7.75, 0)], G.LAMP); A.pasang(lampu, -24, 7.5);
+    G.pasangFestival(A, 'pantai');
     // payung dan handuk
     A.pasang([p(cyl(.06, .06, 2.4, 6), '#FFFFFF', 0, 1.2, 0), p(cone(1.9, .8, 10), '#E0483A', 0, 2.6, 0), p(cone(.8, .36, 10), '#FFFFFF', 0, 2.85, 0), p(box(1.2, .06, 2.4), '#5EC1DE', 1.8, .05, .3)], 19, -8); A.blok(19, -8, .4);
+    G.tempatGali(A, [[-12, 2], [-5, 6], [9, -1], [14, 3], [26, 3]], 'pasir', 5, ['#E3C98A', '#F8EABB']);
     // tempat kerang terdampar
     KERANG.forEach(([x, z], i) => A.sentuh({ k: 'kerang' + i, nm: 'memungut kerang', p: V(x, .3, z), r: 1.5, s: .8, petak: 1, a: () => (isiDi(i) ? 'Pungut' : ''), f() { const j = isiDi(i); if (!j) return; S.kerang |= 1 << i; G.dapat(j); (G.bunyi('pungut', .45, .90 + Math.random() * .20) || tone(520, .12, 'triangle', .16, 780)); puff(V(x, .4, z), 6, '#FFC94A'); G.lompat(); G.catat('memungut ' + BARANG[j].n.toLowerCase()); G.sapa(G.badan, j == 'mutiara' ? 'Wah, ada mutiaranya!' : `Dapat ${BARANG[j].n.toLowerCase()}!`); G.ubah(); } }));
     for (const [x, z] of [[-26, -19], [-10, -19.5], [12, -19.5], [26, -19]]) { const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))); A.pasang(o, x, z); A.blok(x, z, .6); }

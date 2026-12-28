@@ -43,14 +43,15 @@ setInterval(simpanJam, 5000);
 // ---- pergantian hari: tanaman tumbuh, ternak menghasilkan, kotak kirim dibayar
 let musimLama = -1;
 function hariBaru() {
-  const pertama = S.hari < 0, tidur = G.terlelap || G.baruMasuk; let hasil = 0;
+  const pertama = S.hari < 0, tidur = G.terlelap || G.baruMasuk; let hasil = 0, tungku = '';
   if (!pertama) {
+    tungku = G.panenTungku();
     for (const a of S.petak) if (a[1] >= 0 && a[3] && a[2] < TANAMAN[a[1]].d) a[2]++;
     for (const a of S.ternak) { if (a[1]) { a[3] = 1; a[2] = Math.min(100, a[2] + 4); } else a[2] = Math.max(0, a[2] - 3); a[1] = 0; a[4] = 0; }
     for (const k of JB) { hasil += S.kirim[k] * BARANG[k].h; S.kirim[k] = 0; }
     S.koin = Math.min(999999, S.koin + hasil);
     S.tenaga = tidur ? K.TENAGA : Math.max(S.tenaga, K.TENAGA_BEGADANG);
-    S.goyang = S.tebang = S.pungut = S.rendam = S.batuG = S.kerang = 0; S.tambang = [0, 0, 0];
+    S.goyang = S.tebang = S.pungut = S.rendam = S.batuG = S.kerang = S.gali = 0; S.tambang = [0, 0, 0];
   }
   // hujan menyiram semua tanaman
   for (const a of S.petak) a[3] = a[1] >= 0 && J.cuaca == 1 ? 1 : 0;
@@ -59,7 +60,7 @@ function hariBaru() {
   G.ubah();
   if (hasil) G.bunyiKoin(); else if (!bangun) G.nyanyi(); if (bangun) setTimeout(() => G.bunyi('pagi', .35) || hasil || G.nyanyi(), hasil ? 500 : 0);
   const x = pertama ? `Selamat datang di Desa Kali Bening! Hari ini ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.`
-    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${J.cuaca ? ' Hari ini hujan.' : ''}`;
+    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${tungku}${J.cuaca ? ' Hari ini hujan.' : ''}${G.kabarFestival()}`;
   setTimeout(() => G.bermain && G.sapa(G.badan, x), bangun ? 900 : 300);
   G.catat('hari baru');
 }

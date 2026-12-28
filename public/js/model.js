@@ -40,7 +40,7 @@ function orang({ sk, hair, kind, baju, celana = '#4A5A8A', rok, k = 1, hat }) {
   const leg = (i) => { const a = new THREE.Group(); a.position.set(i * .14, .46, 0); a.add(mk([p(cap(.11, .2), celana, 0, -.17, 0), p(sph(.14, 10, 8), '#3A1715', 0, -.38, .05, { s: [1, .62, 1.35] })])); o.add(a); return a; };
   o.userData = { bd, hd, aL: arm(-1), aR: arm(1), lL: leg(-1), lR: leg(1), jt: rnd(0, 9) }; o.scale.setScalar(k); return o;
 }
-const rupa = (g) => orang({ sk: KULIT[g.kulit], hair: ['#2A1512', '#2A1512', '#3B1F14', '#4A2A18'][g.rambut], kind: ['pendek', 'cepol', 'kuncir', 'ikal'][g.rambut], baju: BAJU[g.baju], hat: TOPI[g.topi] });
+const rupa = (g) => G.pasangKosmetik(orang({ sk: KULIT[g.kulit], hair: ['#2A1512', '#2A1512', '#3B1F14', '#4A2A18'][g.rambut], kind: ['pendek', 'cepol', 'kuncir', 'ikal'][g.rambut], baju: BAJU[g.baju], hat: G.kosmetik('kepala', g.kepala) ? '' : TOPI[g.topi] }), g);
 // gerakan badan: jalan, lambai, joget, lompat, mengayun alat
 function gerak(o, sp, d) {
   const u = o.userData, t = G.t; u.jt += d * (2 + sp * 2.1);
@@ -137,9 +137,8 @@ const ransel = (terbuka) => mk([
   ...(terbuka ? [p(box(.46, .05, .26), '#9C4F25', 0, 1.02, -.36)] : [p(box(.47, .13, .27), '#9C4F25', 0, 1.02, -.36), p(box(.07, .1, .02), '#FFC94A', 0, .97, -.5)]),
   ...[-1, 1].flatMap((i) => [p(box(.07, .44, .04), '#8A5220', i * .17, .92, .22, { r: [.12, 0, 0] }), p(box(.07, .05, .5), '#8A5220', i * .17, 1.13, -.06)])]);
 G.muat = function (g, o, isi) {
-  G.buang(g); g.clear(); o.userData.bd.add(g);
+  G.buang(g); g.clear(); o.userData.bd.add(g); o.userData.jinjing = 0; if (o.userData.tanpaRansel) return;
   const b = ransel(isi.length > 0); isi.forEach((j, i) => { const k = BARANG[JB[j]].m(); k.scale.multiplyScalar(.8); k.position.set(LETAK[i][0], 1.06, -.36 + LETAK[i][1]); b.add(k); }); g.add(b);
-  o.userData.jinjing = 0;
 };
 
 // ---- bangunan beratap pelana. Pintu dan jendela menghadap selatan (ke kamera).
@@ -157,16 +156,7 @@ function gedung(w, d, o = {}) {
 }
 // kaca jendela yang menyala saat malam
 function kaca(g, xs, y, z, k = 1) { for (const x of xs) { const n = new THREE.Mesh(new THREE.PlaneGeometry(1.05 * k, .85 * k), GLOW); n.position.set(x, y, z); g.add(n); } }
-// rumah pemain: 1 gubuk, 2 rumah genting, 3 rumah bertingkat
-const WDINDING = ['#FBEBC8', '#F6B9A8', '#BFE3D0', '#BBD3F2', '#E3C8F0'], WATAP = ['#C9523A', '#4F7C82', '#5B6FA0', '#3F8F5A', '#E0A83A'];
-function rumahku([l, , dn, at]) {
-  const g = new THREE.Group(), wd = WDINDING[dn] || WDINDING[0], wa = WATAP[at] || WATAP[0];
-  if (l < 2) { g.add(mk(gedung(4, 3, { h: 2.1, dinding: wd, atap: wa, pintu: -.8, jendela: [1], tinggiAtap: 1.3 }))); kaca(g, [1], 1.75, 1.59); return g; }
-  const q = gedung(6.4, 4.2, { dinding: wd, atap: wa, jendela: [-2.1, 2.1], cerobong: 2 });
-  if (l == 3) q.push(...geser(gedung(3.6, 3, { h: 1.9, dinding: wd, atap: wa, pintu: false, jendela: [0], tinggiAtap: 1.2 }), 0, 3.6, -.3));
-  g.add(mk(q)); kaca(g, [-2.1, 2.1], 1.75, 2.19); if (l == 3) kaca(g, [0], 5.35, 1.29); return g;
-}
-Object.assign(G, { gedung, kaca, rumahku, WDINDING, WATAP });
+Object.assign(G, { gedung, kaca });
 
 // ---- pohon dan semak, warnanya mengikuti musim
 // Bentuknya dari prosedural.js; s: benih, biasanya G.benih(x, z) letaknya, supaya tiap pohon berbeda.

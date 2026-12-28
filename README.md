@@ -57,11 +57,12 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 
 - **Ladangku:** cangkul tanah, tanam benih, siram tiap hari, lalu panen. Gulma disabit, batu dipalu, tunggul dikapak (tombol aksi memilih alatnya sendiri). Penyiram diisi di kolam ladang atau sumur desa.
 - **Kotak kirim:** masukkan hasil panen dan ternak. Koinnya datang besok pagi.
-- **Tenaga:** memakai alat mengurangi tenaga. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
+- **Tenaga:** mencangkul, menyabit, memancing, menggali, dan tiap pukulan kapak atau palu memakai 1 tenaga dari 100. Menyiram gratis. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
 - **Tidur:** sentuh rumah, lalu pilih Tidur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.
-- **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias.
+- **Membangun rumah:** pemain baru mulai dengan tenda dan lahan kosong. Rumah dibangun tahap demi tahap: fondasi, rangka, dinding, atap, lalu pintu dan jendela. Kumpulkan bahannya, masukkan ke tumpukan bahan di depan rumah (boleh dicicil), lalu palu. Dari gubuk, rumah bisa jadi rumah besar, lalu bertingkat; dindingnya papan atau bata, atapnya genting atau sirap kayu. Rumah lama tetap bisa dipakai selama yang baru dibangun. Dinding dan atap bisa dicat, dan rumah bisa ditambah kotak bunga, lampu, teras, serta penunjuk angin.
+- **Bahan bangunan:** kayu dan batu dari ladang, hutan, atau gunung; tanah liat digali di tepi Danau; pasir di Pantai. Di meja tukang (kiri rumah), kayu jadi papan dan tembaga jadi paku. Di tungku, tanah liat jadi bata atau genting dan pasir jadi kaca, siap besok pagi.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).
 - **Gotong royong:** semua pemain menyumbang kayu, batu, dan koin di Balai Desa. Ada dua proyek: air mancur alun-alun, dan jembatan yang membuka jalan ke Peternakan.
 - **Hutan** (gerbang utara ladang): tebang pohon untuk kayu (sekali sehari tiap pohon), pungut jamur, beri, bunga, atau kenari sesuai musim. Pak Wira si tukang kayu memperluas padang rumput sampai muat 8 ternak.
@@ -71,10 +72,14 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Gunung** (gerbang timur air terjun atau utara danau): batu di lereng bisa dipecah untuk batu dan kadang tembaga. Pintu tambang ada di tebing utara.
 - **Tambang:** tiga lantai, tiap lantai 12 batu yang kembali tiap pagi. Batu berbintik berisi bijih: tembaga di lantai 1, perak di lantai 2, emas dan permata di lantai 3. Pandai Besi sekarang butuh bijih (5 tembaga, lalu 5 perak) selain koin untuk meningkatkan alat.
 - **Pantai** (gerbang selatan desa): pungut kerang, bintang laut, dan sesekali mutiara. Dermaga untuk memancing ikan laut. Warung pantai menjual es kelapa dan ikan bakar.
+- **Misi menolong:** warga yang butuh bantuan punya tanda seru di atas kepalanya. Bicaralah dengannya, lalu kerjakan langkahnya satu per satu. Tanda centang berarti ada yang bisa diserahkan atau disampaikan ke warga itu. Kotak Misi di layar menunjukkan langkah sekarang; sentuh untuk melihat tujuan, semua langkah, dan cara mengerjakannya. Ada 20 misi, dan paling banyak 3 dikerjakan bersamaan.
+- **Level dan exp:** exp datang dari misi, dan sedikit dari menanam, memanen, memancing, menambang, menebang, serta memberi makan ternak. Naik level memberi koin dan membuka misi baru.
+- **Lemari gaya** (di Tas, Rumah, atau toko Bibi Mei): coba, beli, dan pakai kosmetik untuk kepala, wajah, leher, punggung, dan motif baju. Sebagian terbuka lewat level, sebagian hadiah misi. Kosmetik punggung menggantikan ransel di badan; isi tas tetap aman. Teman melihat gaya yang dipakai.
+- **Festival tiap musim** (tanggal 7 dan 8, dikabarkan sejak tanggal 5): Festival Bunga di musim semi (mencari 8 bunga tersembunyi di Desa), Layang-layang di musim panas (menunggu angin lalu menarik tali di Pantai), Panen Raya di musim gugur (memajang 3 jenis hasil panen), dan Lampion di musim dingin (menyalakan 8 lampion lalu menerbangkan harapan). Harinya sama untuk semua pemain, kemajuannya milik masing-masing. Hadiahnya koin, 60 exp, dan satu kosmetik khusus.
 - **Suara:** efek, lagu latar tiap area, suara suasana (hujan, ombak, jangkrik malam), dan narator yang membacakan teks gelembung. Tombol pengeras suara di pojok kanan atas mematikan semuanya.
 - **Main bersama:** teman terlihat kalau berada di area yang sama. Dari gerbang barat desa, pemain bisa berkunjung ke ladang teman untuk membantu menyiram dan mengelus ternak. Barang bisa diberikan lewat Tas saat berdiri di dekat teman.
 
-Semua area sudah terbuka. Yang menyusul di tahap berikutnya: warga desa yang bisa dijadikan sahabat, dan festival tiap musim.
+Semua area sudah terbuka.
 
 Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap dengan salinan databasenya. Versi yang lebih lama ada di folder `cadangan/` lainnya.
 
@@ -108,13 +113,20 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `ikan.js`: bentuk, corak, dan sisik ikan dan cumi
   - `kayubatu.js`: kayu gelondongan, tunggul, bijih, dan kristal
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
+  - `rumah.js`: bahan bangunan, resep, tahap membangun, dan bentuk rumah pemain
+  - `kosmetik.js`: bentuk, harga, dan syarat kosmetik tokoh
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
+  - `cerita.js`: warga desa dan sapaannya, misi (kalimat, langkah, hadiah), dan angka level
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area
   - `ladang.js`: Ladangku
   - `desa.js`: desa dan toko-tokonya
   - `hutan.js`, `danau.js`, `ternak.js`: Hutan, Danau, Peternakan (dan kuda tunggangan)
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai
   - `hud.js`: panel, tas, jam, koin, tenaga
+  - `misi.js`: level, kotak dialog warga, dan jalannya misi
+  - `tukang.js`: meja tukang, tungku, memalu, dan tempat menggali
+  - `festival.js`: festival tiap musim, dari hiasan, kegiatan, sampai hadiahnya
+  - `lemari.js`: lemari untuk mencoba, membeli, dan memakai kosmetik
   - `kendali.js`: sentuhan, analog, tombol aksi, kamera
   - `jaringan.js`: main bersama
   - `mulai.js`: layar awal dan pilih pemain

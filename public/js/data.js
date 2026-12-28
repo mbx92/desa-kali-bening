@@ -33,18 +33,17 @@ const RENDAM = { tenaga: 40, kali: 2 };   // berendam di air panas: tenaga yang 
 const TAMBANG = [[['tembaga', .32]], [['tembaga', .25], ['perak', .3]], [['perak', .25], ['emas', .3], ['permata', .1]]];
 // hasil hutan tiap musim untuk tiga kelompok tempat: [dekat jamur, semak beri, padang bunga]
 const HASIL_HUTAN = [['bunga', 'beri', 'bunga'], ['jamur', 'beri', 'bunga'], ['jamur', 'kenari', 'kenari'], [null, 'kenari', null]];
-// kayu (k) dan koin (b) untuk naik ke tingkat rumah berikutnya; indeks = tingkat sekarang
-const BIAYA = [{ k: 3, b: 0, n: 'Bangun gubuk' }, { k: 8, b: 150, n: 'Rumah genting' }, { k: 15, b: 400, n: 'Rumah bertingkat' }];
 // harga naik tingkat alat; indeks = tingkat tujuan. Tingkat 2 mengenai 3 petak sebaris, tingkat 3 mengenai 9 petak.
 // bijih: [barang, jumlah] dari tambang yang dibutuhkan selain koin
 const ALAT = [{ n: 'Cangkul', harga: [0, 0, 150, 400], bijih: [0, 0, ['tembaga', 5], ['perak', 5]] }, { n: 'Penyiram', harga: [0, 0, 150, 400], bijih: [0, 0, ['tembaga', 5], ['perak', 5]] }];
 const MAKANAN = [{ j: 'nasi', b: 20 }, { j: 'sup', b: 45 }];
 // tenaga yang dipakai tiap kali memakai alat
-const LELAH = { cangkul: 2, siram: 1, sabit: 1, kapak: 3, palu: 3, pancing: 2 };
+// kapak dan palu dihitung tiap pukulan (tiga pukulan sampai selesai). Menyiram gratis supaya tanaman selalu bisa dirawat.
+const LELAH = { cangkul: 1, siram: 0, sabit: 1, kapak: 1, palu: 1, pancing: 1, gali: 1 };
 const BUTUH_KUBIS = 3;
 // gotong royong desa: bahan yang dibutuhkan (harus sama dengan PROYEK di server.js)
 const PROYEK = { airmancur: { n: 'Air mancur alun-alun', butuh: { kayu: 20, batu: 10, koin: 200 }, hadiah: 100 }, jembatan: { n: 'Jembatan ke peternakan', butuh: { kayu: 30, batu: 15, koin: 300 }, hadiah: 150 } };
-Object.assign(G, { TANAMAN, TERNAK, BIAYA, ALAT, MAKANAN, LELAH, BUTUH_KUBIS, PROYEK, HARGA_KUDA, HARGA_PANCING, KANDANG, IKAN, IKAN_TERJUN, IKAN_LAUT, WARUNG, RENDAM, TAMBANG, HASIL_HUTAN });
+Object.assign(G, { TANAMAN, TERNAK, ALAT, MAKANAN, LELAH, BUTUH_KUBIS, PROYEK, HARGA_KUDA, HARGA_PANCING, KANDANG, IKAN, IKAN_TERJUN, IKAN_LAUT, WARUNG, RENDAM, TAMBANG, HASIL_HUTAN });
 
 // ===== SIMPANAN PEMAIN =====
 // S: semua milik pemain. Disimpan di server (atau di browser kalau server tidak menyimpan).
@@ -55,9 +54,18 @@ function muatS(x) {
   x = x && typeof x == 'object' ? x : {};
   S.v = 2; S.koin = bul(x.koin, 0, 999999, 30);
   S.tas = {}; for (const k of JB) S.tas[k] = bul(x.tas && x.tas[k], 0, 999);
-  const r = larik(x.rumah, 4);
-  S.rumah = [bul(r[0], 1, 3, 1), bul(r[1], 0, K.PALU, K.PALU), bul(r[2], 0, 4), bul(r[3], 0, 4)]; // tingkat, palu, warna dinding, warna atap
-  if (!(r[0] >= 1)) S.rumah[1] = K.PALU; // semua pemain mulai dengan gubuk yang sudah jadi
+  const r = larik(x.rumah, 7), bg = x.bangun && typeof x.bangun == 'object' ? x.bangun : null, TB = G.TAMBAHAN.length;
+  S.rumah = [bul(r[0], 1, 3, 1), bul(r[1], 0, K.PALU, K.PALU), bul(r[2], 0, 4), bul(r[3], 0, 4), bul(r[4], 0, 2), bul(r[5], 0, 1), bul(r[6], 0, (1 << TB) - 1)]; // tingkat, sudah jadi, warna dinding, warna atap, bahan dinding, bahan atap, tambahan
+  // rumah yang sedang dibangun: t tingkatnya, s tahapnya, isi bahan yang sudah masuk, palu, dan bahan dinding serta atap yang dipilih (lihat rumah.js)
+  const pemula = !(r[0] >= 1); S.bangun = pemula ? { t: 1, s: 0, isi: {}, palu: 0, dinding: null, atap: null } : null;
+  if (pemula) S.rumah = [1, 0, 0, 0, 1, 1, 0];   // pemain baru mulai dari lahan kosong dan tenda
+  else if (bg && bg.t === (S.rumah[1] < K.PALU ? 1 : S.rumah[0] + 1) && G.BANGUN[bg.t]) {
+    const T = G.BANGUN[bg.t].T, pil = (k, m) => (bg[k] == null ? null : bul(bg[k], 0, m)); S.bangun = { t: bg.t, s: bul(bg.s, 0, T.length - 1), isi: {}, palu: bul(bg.palu, 0, K.PALU - 1), dinding: pil('dinding', 2), atap: pil('atap', 1) };
+    for (const j of JB) { const n = bul(bg.isi && bg.isi[j], 0, 99); if (n) S.bangun.isi[j] = n; }
+  } else S.rumah[1] = K.PALU;   // simpanan lama yang sedang memalu: kayunya sudah dibayar, jadi langsung selesai
+  S.tungku = {}; for (const j in G.RESEP) if (G.RESEP[j].bakar) S.tungku[j] = bul(x.tungku && x.tungku[j], 0, 999); // jadi besok pagi
+  const fs = larik(x.festival, 3); S.festival = [bul(fs[0], 0, 1e6), bul(fs[1], 0, 255), bul(fs[2], 0, 1)]; // lihat festival.js
+  S.gali = bul(x.gali, 0, 65535);        // tanah liat dan pasir yang sudah digali hari ini
   const pt = x.v ? larik(x.petak, N) : [];
   S.petak = pt.length == N ? pt.map((a) => { a = larik(a, 4); const c = bul(a[1], -1, TANAMAN.length - 1, -1); return [c >= 0 ? 1 : bul(a[0], 0, 4), c, c < 0 ? 0 : bul(a[2], 0, 99), c < 0 ? 0 : bul(a[3], 0, 1)]; }) : ladangBaru();
   // ternak: [jenis, sudah makan, rasa sayang 0-100, hasil siap diambil, sudah dielus]
@@ -81,10 +89,15 @@ function muatS(x) {
   S.kandang = bul(x.kandang, 0, KANDANG.length - 1);                                   // tingkat perluasan padang rumput
   S.tebang = bul(x.tebang, 0, 65535); S.pungut = bul(x.pungut, 0, 65535);              // pohon dan hasil hutan yang sudah diambil hari ini
   S.rendam = bul(x.rendam, 0, 9); S.batuG = bul(x.batuG, 0, 65535); S.kerang = bul(x.kerang, 0, 65535);
+  // exp menentukan level; misi: [id, langkah, hitungan] yang sedang dikerjakan, dan id yang sudah selesai (lihat cerita.js dan misi.js)
+  S.exp = bul(x.exp, 0, 999999); const ms = x.misi && typeof x.misi == 'object' ? x.misi : {};
+  S.misi = { aktif: larik(ms.aktif, 3).map((a) => larik(a, 3)).filter((a) => typeof a[0] == 'string').map((a) => [a[0].slice(0, 20), bul(a[1], 0, 99), bul(a[2], 0, 999)]), selesai: [...new Set(larik(ms.selesai, 200).filter((a) => typeof a == 'string').map((a) => a.slice(0, 20)))] };
+  if (G.rapikanMisi) G.rapikanMisi();
+  S.kosmetik = [...new Set(larik(x.kosmetik, 200).filter((a) => typeof a == 'string').map((a) => a.slice(0, 30)))]; // yang sudah dibeli (lihat lemari.js)
   const tb = larik(x.tambang, 3); S.tambang = [0, 1, 2].map((i) => bul(tb[i], 0, 65535));  // batu tambang yang sudah dipecah hari ini, per lantai
 }
-const bacaGaya = (g) => { g = g && typeof g == 'object' ? g : {}; return { rambut: bul(g.rambut, 0, 3), kulit: bul(g.kulit, 0, 3), baju: bul(g.baju, 0, 4), topi: bul(g.topi, 0, 3) }; };
-const ac4 = () => Math.floor(Math.random() * 4), gaya = G.gaya = { rambut: ac4(), kulit: ac4(), baju: ac4(), topi: 0 };
+const bacaGaya = (g) => { g = g && typeof g == 'object' ? g : {}; return { rambut: bul(g.rambut, 0, 3), kulit: bul(g.kulit, 0, 3), baju: bul(g.baju, 0, 4), topi: bul(g.topi, 0, 3), ...Object.fromEntries(Object.keys(G.TEMPAT).map((t) => [t, G.kosmetik(t, g[t]) ? g[t] : ''])) }; };
+const ac4 = () => Math.floor(Math.random() * 4), gaya = G.gaya = { rambut: ac4(), kulit: ac4(), baju: ac4(), topi: 0, ...Object.fromEntries(Object.keys(G.TEMPAT).map((t) => [t, ''])) };
 try { Object.assign(gaya, bacaGaya({ ...gaya, ...baca('desa-gaya') })); } catch (e) {}
 muatS(baca('desa-lahan'));
 Object.assign(G, { muatS, bacaGaya });
@@ -96,16 +109,17 @@ const tahapP = (a) => (a[1] < 0 ? 0 : a[2] >= TANAMAN[a[1]].d ? 3 : a[2] == 0 ? 
 const tahapT = (a) => (a[3] ? 2 : a[1] ? 1 : 0);
 // ringkasan ladang untuk disiarkan ke teman: tiap petak jadi 2 huruf
 const kodePetak = (a) => (a[0] + 5 * (a[1] + 1) + 55 * tahapP(a) + 220 * a[3]).toString(36).padStart(2, '0');
-const ringkasLadang = () => ({ r: S.rumah, p: S.petak.map(kodePetak).join(''), t: S.ternak.map((a) => [a[0], tahapT(a)]), h: S.hias });
+const kodeRumah = () => (S.bangun ? [...S.rumah, S.bangun.t, S.bangun.s, S.bangun.dinding || 0, S.bangun.atap || 0] : S.rumah);
+const ringkasLadang = () => ({ r: kodeRumah(), p: S.petak.map(kodePetak).join(''), t: S.ternak.map((a) => [a[0], tahapT(a)]), h: S.hias });
 // data dari perangkat lain selalu dibatasi dulu. Hasilnya petak: [tanah, tanaman, tahap, disiram]
 function bacaLadang(o) {
   if (!o || typeof o != 'object' || typeof o.p != 'string' || o.p.length != N * 2) return null;
-  const r = larik(o.r, 4), p = [];
+  const r = larik(o.r, 11), p = [];
   for (let i = 0; i < N; i++) { let n = parseInt(o.p.substr(i * 2, 2), 36); if (!(n >= 0 && n < 440)) n = 0; const a = Math.floor(n / 220); n %= 220; const st = Math.floor(n / 55); n %= 55; const c = Math.min(TANAMAN.length, Math.floor(n / 5)) - 1; p.push([n % 5, c, c < 0 ? 0 : st, a]); }
-  return { r: [bul(r[0], 1, 3, 1), bul(r[1], 0, K.PALU, K.PALU), bul(r[2], 0, 4), bul(r[3], 0, 4)], p, t: larik(o.t, K.MAKS_TERNAK).map((a) => larik(a, 2)).map((a) => [bul(a[0], 0, TERNAK.length - 1), bul(a[1], 0, 2)]), h: larik(o.h, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, 5), num(a[1], -9, 9), num(a[2], -9, 9)]) };
+  return { r: [[1, 3, 1], [0, K.PALU, K.PALU], [0, 4], [0, 4], [0, 2], [0, 1], [0, 15], [0, 3], [0, 4], [0, 2], [0, 1]].map((a, i) => bul(r[i], ...a)), p, t: larik(o.t, K.MAKS_TERNAK).map((a) => larik(a, 2)).map((a) => [bul(a[0], 0, TERNAK.length - 1), bul(a[1], 0, 2)]), h: larik(o.h, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, 5), num(a[1], -9, 9), num(a[2], -9, 9)]) };
 }
 // isi ladang sendiri dalam bentuk yang sama dengan ladang teman
-const ladangku = () => ({ r: S.rumah, p: S.petak.map((a) => [a[0], a[1], tahapP(a), a[3]]), t: S.ternak.map((a) => [a[0], tahapT(a)]), h: S.hias });
+const ladangku = () => ({ r: kodeRumah(), p: S.petak.map((a) => [a[0], a[1], tahapP(a), a[3]]), t: S.ternak.map((a) => [a[0], tahapT(a)]), h: S.hias });
 Object.assign(G, { tahapP, tahapT, ringkasLadang, bacaLadang, ladangku });
 
 // ---- kirim simpanan ke server
@@ -148,5 +162,5 @@ G.kapasitas = () => Math.min(K.MAKS_TERNAK, 4 + 2 * S.kandang);
 G.pakaiTenaga = (n) => { if (S.tenaga < n) { G.tolak(); G.sapa(G.badan, 'Aku lelah. Makan atau tidur dulu, yuk.'); return false; } S.tenaga -= n; return true; };
 G.kurang = (b) => (S.koin < b ? `Koinnya kurang ${b - S.koin}. Kirim hasil panen lewat kotak kirim dulu, yuk!` : '');
 // isi ransel yang terlihat menyembul di punggung: paling banyak 3 hasil panen
-G.isiKeranjang = () => { const a = []; for (let i = 0; i < 3 && a.length < 3; i++) for (const k of JB) if (!['kayu', 'batu'].includes(k) && S.tas[k] > i && a.length < 3) a.push(JB.indexOf(k)); return a; };
+G.isiKeranjang = () => { const a = []; for (let i = 0; i < 3 && a.length < 3; i++) for (const k of JB) if (!G.BAHAN_RUMAH.includes(k) && S.tas[k] > i && a.length < 3) a.push(JB.indexOf(k)); return a; };
 }

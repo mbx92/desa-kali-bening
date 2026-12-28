@@ -2,13 +2,14 @@
 // Ladangku: rumah, petak tanam, alat, ternak, kotak kirim, dan hiasan halaman.
 // Ladang teman digambar dengan kode yang sama, dari ringkasan yang ia siarkan.
 {
-const { K, $, PI, rnd, clamp, V, scene, p, mk, buang, geser, puff, kucur, tone, S, JB, BARANG, TANAMAN, TERNAK, BIAYA, LELAH, HIASAN, box, cyl, sph, cone, AREA } = G;
+const { K, $, PI, rnd, clamp, V, scene, p, mk, buang, geser, puff, kucur, tone, S, JB, BARANG, TANAMAN, TERNAK, LELAH, HIASAN, box, cyl, sph, cone, AREA } = G;
 const N = K.KOLOM * K.BARIS, pl = G.pl;
 // letak benda di ladang (utara = z negatif)
 const RUMAH = { x: -20, z: -16 }, KIRIM = { x: -14, z: -12.6 }, KOLAM = { x: -22, z: 6 }, PADANG = { x1: 12, x2: 27, z1: 5.5, z2: 18.5 }, HALAMAN = { x: -17.4, z: -12.4 };
 const PX = (i) => -11 + (i % K.KOLOM) * K.JARAK, PZ = (i) => -2 + Math.floor(i / K.KOLOM) * K.JARAK;
 const POHON = [[-25, 15, 1], [-20, 18.5, 1], [-15, 16, 1], [-27, -5, 0], [8, -19, 0], [26, -19, 0]]; // x, z, 1 = pohon buah
 const JAUH = V(999, 0, 999);
+G.RUMAH = RUMAH;
 
 let A = null, D = null, js = {}, bagianG = {}, hewan = [], pukul = {}, pohon = [], kucing = null, rumahBox = null, rumahRedup = null;
 const isiLadang = () => (G.pemilik ? (G.teman.get(G.pemilik) || {}).ladang || null : G.ladangku());
@@ -34,8 +35,8 @@ G.segarLadang = function () {
   if (!A || G.kini !== A) return;
   const o = isiLadang(); if (!o) return;
   if (bagian('rumah', o.r, (g) => {
-    const a = G.rumahku(o.r), s = (o.r[1] + 1) / (K.PALU + 1); a.scale.y *= s; a.position.set(RUMAH.x, 0, RUMAH.z); g.add(a);
-    if (o.r[1] < K.PALU) g.add(mk([...[-3.6, 3.6].flatMap((x) => [p(cyl(.07, .07, 3.4, 6), '#C98443', RUMAH.x + x, 1.7, RUMAH.z + 2.6), p(cyl(.07, .07, 3.4, 6), '#C98443', RUMAH.x + x, 1.7, RUMAH.z - 2)]), p(box(7.4, .1, .4), '#E3BE87', RUMAH.x, 1.5, RUMAH.z + 2.6), p(box(7.4, .1, .4), '#E3BE87', RUMAH.x, 2.9, RUMAH.z + 2.6)]));
+    const a = G.lahanRumah(o.r); a.position.set(RUMAH.x, 0, RUMAH.z); g.add(a);
+    A.CIR = A.CIR.filter((c) => !c.tenda); if (o.r[1] < K.PALU) A.CIR.push({ x: RUMAH.x - 5.6, z: RUMAH.z - .6, r: 1.4, tenda: 1 });
     rumahRedup.o = g;
   })) { const l = o.r[0]; rumahBox.w = l < 2 ? 2.3 : 3.5; rumahBox.d = l < 2 ? 1.8 : 2.4; }
   bagian('petak', o.p, (g) => gambarPetak(g, o.p));
@@ -107,27 +108,23 @@ G.pilihBenih = pilihBenih;
 
 // ---- rumah: tidur, memperbesar, mengecat, menghias
 function bukaRumah(pesan = 'Rumah dan halaman ini milikmu.') {
-  const r = S.rumah, l = r[0], B = BIAYA[l], isi = [];
+  const r = S.rumah, isi = [], cat = (i) => () => { r[i] = (r[i] + 1) % 5; tone(520, .1, 'triangle'); G.ubah(); G.tutup(); G.sapa(G.badan, 'Warna baru!'); };
   isi.push(['Istirahat', [{ i: 'tidur', n: 'Tidur', x: 'Sampai pagi', f() { G.tidur(); } }]]);
-  if (r[1] < K.PALU) isi.push(['Rumah', [{ i: 'rumah' + l, n: 'Sedang dibangun', x: 'Sentuh rumahnya', off: 'Tutup ini, lalu sentuh rumahnya untuk memalu.', f() {} }]]);
-  else isi.push(['Rumah', [...(B ? [{ i: 'rumah' + (l + 1), n: B.n, x: `${B.k} kayu, ${B.b} koin`, off: S.tas.kayu < B.k ? `Kayunya kurang ${B.k - S.tas.kayu}. Goyang pohon atau belah tunggul untuk dapat kayu.` : G.kurang(B.b), f() { S.tas.kayu -= B.k; S.koin -= B.b; r[0]++; r[1] = 0; G.catat('bangun rumah'); G.tutup(); G.nyanyi(); G.ubah(); pl.position.set(RUMAH.x, 0, RUMAH.z + 4.2); G.sapa(G.badan, 'Ayo palu rumahnya! Sentuh rumahnya.'); } }] : []),
-    { i: 'dinding', n: 'Cat dinding', x: 'Gratis', f() { r[2] = (r[2] + 1) % 5; tone(520, .1, 'triangle'); G.ubah(); G.tutup(); G.sapa(G.badan, 'Warna baru!'); } }, { i: 'atap', n: 'Cat atap', x: 'Gratis', f() { r[3] = (r[3] + 1) % 5; tone(520, .1, 'triangle'); G.ubah(); G.tutup(); G.sapa(G.badan, 'Warna baru!'); } }]]);
+  isi.push(['Rumah', [G.kartuBangun(), ...(r[1] < K.PALU ? [] : [{ i: 'dinding', n: 'Cat dinding', x: 'Gratis', f: cat(2) }, { i: 'atap', n: 'Cat atap', x: 'Gratis', f: cat(3) }])]]);
+  isi.push(['Penampilan', [G.kartuLemari()]]);
   isi.push(['Hiasan halaman', [...HIASAN.map((a, j) => ({ i: 'hias' + j, n: a.n, x: `${a.b} koin`, off: S.hias.length >= K.MAKS_HIAS ? 'Halamanmu sudah penuh hiasan.' : G.kurang(a.b), f() { G.tutup(); mulaiTaruh(j); } })), ...(S.hias.length ? [{ i: 'angkat', n: 'Angkat hiasan', x: 'Koin kembali', f() { G.tutup(); mulaiTaruh(-1); } }] : [])]]);
   G.buka('Rumahku', pesan, isi);
 }
 function sentuhRumah() {
   if (G.pemilik) return G.sapa(G.badan, `Ini rumah ${(G.teman.get(G.pemilik) || {}).nama || 'temanku'}!`);
-  const r = S.rumah;
-  if (r[1] >= K.PALU) return bukaRumah();
-  r[1]++; ayun(); if (!G.bunyi('bangun', .5)) { tone(240, .07, 'square', .12, 160); setTimeout(() => tone(520, .06, 'square', .06), 60); } puff(V(RUMAH.x, 1.5, RUMAH.z + 2.4), 8, '#E3BE87'); G.lompat(); G.catat('memalu'); G.ubah();
-  if (r[1] == K.PALU) { G.nyanyi(); puff(V(RUMAH.x, 3, RUMAH.z), 24, '#FFC94A'); G.sapa(G.badan, 'Wah, rumahku makin besar!'); } else G.sapa(G.badan, `Tok tok! ${K.PALU - r[1]} kali lagi.`);
+  bukaRumah(S.rumah[1] < K.PALU ? 'Sementara ini aku tidur di tenda. Ayo bangun rumah!' : undefined);
 }
 
 // ---- kotak kirim: isinya dibayar tiap pagi
 function bukaKirim(pesan = 'Masukkan hasil panen. Koinnya datang besok pagi.') {
   const ada = JB.filter((k) => S.tas[k] > 0 && BARANG[k].h > 0), isi = JB.filter((k) => S.kirim[k] > 0), nilai = isi.reduce((n, k) => n + S.kirim[k] * BARANG[k].h, 0);
   const masuk = (k, n) => { S.tas[k] -= n; S.kirim[k] += n; tone(330, .12, 'triangle', .16, 500); G.catat('kirim hasil'); G.ubah(); bukaKirim(`${BARANG[k].n} masuk kotak kirim.`); };
-  const semua = ada.filter((k) => !['kayu', 'batu'].includes(k));
+  const semua = ada.filter((k) => !G.BAHAN_RUMAH.includes(k));
   G.buka('Kotak kirim', ada.length || isi.length ? pesan : 'Tasmu masih kosong. Panen dulu, yuk!', [
     ['Masukkan dari tas', [...(semua.length > 1 ? [{ i: 'koin', n: 'Semua hasil', x: `+${semua.reduce((n, k) => n + S.tas[k] * BARANG[k].h, 0)} koin`, f() { for (const k of semua) { S.kirim[k] += S.tas[k]; S.tas[k] = 0; } G.bunyiKoin(); G.catat('kirim hasil'); G.ubah(); bukaKirim('Semua hasil masuk kotak kirim.'); } }] : []), ...ada.map((k) => ({ i: k, n: `${BARANG[k].n} (${S.tas[k]})`, x: `+${BARANG[k].h} koin`, f: () => masuk(k, 1) }))]],
     [`Di dalam kotak: ${nilai} koin`, isi.map((k) => ({ i: k, n: `${BARANG[k].n} (${S.kirim[k]})`, x: 'Ambil lagi', f() { S.kirim[k]--; S.tas[k]++; tone(300, .1, 'triangle', .12); G.ubah(); bukaKirim(`${BARANG[k].n} kembali ke tas.`); } }))]]);
@@ -149,7 +146,7 @@ function tempatTaruh() {
   if (G.taruh.j < 0) { let b = -1, d = 1.6; S.hias.forEach((a, i) => { const k = Math.hypot(a[1] - x, a[2] - z); if (k < d) { d = k; b = i; } }); return b < 0 ? { x, z, ok: false } : { x: S.hias[b][1], z: S.hias[b][2], ok: true, i: b }; }
   const X = Math.round(x * 2) / 2, Z = Math.round(z * 2) / 2, di = (a, b, c, d) => X > a && X < b && Z > c && Z < d;
   // tidak boleh menimpa rumah, kotak kirim, gudang, atau jalan
-  return { x: X, z: Z, ok: Math.abs(X) <= 8.5 && Z >= -9 && Z <= 8 && !di(-6.6, 1.4, -6.6, -.4) && !di(2, 4.8, -1.4, 1.2) && !(X > 6.4 && Z < -2) && !(Math.abs(Z - 2.4) < 1.5) && !S.hias.some((a) => Math.hypot(a[1] - X, a[2] - Z) < .95) };
+  return { x: X, z: Z, ok: Math.abs(X) <= 8.5 && Z >= -9 && Z <= 8 && !di(-7.9, 1.4, -6.6, .9) && !di(2, 4.8, -1.4, 1.2) && !(X > 6.4 && Z < -2) && !(Math.abs(Z - 2.4) < 1.5) && !S.hias.some((a) => Math.hypot(a[1] - X, a[2] - Z) < .95) };
 }
 G.taruhSini = function () {
   const t = G.taruh; if (!t) return; const a = tempatTaruh();
@@ -195,13 +192,14 @@ AREA.ladang = {
     A.sentuh({ k: 'kolam', nm: 'isi air', p: V(KOLAM.x + 2.9, .3, KOLAM.z - 2.4), r: 2.6, s: 1.4, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(this.p); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // rumah (digambar ulang saat berubah), gudang, kandang
     rumahBox = A.dinding(RUMAH.x, RUMAH.z, 4.6, 3.6); rumahRedup = { o: new THREE.Group(), x: RUMAH.x, z: RUMAH.z, hw: 5 }; A.redup.push(rumahRedup);
-    A.sentuh({ k: 'rumahku', nm: 'rumahku', p: V(RUMAH.x, 1, RUMAH.z + 3.2), r: 2.2, s: 1.8, a: () => (G.pemilik ? 'Lihat' : S.rumah[1] < K.PALU ? 'Palu' : 'Rumah'), f: sentuhRumah });
+    A.sentuh({ k: 'rumahku', nm: 'rumahku', p: V(RUMAH.x, 1, RUMAH.z + 3.2), r: 2.2, s: 1.8, a: () => (G.pemilik ? 'Lihat' : 'Rumah'), f: sentuhRumah });
     A.gedung(G.gedung(4, 3, { h: 2.2, atap: '#9A7A52', dinding: '#D9B98A' }), -8, -17, 4, 3);
     A.gedung(G.gedung(5, 3.4, { h: 2, atap: '#E0C068', dinding: '#F6E9D0', pintu: -1.2, jendela: [1.2] }), 16, -16, 5, 3.4, [1.2]);
     A.gedung(G.gedung(7.4, 5, { h: 3, atap: '#8E2F22', dinding: '#C9382A', kayu: '#FFF6E3', jendela: [-2.5, 2.5], tinggiAtap: 2.2 }), 16, -4.6, 7.4, 5, [-2.5, 2.5]);
     // kotak kirim
     A.pasang(G.kotakKirimB(), KIRIM.x, KIRIM.z); A.dinding(KIRIM.x, KIRIM.z, 1.6, 1.1);
     A.sentuh({ k: 'kirim', nm: 'kotak kirim', p: V(KIRIM.x, .9, KIRIM.z + .4), r: 2, s: 1.2, a: () => (G.pemilik ? '' : 'Kirim'), f: () => bukaKirim() });
+    G.pasangTukang(A, -27.2, -10.8);
     // pagar padang rumput, dengan pintu di sisi utara
     const pg = [[PADANG.x1, PADANG.z1, 17.4, PADANG.z1], [20.6, PADANG.z1, PADANG.x2, PADANG.z1], [PADANG.x2, PADANG.z1, PADANG.x2, PADANG.z2], [PADANG.x2, PADANG.z2, PADANG.x1, PADANG.z2], [PADANG.x1, PADANG.z2, PADANG.x1, PADANG.z1]];
     A.o.add(mk(pg.flatMap((s) => G.pagarB(...s))));
