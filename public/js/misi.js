@@ -134,9 +134,9 @@ G.kedipMisi = () => { const b = $('misi'); b.classList.add('baru'); clearTimeout
 G.segarMisi = function () {
   if (!G.bermain) return; periksa();
   const v = G.levelDari(S.exp), a = aktif()[0], h = a && hitung(a), k = JSON.stringify([S.exp, a, h, a && teksLangkah(a)]); if (k === kunciL) return; kunciL = k;
-  $('lvAngka').textContent = v.l; $('expIsi').style.width = (v.puncak ? 100 : Math.round(v.isi / v.naik * 100)) + '%'; $('level').setAttribute('aria-label', `Level ${v.l}, exp ${v.isi} dari ${v.naik}`);
-  const m = a && dariId[a[0]]; $('mfoto').hidden = !m; if (m) { $('mfoto').src = foto(m.w); $('mfoto').style.background = WARGA[m.w].c; }
-  $('mjudul').textContent = m ? m.n : 'Misi'; $('mlangkah').textContent = m ? `${a[1] + 1}/${m.L.length} · ${teksLangkah(a)}${h ? ` (${h[0]}/${h[1]})` : ''}` : MISI.every((x) => beres(x.id)) ? 'Semua warga sudah tertolong!' : 'Siapa yang butuh bantuan?';
+  $('lvAngka').textContent = v.l; $('level').style.setProperty('--exp', (v.puncak ? 100 : Math.round(v.isi / v.naik * 100)) + '%'); $('level').setAttribute('aria-label', `Level ${v.l}, exp ${v.isi} dari ${v.naik}`);
+  const m = a && dariId[a[0]]; $('mfoto').hidden = !m; $('mseru').hidden = !!m; $('misi').classList.toggle('ada', !!m); if (m) { $('mfoto').src = foto(m.w); $('mfoto').style.background = WARGA[m.w].c; }
+  $('mjudul').textContent = m ? m.n : 'Misi'; $('mlangkah').textContent = m ? `${teksLangkah(a)}${h ? ` ${h[0]}/${h[1]}` : ''}` : '';
 };
 // buku misi: tujuan, semua langkah, dan cara mengerjakan langkah yang sekarang
 G.bukaMisi = function () {

@@ -103,7 +103,7 @@ $('kuda').onclick = () => G.naikKuda(!G.naik);
 // ---- HUD: koin, tanggal, jam, tenaga, benih, air, daftar teman
 let hudT = 0, temanJs = '';
 G.segarHUD = function () {
-  G.segarMisi(); $('koin').lastElementChild.textContent = S.koin;
+  G.segarMisi(); $('koin').lastElementChild.textContent = S.koin < 10000 ? S.koin : `${Math.floor(S.koin / 1000)}rb`; $('koin').setAttribute('aria-label', `Koin ${S.koin}`);
   const j = G.pukul(), jam = Math.floor(j) % 24, mnt = Math.floor((j % 1) * 6) * 10, malam = j >= 18.5;
   $('tgl').textContent = `${G.MUSIM[G.musim()].replace('Musim ', '')} ${G.tanggal()}`;
   $('jam').textContent = `${String(jam).padStart(2, '0')}.${String(mnt).padStart(2, '0')}`;
@@ -113,7 +113,7 @@ G.segarHUD = function () {
   const diSini = G.bermain && !!G.kini && G.kini.id == 'ladang', b = $('benih');
   b.hidden = !(diSini && !G.pemilik); $('air').hidden = !diSini;
   if (!b.hidden) { const g = ikon(S.pilih); if (b.firstElementChild.src !== g) b.firstElementChild.src = g; b.lastElementChild.textContent = `${BARANG[S.pilih].n} ${S.benih[S.pilih]}`; }
-  $('air').lastElementChild.textContent = `Air ${S.air}`;
+  $('air').lastElementChild.textContent = S.air; $('air').setAttribute('aria-label', `Isi penyiram ${S.air}`);
   $('pulang').lastElementChild.textContent = G.diLadangku() ? 'Desa' : 'Ladangku';
   $('kuda').hidden = !(G.bermain && S.kuda); $('kuda').lastElementChild.textContent = G.naik ? 'Turun' : 'Kuda';
   // daftar teman: nama dan area tempat mereka berada
