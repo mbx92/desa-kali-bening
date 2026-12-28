@@ -126,6 +126,7 @@ Kalau gambarnya kurang dari kira-kira 45 per detik, game menurunkan mutunya send
   - `dalam.js`: bagian dalam rumah dan kandang
   - `desa.js`: desa dan toko-tokonya
   - `hutan.js`, `danau.js`, `ternak.js`: Hutan, Danau, Peternakan (dan kuda tunggangan)
+  - `air.js`: air danau yang jernih, dasarnya dihitung per piksel (dipakai lewat `G.airJernih`)
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai
   - `hud.js`: panel, tas, jam, koin, tenaga
   - `misi.js`: level, kotak dialog warga, dan jalannya misi

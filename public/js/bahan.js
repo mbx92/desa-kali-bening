@@ -139,5 +139,6 @@ G.pasangBahan = function (sh) {
       normal = normalize( T * ( l.x * k ) + B * ( l.y * k ) + normal * sqrt( max( .05, 1. - dot( l, l ) ) ) );
     }`);
 };
+G.larikBahan = larik; // dipakai juga oleh air.js
 for (const m of [TM, LAMP]) { m.onBeforeCompile = (sh) => { G.pasangBahan(sh); if (G.pasangUdara) G.pasangUdara(sh); }; m.customProgramCacheKey = () => 'bahan'; }
 }
