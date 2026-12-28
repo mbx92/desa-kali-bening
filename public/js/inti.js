@@ -87,6 +87,7 @@ function part(x, y, z, vx, vy, vz, l, c, k = 1, gr = 6) { const i = pi_++ % PN, 
 function puff(o, n, c, slow) { if (calm.matches) n = Math.min(n, 4); for (let i = 0; i < n; i++) part(o.x + rnd(-.4, .4) * (slow ? 2.6 : 1), o.y + rnd(-.2, .3), o.z + rnd(-.4, .4) * (slow ? 2.6 : 1), rnd(-2, 2) * (slow ? .4 : 1), slow ? rnd(-.5, .5) : rnd(1, 3.6), rnd(-2, 2) * (slow ? .4 : 1), slow ? 2.4 : .8, c, slow ? .8 : 1, slow ? 1.2 : 7); }
 const kucur = (o) => { for (let i = 0; i < 18; i++) setTimeout(() => part(o.x + rnd(-.5, .5), 2, o.z + rnd(-.5, .5), 0, -2, 0, .5, '#5EC1DE', .8, 10), i * 35); };
 function tikPartikel(d) {
+  pg.visible = PS.some((a) => a.l > 0); if (!pg.visible) return;
   for (let i = 0; i < PN; i++) { const a = PS[i]; if (a.l > 0) { a.l -= d; a.v.y -= a.g * d; a.p.addScaledVector(a.v, d); dm.position.copy(a.p); dm.scale.setScalar(Math.max(0, a.l / a.m) * a.k); } else dm.scale.setScalar(0); dm.updateMatrix(); pg.setMatrixAt(i, dm.matrix); }
   pg.instanceMatrix.needsUpdate = true;
 }

@@ -88,7 +88,7 @@ Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap 
 
 ## Mutu grafis
 
-Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur dimatikan, lalu bayangan. Motion blur juga mati kalau perangkat meminta gerakan dikurangi (*reduce motion*).
+Kalau gambarnya kurang dari kira-kira 45 per detik, game menurunkan mutunya sendiri sedikit demi sedikit: motion blur dimatikan, ketajaman layar dikurangi, lalu bayangan dimatikan. Bentuk dan tekstur benda tidak berubah. Tingkat yang cocok diingat di perangkat itu selama seminggu (`TINGKAT` di `kendali.js`). Di layar 120 Hz gambarnya dibatasi 60 per detik supaya HP tidak cepat panas. Motion blur juga mati kalau perangkat meminta gerakan dikurangi (*reduce motion*).
 
 ## Kalau HP tidak bisa membuka
 
@@ -111,6 +111,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `inti.js`: layar 3D, pembuat bentuk, suara (angka tuning di bagian atas)
   - `prosedural.js`: pohon, batu, tebing, bukit, tepi air, jalan, dan rumput yang dihitung dari benih (benih sama, bentuk sama di semua perangkat)
   - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
+  - `pekerja-tekstur.js`: menjalankan hitungan tekstur itu di proses terpisah, supaya layar awal cepat tampil
   - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
   - `panen.js`: bentuk, corak, dan kulit buah dan sayur
   - `ikan.js`: bentuk, corak, dan sisik ikan dan cumi

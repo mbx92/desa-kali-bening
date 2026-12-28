@@ -28,9 +28,12 @@ G.pasangUdara = function (sh) {
     #ifdef USE_FOG
       if ( gua > .5 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, smoothstep( fogNear, fogFar, vFogDepth ) );
       else {
-        float jarak = max( 0., length( vUdara ) - 20. ); vec3 arah = normalize( vUdara ) * mat3( viewMatrix );
+        float jarak = length( vUdara ) - 20.;
+        if ( jarak > 0. ) { // benda dekat tidak berkabut, jadi hitungan langitnya dilewati: sebagian besar layar
+        vec3 arah = normalize( vUdara ) * mat3( viewMatrix );
         vec3 sisa = exp( - jarak * ( vec3( .0040, .0058, .0092 ) + .0040 + mendung * .012 ) );
         gl_FragColor.rgb = gl_FragColor.rgb * sisa + langit( normalize( vec3( arah.x, max( arah.y, 0. ) + .07, arah.z ) ) ) * ( 1. - sisa );
+        }
       }
     #endif
     #include <tonemapping_fragment>`);
@@ -78,7 +81,7 @@ G.tikLangit = function (mal, basah, dalam) {
   // salju memantulkan banyak cahaya: redupkan sedikit supaya teksturnya tetap terlihat
   if (!dalam && G.musim() == 3) { sun.intensity *= .74; hemi.intensity *= .74; }
   TM.envMapIntensity = LAMP.envMapIntensity = dalam ? .08 : .55;
-  if (G.mutu > 0) segarPantul(j, mal, basah);
+  if (G.mutu > 0 || !pantul) segarPantul(j, mal, basah);
 };
 
 // ===== MOTION BLUR =====

@@ -86,7 +86,7 @@ function resep() {
     [3.6, (u, v) => { const y = v * 5, j = Math.floor(y), x = u * 4 + (j % 5) * .43, i = Math.floor(x), n = (q) => G.derau(((q % 4) + 4) % 4 * 5.3 + .5, j * 3.7 + .5, 0, 31), l = x - i - (n(i) - .5) * .4, r = i + 1 - x + (n(i + 1) - .5) * .4, d = Math.min(Math.min(l, r) * 1.25, y - j, 1 - y + j) + (b(u, v) - .5) * .09, k = halus(.03, .17, d), w = G.derau(((i % 4) + 4) % 4 * 9.1 + .5, j * 6.3 + .5, 4, 32), t = b(u, v) * .5 + c(u, v) * .5; return [k * 1.1 + t * .5, .86 + t * .1, .12 + k * (.17 + w * .24) + t * .16]; }],
   ];
 }
-function buatLarik() {
+function hitungLarik() {
   const L = resep(), D = new Uint8Array(N * N * 4 * L.length), H = new Float32Array(N * N);
   L.forEach(([kuat, f], n) => {
     const o = n * N * N * 4;
@@ -96,12 +96,28 @@ function buatLarik() {
       D[o + i * 4] = (-dx * k * .5 + .5) * 255; D[o + i * 4 + 1] = (-dy * k * .5 + .5) * 255;
     }
   });
-  const t = new THREE.DataArrayTexture(D, N, N, L.length); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, R.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
+  return D;
+}
+G.hitungLarik = hitungLarik; // dipanggil pekerja-tekstur.js
+function buatLarik(D) {
+  const t = new THREE.DataArrayTexture(D, N, N, D.length / (N * N * 4)); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, R.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
+}
+
+function lapisPolos() {
+  const n = G.ULANG.length, t = new THREE.DataArrayTexture(Uint8Array.from({ length: n * 4 }, (_, i) => [128, 128, 204, 128][i % 4]), 1, 1, n); t.needsUpdate = true; return t;
+}
+// Tekstur dihitung di proses terpisah (pekerja-tekstur.js), supaya layar awal langsung tampil dan tidak macet.
+// Sampai selesai, benda memakai lapisan polos: warnanya sudah benar, hanya belum berserat.
+G.teksturSiap = false;
+function pasangLarik(D) { if (G.teksturSiap) return; const polos = larik.value; larik.value = buatLarik(D); polos.dispose(); G.teksturSiap = true; }
+if (typeof document != 'undefined') {
+  const sendiri = () => setTimeout(() => G.teksturSiap || pasangLarik(hitungLarik())); // proses terpisah tidak bisa dipakai: hitung di sini
+  try { const w = new Worker('js/pekerja-tekstur.js'); w.onmessage = (e) => { w.terminate(); pasangLarik(e.data); }; w.onerror = () => { w.terminate(); sendiri(); }; } catch (e) { sendiri(); }
 }
 
 // ===== SHADER =====
 // Menyisipkan tekstur PBR ke MeshStandardMaterial. mk() di inti.js mengisi atribut bahan (nomor lapisan) dan uvB.
-const larik = { value: buatLarik() }, waktu = G.waktuAir = { value: 0 };
+const larik = { value: lapisPolos() }, waktu = G.waktuAir = { value: 0 };
 G.pasangBahan = function (sh) {
   sh.uniforms.larik = larik; sh.uniforms.waktuAir = waktu;
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bahan; attribute vec2 uvB; varying vec2 vUvB; flat varying float vBahan;')
