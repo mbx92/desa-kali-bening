@@ -70,6 +70,7 @@ AREA.danau = {
     A.pasang([p(box(3, .2, 3.8), '#C98443', 0, .3, 0), ...[-1.2, 0, 1.2].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.8), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.8), p(box(.14, .65, .14), '#8A5220', x, .55, 1.8)])], 20, 1.2); A.titi(20, 1.2, 3, 3.8, .41);
     for (const t of [.9, 1.3, 2.6, 2.9, 4.1, 4.4, 5.6]) A.pasang(G.geser(G.gulma(), 0, 0, 0, 1.4), D.x + Math.cos(t) * (D.rx + 1.2), D.z + Math.sin(t) * (D.rz + 1.2));
     G.tempatPancing(A, [{ x: -4, z: 4.8, ax: -4, az: 1.8, tx: -2.95, tz: 5.2 }, { x: -19.5, z: -2, ax: -16.5, az: -2, tx: -19.5, tz: -.4 }, { x: 10.7, z: -5.5, ax: 7.8, az: -4.6, tx: 10.7, tz: -3.9 }], IKAN);
+    G.tempatGali(A, [[-20.5, 4], [-12, 10.9], [4.5, 10.9], [-12.5, -14.6], [4, -14.8]], 'tanahliat', 0, ['#B5654A', '#C77B5A']);
     // pondok pemancing
     A.gedung(G.gedung(6, 4.4, { atap: '#4F8FB0', dinding: '#F3E2BF', jendela: [1.6], pintu: -1.2 }), 18, 12.4, 6, 4.4, [1.6]);
     G.pasangWarga(A, 'bayu', 18, 16.2, { tinggi: 2.9, toko: { n: 'Pondok pancing', f: () => pondok() } });

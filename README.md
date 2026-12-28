@@ -61,7 +61,8 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
 - **Tidur:** sentuh rumah, lalu pilih Tidur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.
-- **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias.
+- **Membangun rumah:** pemain baru mulai dengan tenda dan lahan kosong. Rumah dibangun tahap demi tahap: fondasi, rangka, dinding, atap, lalu pintu dan jendela. Kumpulkan bahannya, masukkan ke tumpukan bahan di depan rumah (boleh dicicil), lalu palu. Dari gubuk, rumah bisa jadi rumah besar, lalu bertingkat; dindingnya papan atau bata, atapnya genting atau sirap kayu. Rumah lama tetap bisa dipakai selama yang baru dibangun. Dinding dan atap bisa dicat, dan rumah bisa ditambah kotak bunga, lampu, teras, serta penunjuk angin.
+- **Bahan bangunan:** kayu dan batu dari ladang, hutan, atau gunung; tanah liat digali di tepi Danau; pasir di Pantai. Di meja tukang (kiri rumah), kayu jadi papan dan tembaga jadi paku. Di tungku, tanah liat jadi bata atau genting dan pasir jadi kaca, siap besok pagi.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).
 - **Gotong royong:** semua pemain menyumbang kayu, batu, dan koin di Balai Desa. Ada dua proyek: air mancur alun-alun, dan jembatan yang membuka jalan ke Peternakan.
 - **Hutan** (gerbang utara ladang): tebang pohon untuk kayu (sekali sehari tiap pohon), pungut jamur, beri, bunga, atau kenari sesuai musim. Pak Wira si tukang kayu memperluas padang rumput sampai muat 8 ternak.
@@ -108,6 +109,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `bahan.js`: tekstur PBR yang dihitung saat game dibuka, dan daftar warna yang memakai tiap bahan
   - `langit.js`: atmospheric scattering, letak matahari, pantulan langit, dan motion blur (`RANA`: makin besar, makin kabur)
   - `model.js`: tokoh, hewan, barang dan harga jualnya, bangunan, pohon
+  - `rumah.js`: bahan bangunan, resep, tahap membangun, dan bentuk rumah pemain
   - `kosmetik.js`: bentuk, harga, dan syarat kosmetik tokoh
   - `data.js`: tanaman, ternak, harga, dan simpanan pemain
   - `cerita.js`: warga desa dan sapaannya, misi (kalimat, langkah, hadiah), dan angka level
@@ -118,6 +120,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai
   - `hud.js`: panel, tas, jam, koin, tenaga
   - `misi.js`: level, kotak dialog warga, dan jalannya misi
+  - `tukang.js`: meja tukang, tungku, memalu, dan tempat menggali
   - `lemari.js`: lemari untuk mencoba, membeli, dan memakai kosmetik
   - `kendali.js`: sentuhan, analog, tombol aksi, kamera
   - `jaringan.js`: main bersama

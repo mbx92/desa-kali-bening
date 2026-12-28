@@ -55,7 +55,8 @@ function ikon(k) {
       kandang: () => mk([...G.pagarB(-1, 0, 1, 0), ...G.pagarB(-1, 0, -1, -1.2), ...G.pagarB(1, 0, 1, -1.2), p(sph(.3), '#FFF8F0', 0, .35, -.6)]),
     };
     for (const j of JB) M[j] = BARANG[j].m; TERNAK.forEach((a, i) => M['ternak' + i] = a.m); HIASAN.forEach((a, i) => M['hias' + i] = a.m);
-    for (let i = 1; i <= 3; i++) M['rumah' + i] = () => G.rumahku([i, K.PALU, S.rumah[2], S.rumah[3]]);
+    for (let i = 1; i <= 3; i++) M['rumah' + i] = () => G.rumahku([i, K.PALU, S.rumah[2], S.rumah[3], ...(i == 1 ? [1, 1] : [2, 0])]);
+    for (let i = 0; i < G.TAMBAHAN.length; i++) M['tambah' + i] = () => G.rumahku([1, K.PALU, 0, 0, 1, 1, 1 << i]);
     potret(M);
   }
   return IKON[k] || '';

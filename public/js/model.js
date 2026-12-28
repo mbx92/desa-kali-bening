@@ -159,16 +159,7 @@ function gedung(w, d, o = {}) {
 }
 // kaca jendela yang menyala saat malam
 function kaca(g, xs, y, z, k = 1) { for (const x of xs) { const n = new THREE.Mesh(new THREE.PlaneGeometry(1.05 * k, .85 * k), GLOW); n.position.set(x, y, z); g.add(n); } }
-// rumah pemain: 1 gubuk, 2 rumah genting, 3 rumah bertingkat
-const WDINDING = ['#FBEBC8', '#F6B9A8', '#BFE3D0', '#BBD3F2', '#E3C8F0'], WATAP = ['#C9523A', '#4F7C82', '#5B6FA0', '#3F8F5A', '#E0A83A'];
-function rumahku([l, , dn, at]) {
-  const g = new THREE.Group(), wd = WDINDING[dn] || WDINDING[0], wa = WATAP[at] || WATAP[0];
-  if (l < 2) { g.add(mk(gedung(4, 3, { h: 2.1, dinding: wd, atap: wa, pintu: -.8, jendela: [1], tinggiAtap: 1.3 }))); kaca(g, [1], 1.75, 1.59); return g; }
-  const q = gedung(6.4, 4.2, { dinding: wd, atap: wa, jendela: [-2.1, 2.1], cerobong: 2 });
-  if (l == 3) q.push(...geser(gedung(3.6, 3, { h: 1.9, dinding: wd, atap: wa, pintu: false, jendela: [0], tinggiAtap: 1.2 }), 0, 3.6, -.3));
-  g.add(mk(q)); kaca(g, [-2.1, 2.1], 1.75, 2.19); if (l == 3) kaca(g, [0], 5.35, 1.29); return g;
-}
-Object.assign(G, { gedung, kaca, rumahku, WDINDING, WATAP });
+Object.assign(G, { gedung, kaca });
 
 // ---- pohon dan semak, warnanya mengikuti musim
 // Bentuknya dari prosedural.js; s: benih, biasanya G.benih(x, z) letaknya, supaya tiap pohon berbeda.

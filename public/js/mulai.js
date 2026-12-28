@@ -12,7 +12,7 @@ function begin() {
   G.run = { at: Date.now(), t: 0, j: 0, gerak: null, s: {} }; G.runs.push(G.run);
   $('start').hidden = true; $('home').hidden = $('snd').hidden = false;
   G.ubah(); G.tone(520, .1, 'triangle');
-  setTimeout(() => G.bermain && S.hari === G.jam.hari && G.sapa(G.badan, S.petak.some((a) => a[1] >= 0) ? 'Ayo rawat ladangku!' : 'Cangkul tanahnya, tanam benih, lalu siram. Ayo!'), 900);
+  setTimeout(() => G.bermain && S.hari === G.jam.hari && G.sapa(G.badan, S.petak.some((a) => a[1] >= 0) ? 'Ayo rawat ladangku!' : S.bangun && S.bangun.t == 1 ? 'Ini tendaku. Tanam benih, lalu kumpulkan batu dan kayu untuk membangun rumah!' : 'Cangkul tanahnya, tanam benih, lalu siram. Ayo!'), 900);
 }
 function home() {
   if (G.run) G.simpanRun(); if (G.P) G.kirimSimpan(G.P); $('luring').hidden = true;
