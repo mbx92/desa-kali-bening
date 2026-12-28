@@ -78,13 +78,15 @@ AREA.desa = {
   nama: 'Desa', hw: 30, hd: 24,
   bangun(a, musim) {
     A = a; tengah = null; tengahJs = null;
+    // sungai datang dari timur laut (dari arah danau), lalu mengalir ke selatan
+    const kali = G.sungai(A, [[90, -24, 3.4, .065], [40, -25.2, 3.4, .065], [30, -24.6, 3.4, .065], [26, -21.6, 3.6, .065], [25.2, -16, 3.7, .065], [25.2, 0, 3.7, .065], [25.2, 26, 3.7, .065], [26, 70, 4, .065]], { s: 41, warna: '#D9CDA0', dalam: .4 });
     G.tanah(A, [[-3.4, 0, 53.2, 2.6], [0, 0, 2.6, 48], [-17, -6.4, 1.8, 10.4], [17, -6.4, 1.8, 10.4], [-17, 6.4, 1.8, 10.4], [16, 6.4, 1.8, 10.4]], [[0, 0, 6.9, '#D9B97E'], [0, 0, 6.3, '#F0DBAE'], [0, 0, 3, '#E2C48C']]);
     G.bunga(A, 70, (x, z) => Math.abs(x) > 2 && Math.abs(z) > 2 && Math.hypot(x, z) > 7.5 && x < 22);
     G.tepi(A, [['u', 0], ['s', 0], ['b', 0], ['t', 0]]);
     segarTengah(); A.blok(0, 0, 2.1);
     A.sentuh({ k: 'sumur', nm: 'isi air', p: V(0, .8, 0), r: 3, s: 1.6, a: () => (S.air < K.ISI_PENYIRAM[S.alat[1]] ? 'Isi air' : ''), f() { S.air = K.ISI_PENYIRAM[S.alat[1]]; kucur(V(pl.position.x, .3, pl.position.z)); (G.bunyi('air', .5) || tone(500, .3, 'sine', .12, 900)); G.catat('isi air'); G.simpanS(); G.segarHUD(); G.sapa(G.badan, 'Penyiramku penuh!'); } });
     // sungai di timur dan jembatan yang belum selesai diperbaiki
-    const air = mk([p(G.pita(4.7, 70, 41, { amp: .3 }), '#D9CDA0', 25.2, .05, 0), p(G.pita(3.7, 70, 41, { amp: .3 }), '#5EC1DE', 25.2, .065, 0)], G.TM, false); A.o.add(air);
+    const tepi = mk([kali.tepi], G.TM, false); tepi.receiveShadow = true; A.o.add(tepi, G.airJernih([kali.air], A.musim));
     const utuh = proyek('jembatan').selesai; // jembatan rusak sampai gotong royong selesai
     A.pasang(utuh ? [p(box(5.2, .2, 2.8), '#C98443', 0, .32, 0), ...[-2, -1, 0, 1, 2].map((i) => p(box(.12, .22, 2.8), '#8A5220', i, .33, 0)), ...[-1.3, 1.3].flatMap((z) => [p(box(5.2, .12, .12), '#8A5220', 0, .9, z), p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])]
       : [p(box(1.4, .2, 2.8), '#C98443', -1.9, .32, 0), p(box(1, .2, 2.8), '#A8703C', 2.1, .32, 0, { r: [0, 0, -.12] }), p(box(.9, .16, .5), '#A8703C', -.3, .2, .9, { r: [0, .5, .3] }), ...[-1.3, 1.3].flatMap((z) => [p(box(.14, .7, .14), '#8A5220', -2.5, .6, z), p(box(.14, .7, .14), '#8A5220', 2.5, .6, z)])], 25.2, 0);

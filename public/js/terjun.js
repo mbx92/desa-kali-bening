@@ -7,11 +7,15 @@ const KOLAM = { x: -10, z: -11, rx: 7.5, rz: 6.2 }, PANAS = { x: 14, z: -14 }, T
 // tebing batu di sisi utara, dipakai juga di gunung. z: garis tengahnya. lekuk: lihat dindingBatu di prosedural.js
 G.tebingB = (hw, z, musim, lekuk = []) => [p(G.dindingBatu({ x1: -hw - 6, x2: hw + 6, h: 7.6, s: 61, c: ['#8F897D', '#9A9488', '#A8A297'], puncak: musim == 3 ? '#EEF5F7' : G.WARNA[musim].tanah, lekuk }), '#FFFFFF', 0, 0, z + 2.05, { m: 4 })];
 // tirai air terjun: lembaran melengkung dari bibir tebing. Garis-garis putihnya digeser turun tiap bingkai oleh alir(t).
+// Tirainya bening: tebing di belakangnya terlihat, kecuali di garis-garis buih yang putih.
+const BENING = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+BENING.onBeforeCompile = (sh) => { G.pasangBahan(sh); G.pasangUdara(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = mix( .5, .96, smoothstep( .3, .8, vColor.r ) );'); };
+BENING.customProgramCacheKey = () => 'bening';
 function tiraiAir(w, h) {
   const nx = 10, ny = 16, g = new THREE.PlaneGeometry(w, h, nx, ny).toNonIndexed(), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) + h / 2, k = y / h; P.setXYZ(i, x * (1 + (1 - k) * .22), y, (1 - k) * .55 - Math.max(0, k - .9) * 9 * (k - .9) * 4 + G.derau(x * 2.2, k * 1.5, 0, 62) * .3); }
-  g.computeVertexNormals(); const m = mk([p(g, '#FFFFFF', 0, 0, 0, { m: 8 })]), C = m.geometry.attributes.color, Q = m.geometry.attributes.position;
-  m.userData.alir = (t) => { for (let i = 0; i < C.count; i++) { const k = G.derau(Q.getX(i) * 2.6, Q.getY(i) * .55 + t * 3.2, 0, 63), v = clamp((k - .45) * 3, 0, 1); C.setXYZ(i, .36 + v * .6, .70 + v * .28, .84 + v * .14); } C.needsUpdate = true; };
+  g.computeVertexNormals(); const m = mk([p(g, '#FFFFFF', 0, 0, 0, { m: 8 })], BENING), C = m.geometry.attributes.color, Q = m.geometry.attributes.position;
+  m.userData.alir = (t) => { for (let i = 0; i < C.count; i++) { const k = G.derau(Q.getX(i) * 2.6, Q.getY(i) * .55 + t * 3.2, 0, 63), v = clamp((k - .45) * 3, 0, 1); C.setXYZ(i, .2 + v * .76, .66 + v * .32, .84 + v * .14); } C.needsUpdate = true; };
   m.userData.alir(0); return m;
 }
 function berendam() {
@@ -25,24 +29,28 @@ function berendam() {
 AREA.terjun = {
   nama: 'Air Terjun', hw: 30, hd: 24,
   bangun(A, musim) {
-    const es = musim == 3, air = es ? '#BFE3F2' : '#5EC1DE', W = G.WARNA[musim];
+    const es = musim == 3, W = G.WARNA[musim], K2 = KOLAM, kolam = [K2.x, K2.z, K2.rx - .2, K2.rz - .2, 64, .5, 2.6];
+    // hulu: dari kolam ke kaki air terjun. kali: keluar dari kolam ke timur
+    const hulu = G.sungai(A, [[-10, -14.2, 5.6, .186], [-10, -17.5, 5, .186], [-10, -21.2, 4.8, .186]], { s: 63, warna: '#BDB3A4', kolam, dalam: .5 });
+    const kali = G.sungai(A, [[-6.4, -9.2, 3.8, .186], [-2.9, -6.9, 3, .186], [-.9, -5.4, 2.6, .075], [2, -4.7, 2.4, .065], [5, -4.6, 2.4, .065], [30, -4.6, 2.4, .065], [48, -3, 3, .065], [90, -5, 3.4, .065]], { s: 67, warna: '#BDB3A4', kolam });
     G.tanah(A, [[0, 11, 2.4, 24], [4, -1, 10.4, 2.4], [8, -6.2, 2.4, 8], [11.4, -9.2, 9, 1.8], [24, -11, 12, 2.4]], [[KUNANG.x, KUNANG.z, 6.5, W.bintik[0]], [PANAS.x, PANAS.z, 5.6, '#B5AFA3']]);
     G.bunga(A, 60, (x, z) => Math.abs(x) > 2 && z > -2);
     G.tepi(A, [['s', 0], ['t', -11]]);
     A.o.add(mk(G.tebingB(A.hw, -22.4, musim, [[TERJUN.x, 2, -.6]]))); A.dinding(0, -22.4, 70, 4.4);
     // kolam air terjun dan sungai ke timur
-    const K2 = KOLAM, d = mk([p(G.cakram(K2.rx + .2, K2.rz + .2, 64, { amp: .5, lereng: .6, n: 64, kelok: 2.6 }), '#BDB3A4', K2.x, .15, K2.z), p(G.cakram(K2.rx - .2, K2.rz - .2, 64, { amp: .5, n: 64, kelok: 2.6 }), air, K2.x, .18, K2.z), p(G.cakram(K2.rx * .55, K2.rz * .55, 65, { amp: .8 }), es ? '#A9D6EA' : '#4FB3D9', K2.x, .2, K2.z - .5), ...G.batuTepi(K2.rx + .5, K2.rz + .5, 20, 66).map((a) => ({ ...a, x: a.x + K2.x, z: a.z + K2.z })),
-      p(G.pita(34, 3.3, 67, { amp: .25 }), '#BDB3A4', 14, .05, -4.6), p(G.pita(34, 2.4, 67, { amp: .25 }), air, 14, .065, -4.6)], G.TM, false);
+    const d = mk([p(G.cakram(K2.rx + .2, K2.rz + .2, 64, { amp: .5, lereng: .6, n: 64, kelok: 2.6 }), '#BDB3A4', K2.x, .15, K2.z), ...G.batuTepi(K2.rx + .5, K2.rz + .5, 20, 66).map((a) => ({ ...a, x: a.x + K2.x, z: a.z + K2.z })).filter((a) => !G.diSungai(A, a.x, a.z)), hulu.tepi, kali.tepi], G.TM, false);
+    A.o.add(G.airJernih([[G.cakram(K2.rx - .2, K2.rz - .2, 64, { amp: .5, n: 64, kelok: 2.6 }), K2.x, .18, K2.z, 'tepi'], hulu.air, kali.air], musim));
     d.receiveShadow = true; A.o.add(d);
     A.ELI.push({ x: K2.x, z: K2.z, rx: K2.rx + .2, rz: K2.rz + .2 });
-    A.dinding(1.7, -4.6, 9.6, 2.2); A.dinding(20, -4.6, 21, 2.2);
+    A.dinding(-10, -18.6, 5.4, 4); A.dinding(-2.6, -6.5, 2.8, 2.6); A.dinding(-.4, -5.9, 2.2, 1.7); A.dinding(1.7, -4.6, 9.6, 2.2); A.dinding(20, -4.6, 21, 2.2);
     A.pasang([p(box(3, .2, 3.6), '#C98443', 0, .3, 0), ...[-1.1, 0, 1.1].map((z) => p(box(3, .21, .1), '#8A5220', 0, .305, z)), ...[-1.4, 1.4].flatMap((x) => [p(box(.12, .1, 3.6), '#8A5220', x, .85, 0), p(box(.14, .65, .14), '#8A5220', x, .55, -1.7), p(box(.14, .65, .14), '#8A5220', x, .55, 1.7)])], 8, -4.6); A.titi(8, -4.6, 3, 3.6, .41);
     // air terjun
     const tirai = A.pasang(tiraiAir(3.6, 7.7), TERJUN.x, TERJUN.z - 2.1); let alirT = 0;
     A.pasang([0, 1, 2, 3, 4].map((i) => p(G.gumpal(i, 2), '#FFFFFF', (i - 2) * .75, .2, .9 + (i % 2) * .4, { s: [.75, .4, .6] })), TERJUN.x, TERJUN.z - 1.6);
     G.tempatPancing(A, [{ x: K2.x, z: K2.z + K2.rz + .5, ax: K2.x, az: K2.z + 2.6, tx: K2.x + 1.8, tz: K2.z + K2.rz + 1.3 }, { x: K2.x + K2.rx + .5, z: K2.z, ax: K2.x + 4.2, az: K2.z, tx: K2.x + K2.rx + 1.1, tz: K2.z + 1.8 }], IKAN_TERJUN);
     // pemandian air panas
-    A.pasang([p(cyl(4.6, 4.8, .5, 22), '#9A9488', 0, .25, 0), p(G.cakram(3.8, 3.8, 68, { amp: .3 }), es ? '#B9E8EE' : '#9EE0E8', 0, .52, 0), ...[0, 1, 2, 3, 4, 5, 6].map((i) => p(G.bongkah(.78 + (i * 3 % 7) * .035, 70 + i), '#FFFFFF', Math.cos(i * .9 + 2.4) * 4.7, .4, Math.sin(i * .9 + 2.4) * 4.7 - .2, { m: 4 }))], PANAS.x, PANAS.z);
+    A.pasang([p(cyl(4.6, 4.8, .5, 22), '#9A9488', 0, .25, 0), ...[0, 1, 2, 3, 4, 5, 6].map((i) => p(G.bongkah(.78 + (i * 3 % 7) * .035, 70 + i), '#FFFFFF', Math.cos(i * .9 + 2.4) * 4.7, .4, Math.sin(i * .9 + 2.4) * 4.7 - .2, { m: 4 }))], PANAS.x, PANAS.z);
+    A.o.add(G.airJernih([[G.cakram(3.8, 3.8, 68, { amp: .3 }), PANAS.x, .52, PANAS.z, 'tepi']], musim));
     A.blok(PANAS.x, PANAS.z, 4.7);
     A.sentuh({ k: 'panas', nm: 'berendam', p: V(PANAS.x, .6, PANAS.z + 4.1), r: 2.4, s: 2, a: () => 'Berendam', f: berendam });
     A.pasang(G.pagarB(PANAS.x - 6.5, PANAS.z - 5, PANAS.x + 6.5, PANAS.z - 5, '#C9B46A'));

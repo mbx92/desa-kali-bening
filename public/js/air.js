@@ -1,9 +1,9 @@
 'use strict';
-// Air jernih: dasar danau terlihat dari atas air.
+// Air jernih: dasar danau, kolam, dan sungai terlihat dari atas air.
 // Dasarnya tidak dibuat sebagai bentuk 3D. Untuk tiap piksel air, arah pandang dibelokkan (dibiaskan) masuk ke air,
 // lalu dicari titik dasar yang terkena. Jadi air tetap satu lembar datar yang tidak tembus pandang, dan ringan di HP.
 {
-const { p, mk, TM } = G;
+const { p, mk, TM, clamp } = G;
 const AIR = new THREE.MeshStandardMaterial({ vertexColors: true });
 // warna: air yang dalam. dasar: pasir di dasar. sisa: seberapa cepat merah, hijau, dan biru hilang tiap satuan kedalaman
 const U = { warna: { value: new THREE.Color() }, dasar: { value: new THREE.Color() }, sisa: { value: G.V() } };
@@ -42,10 +42,12 @@ AIR.onBeforeCompile = (sh) => {
 };
 AIR.customProgramCacheKey = () => 'air';
 
-// lembar: [bentuk, x, y, z, dalam]. dalam: kedalaman tetap 0..1 (sungai), atau 'tepi' / 'pulau' untuk cakram yang makin ke tengah makin dalam
+// lembar: [bentuk, x, y, z, dalam]. dalam: kedalaman tetap 0..1 (sungai), 'tepi' / 'pulau' untuk cakram yang makin ke tengah makin dalam,
+// atau kosong kalau bentuknya sudah membawa kedalaman sendiri (G.sungai)
 G.airJernih = function (lembar, musim) {
   const es = musim == 3;
   const o = mk(lembar.map(([g, x, y, z, dalam]) => {
+    if (dalam == null) return p(g, '#FFFFFF', x, y, z);
     const P = g.attributes.position, C = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { C[i * 3] = typeof dalam == 'number' ? dalam : P.getX(i) || P.getZ(i) ? 0 : 1; C[i * 3 + 1] = dalam == 'pulau' ? 1 : 0; }
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); return p(g, '#FFFFFF', x, y, z);
@@ -54,4 +56,31 @@ G.airJernih = function (lembar, musim) {
   o.onBeforeRender = () => { AIR.envMapIntensity = TM.envMapIntensity; U.warna.value.set(es ? '#8CC4DC' : '#1C8AD6'); U.dasar.value.set(es ? '#C3CCC8' : '#D8C9A2'); U.sisa.value.set(.95, .32, .09).multiplyScalar(es ? 1.5 : 1); };
   return o;
 };
+
+// ===== SUNGAI =====
+// Sungai mengikuti titik [x, z, lebar, tinggi air]. Panggil sebelum G.bunga dan G.tepi, supaya rumput dan pohon tidak tumbuh di air.
+// kolam: [x, z, rx, rz, benih, amp, kelok] cakram tempat sungai bermula. Titik pertama ada di dalam kolam itu, dan kedalamannya
+// dibuat sama dengan kolam, jadi sambungannya tidak terlihat. Hasil: tepi (potongan untuk mk) dan air (lembar untuk G.airJernih)
+G.sungai = function (A, titik, { s, warna, kolam, dalam = .3, pinggir = .5 }) {
+  const kurva = new THREE.CatmullRomCurve3(titik.map(([x, z]) => G.V(x, 0, z)), false, 'catmullrom', .5), S = [], n = titik.length - 1; let jauh = 0;
+  // sejauh apa titik (x, z) dari pinggir kolam: 0 di pinggir, 1 di tengah. Rumus pinggirnya sama dengan G.cakram
+  const diKolam = (x, z) => { if (!kolam) return 0; const [a, b, rx, rz, bn, amp, kelok] = kolam, u = Math.atan2((z - b) / rz, (x - a) / rx), c = Math.cos(u), d = Math.sin(u), k = (G.derau(c * kelok + 9, d * kelok + 9, 0, bn) * 2 - 1) * amp; return Math.max(0, 1 - Math.hypot(x - a, z - b) / Math.hypot(c * (rx + k), d * (rz + k))); };
+  for (let i = 0; i < n; i++) {
+    const a = titik[i], b = titik[i + 1], m = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .7);
+    for (let j = i ? 1 : 0; j <= m; j++) {
+      const f = j / m, o = kurva.getPoint((i + f) / n), g = kurva.getTangent((i + f) / n), l = S[S.length - 1]; if (l) jauh += Math.hypot(o.x - l.x, o.z - l.z);
+      const w = (v) => (G.derau(jauh * .55, v, 0, s) * 2 - 1) * .22; S.push({ x: o.x, z: o.z, sx: -g.z, sz: g.x, kiri: (a[2] + (b[2] - a[2]) * f) / 2 + w(3), kanan: (a[2] + (b[2] - a[2]) * f) / 2 + w(8), y: a[3] + (b[3] - a[3]) * f, k: kolam ? clamp(jauh / 3.5, 0, 1) : 1 });
+    }
+  }
+  (A.sungai = A.sungai || []).push(...S.map((a) => ({ x: a.x, z: a.z, r: Math.max(a.kiri, a.kanan) + pinggir })));
+  const pita = (lebih, turun, ruas) => {
+    const P = [], N = [], C = [], baris = S.map((a) => ruas.map((v) => { const j = v * ((v < 0 ? a.kiri : a.kanan) + lebih), x = a.x + a.sx * j, z = a.z + a.sz * j; return [x, a.y - turun, z, Math.max(dalam * a.k * (1 - v * v), diKolam(x, z))]; }));
+    for (let i = 1; i < baris.length; i++) for (let j = 1; j < ruas.length; j++) { const a = baris[i - 1][j - 1], b = baris[i - 1][j], c = baris[i][j], d = baris[i][j - 1]; for (const v of [a, b, c, a, c, d]) { P.push(v[0], v[1], v[2]); N.push(0, 1, 0); C.push(v[3], 0, 0); } }
+    const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); return g;
+  };
+  const tepi = pita(pinggir, .03, [-1, 1]); tepi.deleteAttribute('color');
+  return { tepi: p(tepi, warna, 0, 0, 0), air: [pita(0, 0, [-1, -.5, 0, .5, 1]), 0, 0, 0] };
+};
+// apakah titik (x, z) berada di sungai atau tepinya, dengan jarak tambahan t
+G.diSungai = (A, x, z, t = 0) => (A.sungai || []).some((a) => Math.hypot(a.x - x, a.z - z) < a.r + t);
 }
