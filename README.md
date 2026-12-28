@@ -59,10 +59,13 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Kotak kirim:** masukkan hasil panen dan ternak. Koinnya datang besok pagi.
 - **Tenaga:** mencangkul, menyabit, memancing, menggali, dan tiap pukulan kapak atau palu memakai 1 tenaga dari 100. Menyiram gratis. Tidur di rumah atau makan (buka Tas) memulihkannya. Tidak ada hukuman kalau tenaga habis atau lupa tidur.
 - **Hari dan musim:** satu hari 12 menit, satu musim 8 hari. Tiap musim punya benih sendiri. Hujan menyiram semua tanaman.
-- **Tidur:** sentuh rumah, lalu pilih Tidur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
+- **Tidur:** masuk ke rumah, lalu sentuh kasur. Kalau semua pemain yang sedang main sudah tidur, pagi langsung tiba.
 - **Ternak:** beli ayam di toko desa, ternak lain di Peternakan (mula-mula muat 4 ekor). Beri makan tiap hari, besoknya ambil telur, wol, atau susu. Ternak yang sering dielus memberi hasil dua kali lipat.
 - **Membangun rumah:** pemain baru mulai dengan tenda dan lahan kosong. Rumah dibangun tahap demi tahap: fondasi, rangka, dinding, atap, lalu pintu dan jendela. Kumpulkan bahannya, masukkan ke tumpukan bahan di depan rumah (boleh dicicil), lalu palu. Dari gubuk, rumah bisa jadi rumah besar, lalu bertingkat; dindingnya papan atau bata, atapnya genting atau sirap kayu. Rumah lama tetap bisa dipakai selama yang baru dibangun. Dinding dan atap bisa dicat, dan rumah bisa ditambah kotak bunga, lampu, teras, serta penunjuk angin.
 - **Bahan bangunan:** kayu dan batu dari ladang, hutan, atau gunung; tanah liat digali di tepi Danau; pasir di Pantai. Di meja tukang (kiri rumah), kayu jadi papan dan tembaga jadi paku. Di tungku, tanah liat jadi bata atau genting dan pasir jadi kaca, siap besok pagi.
+- **Tempat ternak:** siang cerah mereka merumput di padang. Sore (17.30) mereka berjalan pulang ke kandang merah, dan pagi keluar lagi. Kalau hujan atau salju turun, mereka berteduh di kandang seharian.
+- **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias. Semuanya lewat papan di samping rumah.
+- **Masuk bangunan:** rumah dan kandang merah di ladang bisa dimasuki lewat pintunya, juga milik teman yang dikunjungi. Ruang dalam rumah membesar mengikuti tingkatnya. Di kandang, ternak bisa diberi makan, dielus, dan diambil hasilnya. Keluar lewat keset di pintu.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).
 - **Gotong royong:** semua pemain menyumbang kayu, batu, dan koin di Balai Desa. Ada dua proyek: air mancur alun-alun, dan jembatan yang membuka jalan ke Peternakan.
 - **Hutan** (gerbang utara ladang): tebang pohon untuk kayu (sekali sehari tiap pohon), pungut jamur, beri, bunga, atau kenari sesuai musim. Pak Wira si tukang kayu memperluas padang rumput sampai muat 8 ternak.
@@ -119,6 +122,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `cerita.js`: warga desa dan sapaannya, misi (kalimat, langkah, hadiah), dan angka level
   - `dunia.js`: jam, musim, cuaca, dan perpindahan antar-area
   - `ladang.js`: Ladangku
+  - `dalam.js`: bagian dalam rumah dan kandang
   - `desa.js`: desa dan toko-tokonya
   - `hutan.js`, `danau.js`, `ternak.js`: Hutan, Danau, Peternakan (dan kuda tunggangan)
   - `terjun.js`, `gunung.js`, `pantai.js`: Air Terjun dan pemandian, Gunung dan Tambang, Pantai

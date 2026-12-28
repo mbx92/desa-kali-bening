@@ -13,6 +13,8 @@ G.K = {
   TENAGA_BEGADANG: 80,           // tenaga pagi hari kalau tidak sempat tidur
   KOLOM: 10, BARIS: 6, JARAK: 2, // petak ladang
   MAKS_TERNAK: 8, MAKS_HIAS: 24, PALU: 4,
+  // ternak (jam desa): pulang ke kandang, keluar ke padang, jeda antar-ekor, lama berjalan di ladang dan di dalam kandang
+  TERNAK: { masuk: 17.5, keluar: 6.05, jeda: .05, luar: .3, dalam: .2 },
   LAJU_KUDA: 1.6,                // naik kuda: berapa kali lebih cepat dari jalan kaki
   ISI_PENYIRAM: [0, 12, 24, 36], // isi penyiram tiap tingkat
 };
@@ -104,7 +106,7 @@ const nyanyi = () => bunyi('berhasil', .4) || [587, 740, 880].forEach((f, i) => 
 const SFX = ['koin', 'cangkul', 'siram', 'petik', 'tanam', 'sabit', 'kapak', 'palu', 'bangun', 'tempa', 'pohon', 'air', 'pungut', 'makan', 'lempar', 'gigit',
   'ayam', 'domba', 'sapi', 'bebek', 'kucing', 'kuda', 'pindah', 'berhasil', 'tolak', 'rendam', 'tidur', 'pagi'];
 // area -> lagu (audio/lagu) dan area -> suara suasana (audio/suasana). Malam hari semua area luar memakai lagu 'malam'.
-const LAGU = { ladang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
+const LAGU = { ladang: 'ladang', rumah: 'ladang', kandang: 'ladang', desa: 'ladang', ternak: 'ladang', hutan: 'alam', danau: 'alam', terjun: 'alam', gunung: 'gunung', tambang: 'gunung', pantai: 'pantai' };
 const SUASANA = { pantai: 'ombak', terjun: 'airterjun' };
 const VOL_LAGU = .3, VOL_SUASANA = .3, rekam = {};
 const muatAudio = (f) => fetch(f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => new Promise((ok, gagal) => konteks().decodeAudioData(b, ok, gagal)));

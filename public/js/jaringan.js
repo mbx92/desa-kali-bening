@@ -41,7 +41,7 @@ function perbarui(ps) {
     a.tampak = !!area && area === sini;
     if (!!d.q !== !!a.kuda) { if (a.kuda) { a.o.remove(a.kuda); buang(a.kuda); a.kuda = null; } else { a.kuda = G.kuda(); a.kuda.scale.setScalar(1.3); a.o.add(a.kuda); } }
     a.bd.userData.naik = a.kuda ? 1 : 0;
-    const ls = JSON.stringify(p.presence.ladang || null); if (ls !== a.ls) { a.ls = ls; a.ladang = G.bacaLadang(p.presence.ladang); if (G.pemilik === p.peer) G.segarLadang(); }
+    const ls = JSON.stringify(p.presence.ladang || null); if (ls !== a.ls) { a.ls = ls; a.ladang = G.bacaLadang(p.presence.ladang); if (G.pemilik === p.peer) { G.segarLadang(); if (G.kini.def.ruang && G.kini.def.segar) G.kini.def.segar(); } }
     const isi = larik(d.k, 3).map((v) => bul(v, 0, JB.length - 1)), k = isi.join() + (d.b ? 'b' : ''); if (k != a.k) { a.k = k; G.muat(a.b, a.bd, isi, d.b ? 1 : 0); }
     const e = Array.isArray(d.e) ? d.e : [0, 0, ''];
     if (a.e != null && e[0] != a.e && G.bermain && !G.masak) {

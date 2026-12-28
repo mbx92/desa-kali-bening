@@ -153,7 +153,7 @@ G.segarHUD = function () {
   if (!b.hidden) { const g = ikon(S.pilih); if (b.firstElementChild.src !== g) b.firstElementChild.src = g; b.lastElementChild.textContent = `${BARANG[S.pilih].n} ${S.benih[S.pilih]}`; }
   $('air').lastElementChild.textContent = S.air; $('air').setAttribute('aria-label', `Isi penyiram ${S.air}`);
   $('pulang').lastElementChild.textContent = G.diLadangku() ? 'Desa' : 'Ladangku';
-  $('kuda').hidden = !(G.bermain && S.kuda); $('kuda').lastElementChild.textContent = G.naik ? 'Turun' : 'Kuda';
+  $('kuda').hidden = !(G.bermain && S.kuda && !(G.kini && G.kini.def.ruang)); $('kuda').lastElementChild.textContent = G.naik ? 'Turun' : 'Kuda';
   // daftar teman: nama dan area tempat mereka berada
   const ts = G.bermain ? [...G.teman.values()].map((a) => [(a.nama || 'Teman') + (a.level ? ` · Lv ${a.level}` : ''), G.namaArea(a.area) + (a.tidur ? ' · tidur' : ''), G.BAJU[a.gy.baju]]) : [], s = JSON.stringify(ts);
   if (s !== temanJs) { temanJs = s; $('teman').replaceChildren(...ts.map(([n, a, c]) => { const d = document.createElement('div'), i = document.createElement('i'), b2 = document.createElement('b'), sp = document.createElement('span'); i.style.background = c; b2.textContent = n; sp.textContent = a; d.append(i, b2, sp); return d; })); $('teman').hidden = !ts.length; }
