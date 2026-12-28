@@ -64,6 +64,7 @@ function muatS(x) {
     for (const j of JB) { const n = bul(bg.isi && bg.isi[j], 0, 99); if (n) S.bangun.isi[j] = n; }
   } else S.rumah[1] = K.PALU;   // simpanan lama yang sedang memalu: kayunya sudah dibayar, jadi langsung selesai
   S.tungku = {}; for (const j in G.RESEP) if (G.RESEP[j].bakar) S.tungku[j] = bul(x.tungku && x.tungku[j], 0, 999); // jadi besok pagi
+  const fs = larik(x.festival, 3); S.festival = [bul(fs[0], 0, 1e6), bul(fs[1], 0, 255), bul(fs[2], 0, 1)]; // lihat festival.js
   S.gali = bul(x.gali, 0, 65535);        // tanah liat dan pasir yang sudah digali hari ini
   const pt = x.v ? larik(x.petak, N) : [];
   S.petak = pt.length == N ? pt.map((a) => { a = larik(a, 4); const c = bul(a[1], -1, TANAMAN.length - 1, -1); return [c >= 0 ? 1 : bul(a[0], 0, 4), c, c < 0 ? 0 : bul(a[2], 0, 99), c < 0 ? 0 : bul(a[3], 0, 1)]; }) : ladangBaru();

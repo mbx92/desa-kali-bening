@@ -4,7 +4,7 @@
 const { $, S, KOSMETIK, TEMPAT, MISI } = G, gaya = G.gaya;
 const kunci = (a) => a.t + '-' + a.id;   // nama unik tiap kosmetik di simpanan
 const punya = (a) => (a.misi ? S.misi.selesai.includes(a.misi) : S.kosmetik.includes(kunci(a)));
-const alasan = (a) => (a.misi ? `Hadiah misi "${(MISI.find((m) => m.id == a.misi) || {}).n}".` : G.level() < a.lv ? `Terbuka di level ${a.lv}.` : S.koin < a.b ? `Koinnya kurang ${a.b - S.koin}.` : '');
+const alasan = (a) => (a.misi ? `Hadiah misi "${(MISI.find((m) => m.id == a.misi) || {}).n}".` : a.fest != null ? `Hadiah ${G.FESTIVAL[a.fest].n}, di akhir ${G.MUSIM[a.fest]}.` : G.level() < a.lv ? `Terbuka di level ${a.lv}.` : S.koin < a.b ? `Koinnya kurang ${a.b - S.koin}.` : '');
 // melepas kosmetik yang bukan milik pemain ini
 G.rapikanGaya = () => { let ubah = false; for (const t in TEMPAT) { const a = G.kosmetik(t, gaya[t]); if (gaya[t] && !(a && punya(a))) { gaya[t] = ''; ubah = true; } } return ubah; };
 G.hadiahGaya = (misi) => KOSMETIK.filter((a) => a.misi == misi).map((a) => ['k-' + kunci(a), a.n]);
@@ -19,7 +19,7 @@ G.bukaLemari = function (pesan = 'Sentuh untuk mencoba. Yang sudah kamu punya la
     if (punya(a)) { coba = null; gaya[a.t] = gaya[a.t] == a.id ? '' : a.id; if (gaya[a.t]) G.catat('ganti gaya'); pakai(); return G.bukaLemari(gaya[a.t] ? `${a.n} dipakai.` : `${a.n} dilepas.`); }
     coba = coba === a ? null : a; G.bukaLemari(coba ? `Mencoba ${a.n.toLowerCase()}.` : undefined);
   };
-  const kartu = (a) => { const p = punya(a); return { i: 'k-' + kunci(a), n: a.n, x: p ? (gaya[a.t] == a.id ? 'Dipakai' : 'Punyaku') : a.misi ? 'Hadiah misi' : G.level() < a.lv ? `Level ${a.lv}` : `${a.b} koin`, pilih: coba ? coba === a : p && gaya[a.t] == a.id, redup: !p && !!(a.misi || G.level() < a.lv), f: sentuh(a) }; };
+  const kartu = (a) => { const p = punya(a); return { i: 'k-' + kunci(a), n: a.n, x: p ? (gaya[a.t] == a.id ? 'Dipakai' : 'Punyaku') : a.misi ? 'Hadiah misi' : a.fest != null ? 'Hadiah festival' : G.level() < a.lv ? `Level ${a.lv}` : `${a.b} koin`, pilih: coba ? coba === a : p && gaya[a.t] == a.id, redup: !p && !!(a.misi || a.fest != null || G.level() < a.lv), f: sentuh(a) }; };
   G.buka('Lemari gaya', pesan, Object.keys(TEMPAT).map((t) => [TEMPAT[t], KOSMETIK.filter((a) => a.t == t).map(kartu)]));
   const c = document.createElement('div'), k = document.createElement('div'), isi = document.createElement('div'); c.id = 'cermin'; k.className = 'kaca';
   for (const s of [depan, belakang]) { const m = document.createElement('img'); m.src = s; m.alt = ''; k.append(m); }

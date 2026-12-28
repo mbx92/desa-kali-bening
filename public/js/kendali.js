@@ -44,6 +44,7 @@ const GB = {
   Petik: 'M4 11h16l-2 9H6zM7 11a5 6.500 0 0 1 10 0M9.500 14.500v2M14.500 14.500v2', Siram: 'M12 3q6 7 6 11a6 6 0 0 1-12 0q0-4 6-11zM9.500 15q.5 2 2.500 2', 'Isi air': 'M12 3q6 7 6 11a6 6 0 0 1-12 0q0-4 6-11zM9.500 15q.5 2 2.500 2',
   Tanam: 'M12 20v-9M12 12q-7 0-7-6 7 0 7 6M12 14q0-6 7-6 0 6-7 6M6 20h12', Goyang: 'M12 21v-7M12 14a5.500 5.500 0 1 1 0-11 5.500 5.500 0 0 1 0 11M3 6q-2 3 0 6M21 6q2 3 0 6',
   Bicara: 'M4 5h16v11h-9l-4 4v-4H4zM8.500 10.500h.1M12 10.500h.1M15.500 10.500h.1', Elus: 'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',
+  Ikut: 'M5 21V4M5 5h13l-3 4 3 4H5', Nyalakan: 'M12 3q5 5 5 10a5 5 0 0 1-10 0q0-3 2-5 1 2 2 2 2-3 1-7', Terbangkan: 'M12 2l6 7-6 8-6-8zM12 2v15M6 9h12M12 17q3 2 0 5',
   Gali: 'M12 3v11M9 3h6M8 13h8v3q-1 4-4 5-3-1-4-5z', Bangun: 'M3 20h18M5 20v-7l7-6 7 6v7M9 20v-5h6v5M15 4l5 5', Rakit: 'M3 9h18v4H3zM6 13v8M18 13v8M8 9l3-5 4 3',
   Palu: 'M7 4h10v5H7zM7 5Q4 5 3 8M12 9v12', Kapak: 'M6 21L15 7M12 5l7 3-3 6-7-3z', Tebang: 'M6 21L15 7M12 5l7 3-3 6-7-3z', Pungut: 'M4 11h16l-2 9H6zM7 11a5 6.500 0 0 1 10 0M9.500 14.500v2M14.500 14.500v2',
   Pancing: 'M5 20L17 4M17 4v8a3 3 0 0 1-6 0', Berendam: 'M3 16q3-3 6 0t6 0 6 0M3 20q3-3 6 0t6 0 6 0M9 11q-2-2 0-4t0-4M15 11q-2-2 0-4t0-4', Masuk: 'M5 21V9a7 7 0 0 1 14 0v12M5 21h14M12 13v4', Naik: 'M8 21V3M16 21V3M8 7h8M8 12h8M8 17h8M12 1l-2 2M12 1l2 2', Turun: 'M8 21V3M16 21V3M8 7h8M8 12h8M8 17h8', Tarik: 'M12 20V5M6 11l6-6 6 6', Tunggu: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16M12 8v4l3 2', Cangkul: 'M6 21L16 6M12 4q7-1 9 5-6 0-9-5', Sabit: 'M5 21l5-7M10 14Q5 5 18 4q-4 4-2 10',
@@ -103,7 +104,7 @@ function langkah(d) {
     const a = Math.atan2(sx, sz); let da = a - pl.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); pl.rotation.y += da * Math.min(1, d * 12); if (run) run.j += mv;
   }
   G.gerak(G.badan, JALAN * Math.hypot(sx, sz), d); G.tikKuda(JALAN * Math.hypot(sx, sz)); segarAksi(d);
-  G.gerakTeman(d); G.tikArea(d); G.tikJatuh(d); G.tikPartikel(d); G.tikWaktu(d); G.tikHUD(d);
+  G.gerakTeman(d); G.tikArea(d); G.tikJatuh(d); G.tikPartikel(d); G.tikWaktu(d); G.tikHarapan(d); G.tikHUD(d);
   cincin.k = Math.max(0, cincin.k - d * 1.6); cincin.material.opacity = cincin.k; cincin.scale.setScalar(1.6 - cincin.k * .6);
   G.musik(d);
 }

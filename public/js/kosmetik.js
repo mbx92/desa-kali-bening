@@ -16,7 +16,7 @@ const kanan = (f) => [-1, 1].flatMap(f);
 // tempat memakai. Yang di kepala dan wajah ikut gerak kepala; sisanya menempel di badan.
 G.TEMPAT = { kepala: 'Kepala', wajah: 'Wajah', leher: 'Leher', punggung: 'Punggung', motif: 'Motif baju' };
 // ===== DAFTAR KOSMETIK =====
-// id, t: tempat, n: nama, b: harga koin, lv: level minimal, atau misi: hadiah misi (id di cerita.js), m: potongan modelnya
+// id, t: tempat, n: nama, b: harga koin, lv: level minimal, atau misi: hadiah misi (id di cerita.js), atau fest: hadiah festival (indeks musim), m: potongan modelnya
 // Titik nol kepala dan wajah ada di tengah kepala (jari-jari 0.5, wajah menghadap +z); titik nol lainnya di tanah.
 const KOSMETIK = [
   { id: 'bunga', t: 'kepala', n: 'Mahkota bunga', misi: 'chen1', m: () => [p(tor(.45, .035), '#5FAE4E', 0, .27, -.05, { r: [PI / 2, 0, 0] }), ...keliling(9, (i, a) => { const x = Math.cos(a) * .47, z = Math.sin(a) * .47 - .05, c = ['#FF8FA8', '#FFFFFF', '#FFC94A'][i % 3]; return [...keliling(5, (_, b) => [p(sph(.05, 6, 5), c, x + Math.cos(b) * .06 * Math.sin(a), .29 + Math.sin(b) * .06, z - Math.cos(b) * .06 * Math.cos(a))]), p(sph(.04, 6, 5), i % 3 == 2 ? '#E8743A' : '#F2B24C', x * 1.06, .29, (z + .05) * 1.06 - .05)]; })] },
@@ -50,6 +50,11 @@ const KOSMETIK = [
   { id: 'kodok', t: 'motif', n: 'Baju kodok', b: 140, lv: 2, m: () => [p(cyl(.292, .27, .2, 22), '#3F6FB8', 0, .6, 0, { s: [1, 1, .87] }), p(box(.3, .24, .06), '#3F6FB8', 0, .81, .255), p(box(.13, .08, .05), '#2F5596', 0, .8, .27), ...kanan((i) => [p(box(.05, .2, .03), '#3F6FB8', i * .13, .96, .2, { r: [-.45, 0, 0] }), p(sph(.026, 8, 6), '#FFC94A', i * .12, .89, .287)])] },
   { id: 'hati', t: 'motif', n: 'Baju hati', b: 200, lv: 3, m: () => [p(hati(.13, .05), '#FF6F91', 0, .76, .222), p(hati(.075, .06), '#FFD3DE', 0, .765, .224)] },
   { id: 'bintang', t: 'motif', n: 'Baju bintang', b: 280, lv: 4, m: () => [p(bintang(.14, .05), '#FFD84D', 0, .75, .222), ...[[2.3, .62], [.84, .62], [2.35, .88], [.8, .88]].map(([a, y]) => { const [x, h, z] = diBaju(a, y); return p(bintang(.045, .03), '#FFFFFF', x, h, z - .005, { r: [0, PI / 2 - a, 0] }); })] },
+
+  { id: 'sakura', t: 'kepala', n: 'Jepit bunga sakura', fest: 0, m: () => [...keliling(5, (i, a) => [p(sph(.12, 10, 7), '#FF9DBB', .34 + Math.cos(a) * .13, .34 + Math.sin(a) * .13, .27 - Math.cos(a) * .07, { s: [1, 1, .45], r: [0, .6, 0] })]), p(sph(.08, 8, 6), '#FFD84D', .37, .34, .32), p(sph(.1, 8, 6), '#5FAE4E', .5, .22, .16, { s: [1.3, .6, .4], r: [0, .8, -.6] })] },
+  { id: 'labu', t: 'kepala', n: 'Topi labu', fest: 2, m: () => [...keliling(8, (i, a) => [p(sph(.26, 10, 8), i % 2 ? '#E8743A' : '#F08A3C', Math.cos(a) * .3, .36, Math.sin(a) * .3 - .05, { s: [1, 1.1, 1] })]), p(sph(.4, 12, 8), '#E8743A', 0, .42, -.05, { s: [1, .75, 1] }), p(cyl(.05, .09, .26, 7), '#6B8E3A', 0, .76, -.05, { r: [0, 0, .25] }), p(sph(.13, 8, 6), '#5FAE4E', .16, .7, .02, { s: [1.5, .35, 1] })] },
+  { id: 'layangan', t: 'punggung', n: 'Layang-layang', fest: 1, m: () => [p(cyl(.52, .52, .04, 4), '#E8415A', 0, .95, -.34, { r: [PI / 2, 0, 0], s: [1, 1, 1.3] }), p(cyl(.27, .27, .06, 4), '#FFC94A', 0, 1, -.35, { r: [PI / 2, 0, 0], s: [1, 1, 1.3] }), ...[0, 1, 2].map((i) => p(box(.2, .08, .03), i % 2 ? '#E8415A' : '#3FA8E0', Math.sin(i * 2) * .07, .2 - i * .06 + .04, -.4 - i * .12, { r: [0, 0, i % 2 ? .4 : -.4] }))] },
+  { id: 'lampion', t: 'punggung', n: 'Lampion gantung', fest: 3, m: () => [p(cyl(.03, .03, 2, 6), '#8A5220', -.3, 1.25, -.34), p(cyl(.025, .025, .7, 6), '#8A5220', -.02, 2.25, -.34, { r: [0, 0, PI / 2] }), ...[[.28, 1.85]].flatMap(([x, y]) => [p(cyl(.01, .01, .25, 4), '#FFC94A', x, y + .32, -.34), p(sph(.23, 12, 9), '#E0302E', x, y, -.34, { s: [1, .85, 1] }), ...[-1, 1].map((i) => p(cyl(.11, .11, .05, 10), '#FFC94A', x, y + i * .19, -.34)), p(cyl(.02, .05, .18, 6), '#FFC94A', x, y - .32, -.34)])] },
 ].map((a) => ({ ...a, m: () => a.m().map((q) => ({ ...q, m: 0 })) }));
 const cari = Object.fromEntries(KOSMETIK.map((a) => [a.id + '@' + a.t, a]));
 // kosmetik di sebuah tempat, atau undefined kalau tidak ada

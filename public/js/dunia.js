@@ -60,7 +60,7 @@ function hariBaru() {
   G.ubah();
   if (hasil) G.bunyiKoin(); else if (!bangun) G.nyanyi(); if (bangun) setTimeout(() => G.bunyi('pagi', .35) || hasil || G.nyanyi(), hasil ? 500 : 0);
   const x = pertama ? `Selamat datang di Desa Kali Bening! Hari ini ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.`
-    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${tungku}${J.cuaca ? ' Hari ini hujan.' : ''}`;
+    : `${bangun || tidur ? 'Selamat pagi!' : 'Hoahm, sudah pagi! Aku ketiduran.'} ${G.MUSIM[G.musim()]} hari ke-${G.tanggal()}.${hasil ? ` Kotak kirim: +${hasil} koin.` : ''}${tungku}${J.cuaca ? ' Hari ini hujan.' : ''}${G.kabarFestival()}`;
   setTimeout(() => G.bermain && G.sapa(G.badan, x), bangun ? 900 : 300);
   G.catat('hari baru');
 }

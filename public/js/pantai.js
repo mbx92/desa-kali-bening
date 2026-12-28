@@ -47,10 +47,11 @@ AREA.pantai = {
     const nyala = mk([p(cone(.6, 1.4, 8), '#FF8B2E', 0, .9, 0), p(cone(.35, .9, 8), '#FFD84D', 0, .8, 0)], G.LAMP); A.pasang(nyala, API.x, API.z);
     const h = new THREE.Mesh(new THREE.CircleGeometry(5, 28), G.halo); h.rotation.x = -PI / 2; h.position.set(API.x, .05, API.z); A.o.add(h);
     for (const [x, z, r] of [[0, 2.4, 0], [-4.4, -3, PI / 2], [4.4, -3, PI / 2]]) { A.pasang([p(cyl(.32, .32, 3, 10), '#A8703C', 0, .32, 0, { r: [0, 0, PI / 2] })], x, z, r); r ? A.dinding(x, z, .8, 3.2) : A.dinding(x, z, 3.2, .8); }
-    A.sentuh({ k: 'api', nm: 'api unggun', p: V(API.x, .8, API.z + 1.9), r: 2, s: 1.6, a: () => 'Lihat', f() { G.sapa(G.badan, G.mal > .5 ? 'Hangatnya api unggun di malam hari!' : 'Di sini nanti ada festival musim panas.'); } });
+    A.sentuh({ k: 'api', nm: 'api unggun', p: V(API.x, .8, API.z + 1.9), r: 2, s: 1.6, a: () => 'Lihat', f() { G.sapa(G.badan, G.mal > .5 ? 'Hangatnya api unggun di malam hari!' : 'Tiap akhir Musim Panas ada festival layang-layang di sini.'); } });
     // mercusuar di atas karang
     A.pasang([p(G.bongkah(3.5, 96, undefined, .5), '#FFFFFF', 0, .3, 0, { m: 4 }), p(cyl(1.1, 1.5, 6, 14), '#FFFFFF', 0, 4, 0), p(cyl(1.32, 1.4, 1.2, 14), '#E0483A', 0, 3, 0), p(cyl(1.14, 1.2, 1.2, 14), '#E0483A', 0, 5.6, 0), p(cyl(1.3, 1.3, .2, 14), '#3A3A44', 0, 7.1, 0), p(cone(1.2, 1.1, 14), '#E0483A', 0, 8.8, 0)], -24, 7.5); A.blok(-24, 7.5, 3.4);
     const lampu = mk([p(cyl(.9, .9, 1.1, 12), '#FFE9A8', 0, 7.75, 0)], G.LAMP); A.pasang(lampu, -24, 7.5);
+    G.pasangFestival(A, 'pantai');
     // payung dan handuk
     A.pasang([p(cyl(.06, .06, 2.4, 6), '#FFFFFF', 0, 1.2, 0), p(cone(1.9, .8, 10), '#E0483A', 0, 2.6, 0), p(cone(.8, .36, 10), '#FFFFFF', 0, 2.85, 0), p(box(1.2, .06, 2.4), '#5EC1DE', 1.8, .05, .3)], 19, -8); A.blok(19, -8, .4);
     G.tempatGali(A, [[-12, 2], [-5, 6], [9, -1], [14, 3], [26, 3]], 'pasir', 5, ['#E3C98A', '#F8EABB']);

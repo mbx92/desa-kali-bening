@@ -23,7 +23,7 @@ G.WARGA = {
 G.MAKS_LEVEL = 20;
 G.expNaik = (l) => 40 + 20 * (l - 1);
 G.koinLevel = (l) => 25 * l;   // hadiah koin saat mencapai level l
-G.EXP_KEGIATAN = { 'tanam ': 1, 'panen ': 2, 'dapat ': 2, 'menebang pohon': 2, 'menambang ': 2, 'memberi makan': 1, 'bantu siram': 2, 'gotong royong': 2, 'bangun tahap ': 8, 'menggali ': 1, 'jiaozi matang': 5 };
+G.EXP_KEGIATAN = { 'tanam ': 1, 'panen ': 2, 'dapat ': 2, 'menebang pohon': 2, 'menambang ': 2, 'memberi makan': 1, 'bantu siram': 2, 'gotong royong': 2, 'bangun tahap ': 8, 'menggali ': 1, 'ikut festival': 2, 'festival selesai': 60, 'jiaozi matang': 5 };
 
 // kelompok barang yang boleh dipilih bebas dalam misi
 const ikan = [...new Set([...IKAN, ...IKAN_TERJUN, ...IKAN_LAUT].map((a) => a.j))];

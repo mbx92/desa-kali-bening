@@ -75,10 +75,11 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Misi menolong:** warga yang butuh bantuan punya tanda seru di atas kepalanya. Bicaralah dengannya, lalu kerjakan langkahnya satu per satu. Tanda centang berarti ada yang bisa diserahkan atau disampaikan ke warga itu. Kotak Misi di layar menunjukkan langkah sekarang; sentuh untuk melihat tujuan, semua langkah, dan cara mengerjakannya. Ada 20 misi, dan paling banyak 3 dikerjakan bersamaan.
 - **Level dan exp:** exp datang dari misi, dan sedikit dari menanam, memanen, memancing, menambang, menebang, serta memberi makan ternak. Naik level memberi koin dan membuka misi baru.
 - **Lemari gaya** (di Tas, Rumah, atau toko Bibi Mei): coba, beli, dan pakai kosmetik untuk kepala, wajah, leher, punggung, dan motif baju. Sebagian terbuka lewat level, sebagian hadiah misi. Kosmetik punggung menggantikan ransel di badan; isi tas tetap aman. Teman melihat gaya yang dipakai.
+- **Festival tiap musim** (tanggal 7 dan 8, dikabarkan sejak tanggal 5): Festival Bunga di musim semi (mencari 8 bunga tersembunyi di Desa), Layang-layang di musim panas (menunggu angin lalu menarik tali di Pantai), Panen Raya di musim gugur (memajang 3 jenis hasil panen), dan Lampion di musim dingin (menyalakan 8 lampion lalu menerbangkan harapan). Harinya sama untuk semua pemain, kemajuannya milik masing-masing. Hadiahnya koin, 60 exp, dan satu kosmetik khusus.
 - **Suara:** efek, lagu latar tiap area, suara suasana (hujan, ombak, jangkrik malam), dan narator yang membacakan teks gelembung. Tombol pengeras suara di pojok kanan atas mematikan semuanya.
 - **Main bersama:** teman terlihat kalau berada di area yang sama. Dari gerbang barat desa, pemain bisa berkunjung ke ladang teman untuk membantu menyiram dan mengelus ternak. Barang bisa diberikan lewat Tas saat berdiri di dekat teman.
 
-Semua area sudah terbuka. Yang menyusul di tahap berikutnya: festival tiap musim.
+Semua area sudah terbuka.
 
 Versi Imlek (sebelum jadi game bertani) ada di `cadangan/versi-imlek/`, lengkap dengan salinan databasenya. Versi yang lebih lama ada di folder `cadangan/` lainnya.
 
@@ -121,6 +122,7 @@ Di perangkat yang lambat, game menurunkan mutunya sendiri: pertama motion blur d
   - `hud.js`: panel, tas, jam, koin, tenaga
   - `misi.js`: level, kotak dialog warga, dan jalannya misi
   - `tukang.js`: meja tukang, tungku, memalu, dan tempat menggali
+  - `festival.js`: festival tiap musim, dari hiasan, kegiatan, sampai hadiahnya
   - `lemari.js`: lemari untuk mencoba, membeli, dan memakai kosmetik
   - `kendali.js`: sentuhan, analog, tombol aksi, kamera
   - `jaringan.js`: main bersama

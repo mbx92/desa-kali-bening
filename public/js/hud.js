@@ -56,6 +56,7 @@ function ikon(k) {
     };
     for (const j of JB) M[j] = BARANG[j].m; TERNAK.forEach((a, i) => M['ternak' + i] = a.m); HIASAN.forEach((a, i) => M['hias' + i] = a.m);
     for (let i = 1; i <= 3; i++) M['rumah' + i] = () => G.rumahku([i, K.PALU, S.rumah[2], S.rumah[3], ...(i == 1 ? [1, 1] : [2, 0])]);
+    G.FESTIVAL.forEach((f, i) => M['fest' + i] = () => mk(f.ikon()));
     for (let i = 0; i < G.TAMBAHAN.length; i++) M['tambah' + i] = () => G.rumahku([1, K.PALU, 0, 0, 1, 1, 1 << i]);
     potret(M);
   }

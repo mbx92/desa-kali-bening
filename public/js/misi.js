@@ -134,18 +134,18 @@ let kunciL = '', kedipT = 0;
 G.kedipMisi = () => { const b = $('misi'); b.classList.add('baru'); clearTimeout(kedipT); kedipT = setTimeout(() => b.classList.remove('baru'), 2400); };
 G.segarMisi = function () {
   if (!G.bermain) return; periksa();
-  const v = G.levelDari(S.exp), a = aktif()[0], h = a && hitung(a), rm = a ? null : G.ringkasBangun(), k = JSON.stringify([S.exp, a, h, a && teksLangkah(a), rm]); if (k === kunciL) return; kunciL = k;
+  const v = G.levelDari(S.exp), a = aktif()[0], h = a && hitung(a), rf = !a || G.kini && G.festivalKini() && G.kini.id == G.festivalKini().di ? G.ringkasFestival() : null, rm = rf || (a ? null : G.ringkasBangun()), k = JSON.stringify([S.exp, a, h, a && teksLangkah(a), rm]); if (k === kunciL) return; kunciL = k;
   $('lvAngka').textContent = v.l; $('level').style.setProperty('--exp', (v.puncak ? 100 : Math.round(v.isi / v.naik * 100)) + '%'); $('level').setAttribute('aria-label', `Level ${v.l}, exp ${v.isi} dari ${v.naik}`);
-  const m = a && dariId[a[0]]; $('mfoto').hidden = !m && !rm; $('mseru').hidden = !!m || !!rm; $('misi').classList.toggle('ada', !!m || !!rm); if (rm) { $('mfoto').src = G.ikon('rumah' + S.bangun.t); $('mfoto').style.background = '#CBE3B8'; } if (m) { $('mfoto').src = foto(m.w); $('mfoto').style.background = WARGA[m.w].c; }
+  const m = a && !rf && dariId[a[0]]; $('mfoto').hidden = !m && !rm; $('mseru').hidden = !!m || !!rm; $('misi').classList.toggle('ada', !!m || !!rm); if (rm) { $('mfoto').src = G.ikon(rf ? 'fest' + G.musim() : 'rumah' + S.bangun.t); $('mfoto').style.background = '#CBE3B8'; } if (m) { $('mfoto').src = foto(m.w); $('mfoto').style.background = WARGA[m.w].c; }
   $('mjudul').textContent = m ? m.n : rm ? rm[0] : 'Misi'; $('mlangkah').textContent = m ? `${teksLangkah(a)}${h ? ` ${h[0]}/${h[1]}` : ''}` : rm ? rm[1] : '';
 };
 // buku misi: tujuan, semua langkah, dan cara mengerjakan langkah yang sekarang
 G.bukaMisi = function () {
   const v = G.levelDari(S.exp), kartu = (m, x) => ({ i: G.ikonWarga(m.w), n: m.n, x });
   const tawar = MISI.filter((m) => tawaran(m.w) === m), kunci = MISI.filter((m) => berikut(m.w) === m && G.level() < m.lv);
-  const rm = G.ringkasBangun();
+  const rm = G.ringkasBangun(), rf = G.ringkasFestival();
   G.buka('Misi menolong', aktif().length ? 'Tujuan tercapai selangkah demi selangkah.' : 'Datangi warga yang punya tanda seru. Mereka butuh bantuanmu!', [
-    ['Rumahku', rm ? [{ i: 'rumah' + S.bangun.t, n: rm[0], x: rm[1] }] : []], ['Yang butuh bantuan', tawar.map((m) => kartu(m, `${WARGA[m.w].n} · ${WARGA[m.w].di}`))], ['Nanti', kunci.map((m) => ({ ...kartu(m, `Terbuka di level ${m.lv}`), redup: 1 }))], [`Sudah ditolong: ${S.misi.selesai.length} dari ${MISI.length}`, MISI.filter((m) => beres(m.id)).map((m) => kartu(m, WARGA[m.w].n))]]);
+    ['Festival', rf ? [{ i: 'fest' + G.musim(), n: rf[0], x: rf[1] }] : []], ['Rumahku', rm ? [{ i: 'rumah' + S.bangun.t, n: rm[0], x: rm[1] }] : []], ['Yang butuh bantuan', tawar.map((m) => kartu(m, `${WARGA[m.w].n} · ${WARGA[m.w].di}`))], ['Nanti', kunci.map((m) => ({ ...kartu(m, `Terbuka di level ${m.lv}`), redup: 1 }))], [`Sudah ditolong: ${S.misi.selesai.length} dari ${MISI.length}`, MISI.filter((m) => beres(m.id)).map((m) => kartu(m, WARGA[m.w].n))]]);
   const atas = el('div', 'lvk'), br = el('span', 'bar'), is = el('i'); is.style.width = (v.puncak ? 100 : v.isi / v.naik * 100) + '%'; br.append(is); atas.append(el('b', '', `Level ${v.l}`), br, el('span', '', v.puncak ? 'Level tertinggi' : `${v.isi}/${v.naik} exp`));
   const misi = aktif().map((a, i) => {
     const m = dariId[a[0]], k = el('section', 'mk' + (i ? '' : ' utama')), g = el('img'), t = el('div', 'mj'), o = el('ol', 'lk2'); g.src = foto(m.w); g.alt = WARGA[m.w].n; g.style.background = WARGA[m.w].c;
