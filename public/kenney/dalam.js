@@ -7,7 +7,25 @@ const { PI } = Math, BH = G.BAHAN, FS = 1.3, OX = -400, OZ = 40, hex = (h) => [p
 const kayu = (c) => (P.rupa(c) === 'coklat' ? [c[0] * .84, c[1] * .78, c[2] * .7] : null), kaca = (c) => c[2] > c[0] + 25 && c[2] > 150;
 const simpan = {}, BINGKAI = new THREE.MeshBasicMaterial({ color: '#FFF8EA' }), LANGIT = new THREE.MeshBasicMaterial({ color: '#9BD9F0' });
 
+// Aturan jalan di dalam ruang berukuran L x T: kotak = perabot [x1, z1, x2, z2] (hitungan ruang), bulat = orang [x, z, jari-jari] (hitungan dunia)
+function aturan(L, T, kotak, bulat) {
+  const bolehDi = (x, z, r = .2) => { x -= OX; z -= OZ; if (x < r || x > L - r || z < r + .08 || z > T - .04) return false; const q = r * .8; for (const k of kotak) if (x > k[0] - q && x < k[2] + q && z > k[1] - q && z < k[3] + q) return false; return true; };
+  const geser = (x, z, r = .16) => { for (const [a, c, q] of bulat) { const d = Math.hypot(x - a, z - c), m = q + r; if (d < m && d > 1e-4) { x = a + (x - a) / d * m; z = c + (z - c) / d * m; } } return [x, z]; };
+  // mencari jalan di antara perabot, di kisi seperempat kepingan
+  const K = .25, nx = Math.ceil(L / K), nz = Math.ceil(T / K), bebas = new Uint8Array(nx * nz); let siap = false;
+  const cari = (x1, z1, x2, z2) => {
+    if (!siap) { siap = true; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = OX + (i + .5) * K, z = OZ + (j + .5) * K; bebas[j * nx + i] = bolehDi(x, z, .17) && !bulat.some(([a, c, q]) => Math.hypot(x - a, z - c) < q + .1) ? 1 : 0; } }
+    const sel = (x, z) => { let i = Math.max(0, Math.min(nx - 1, Math.floor((x - OX) / K))), j = Math.max(0, Math.min(nz - 1, Math.floor((z - OZ) / K))); if (bebas[j * nx + i]) return j * nx + i; let m = 1e9, c = -1; for (let v = 0; v < nz; v++) for (let u = 0; u < nx; u++) if (bebas[v * nx + u]) { const d = (u - i) ** 2 + (v - j) ** 2; if (d < m) { m = d; c = v * nx + u; } } return c; };
+    const a = sel(x1, z1), t = sel(x2, z2); if (a < 0 || t < 0) return null; const dari = new Int32Array(nx * nz).fill(-2); dari[a] = -1; const q = [a];
+    for (let h = 0; h < q.length; h++) { const i = q[h]; if (i === t) break; const x = i % nx, z = i / nx | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + u, Z = z + v, n = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || !bebas[n] || dari[n] !== -2 || (u && v && (!bebas[z * nx + X] || !bebas[Z * nx + x]))) continue; dari[n] = i; q.push(n); } }
+    if (dari[t] === -2) return null; const o = []; for (let k = t; k !== a; k = dari[k]) o.push([OX + (k % nx + .5) * K, OZ + ((k / nx | 0) + .5) * K]); o.reverse(); if (bolehDi(x2, z2, .17)) o.push([x2, z2]); return o;
+  };
+  return { bolehDi, geser, cari };
+}
+D.aturan = aturan; D.OX = OX; D.OZ = OZ; D.khusus = {}; // khusus: ruang yang dibangun berkas lain (tambang.js)
+
 function bangun(jenis, nama) {
+  if (D.khusus[jenis]) return D.khusus[jenis](nama);
   const W = new N.Wadah(), kotak = [], bulat = [], warga = [], kaca2 = [];
   let L = 6, T = 5;
   const taruh = (n, x, z, o = {}) => W.taruh(n, OX + x, o.y || 0, OZ + z, o);
@@ -89,20 +107,9 @@ function bangun(jenis, nama) {
   const g = new THREE.Group(); g.add(W.jadi(true)); g.visible = false;
   // kaca jendela: langit cerah di balik kusen putih
   for (const [x, y] of kaca2) { const k = new THREE.Mesh(new THREE.PlaneGeometry(.66, .6), BINGKAI), c = new THREE.Mesh(new THREE.PlaneGeometry(.56, .5), LANGIT); k.position.set(OX + x, y, OZ + .012); c.position.set(OX + x, y, OZ + .02); const p = new THREE.Mesh(new THREE.PlaneGeometry(.04, .5), BINGKAI); p.position.set(OX + x, y, OZ + .026); g.add(k, c, p); }
-  // ===== aturan jalan di dalam ruang =====
-  const bolehDi = (x, z, r = .2) => { x -= OX; z -= OZ; if (x < r || x > L - r || z < r + .08 || z > T - .04) return false; const q = r * .8; for (const k of kotak) if (x > k[0] - q && x < k[2] + q && z > k[1] - q && z < k[3] + q) return false; return true; };
-  const geser = (x, z, r = .16) => { for (const [a, c, q] of bulat) { const d = Math.hypot(x - a, z - c), m = q + r; if (d < m && d > 1e-4) { x = a + (x - a) / d * m; z = c + (z - c) / d * m; } } return [x, z]; };
-  // mencari jalan di antara perabot, di kisi seperempat kepingan
-  const K = .25, nx = Math.ceil(L / K), nz = Math.ceil(T / K), bebas = new Uint8Array(nx * nz); let siap = false;
-  const cari = (x1, z1, x2, z2) => {
-    if (!siap) { siap = true; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = OX + (i + .5) * K, z = OZ + (j + .5) * K; bebas[j * nx + i] = bolehDi(x, z, .17) && !bulat.some(([a, c, q]) => Math.hypot(x - a, z - c) < q + .1) ? 1 : 0; } }
-    const sel = (x, z) => { let i = Math.max(0, Math.min(nx - 1, Math.floor((x - OX) / K))), j = Math.max(0, Math.min(nz - 1, Math.floor((z - OZ) / K))); if (bebas[j * nx + i]) return j * nx + i; let m = 1e9, c = -1; for (let v = 0; v < nz; v++) for (let u = 0; u < nx; u++) if (bebas[v * nx + u]) { const d = (u - i) ** 2 + (v - j) ** 2; if (d < m) { m = d; c = v * nx + u; } } return c; };
-    const a = sel(x1, z1), t = sel(x2, z2); if (a < 0 || t < 0) return null; const dari = new Int32Array(nx * nz).fill(-2); dari[a] = -1; const q = [a];
-    for (let h = 0; h < q.length; h++) { const i = q[h]; if (i === t) break; const x = i % nx, z = i / nx | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + u, Z = z + v, n = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || !bebas[n] || dari[n] !== -2 || (u && v && (!bebas[z * nx + X] || !bebas[Z * nx + x]))) continue; dari[n] = i; q.push(n); } }
-    if (dari[t] === -2) return null; const o = []; for (let k = t; k !== a; k = dari[k]) o.push([OX + (k % nx + .5) * K, OZ + ((k / nx | 0) + .5) * K]); o.reverse(); if (bolehDi(x2, z2, .17)) o.push([x2, z2]); return o;
-  };
+  const { bolehDi, geser, cari } = aturan(L, T, kotak, bulat);
   if (!bolehDi(OX + L / 2, OZ + T - .95)) console.warn('Pintu masuk ruang tertutup perabot:', jenis);
-  return { g, nama, jenis, l: L, t: T, warga, orang: null, bolehDi, geser, cari, y: () => .05, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .8, tengah: [OX + L / 2, OZ + T / 2] };
+  return { g, nama, jenis, keluarLewat: 'keset merah', l: L, t: T, warga, orang: null, bolehDi, geser, cari, y: () => .05, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .8, tengah: [OX + L / 2, OZ + T / 2] };
 }
 D.ruang = (pintu) => simpan[pintu.ruang] || (simpan[pintu.ruang] = bangun(pintu.ruang, pintu.nama));
 }
