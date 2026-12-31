@@ -88,7 +88,8 @@ const langkah = (dt) => {
   const kuat = Math.min(1, Math.hypot(vx, vz));
   if (kuat > .08) {
     const laju = G.K.JALAN / S * (kuat > .85 ? 1 : .6) * dt, x = aku.position.x, z = aku.position.z, nx = x + vx / kuat * laju, nz = z + vz / kuat * laju;
-    const [gx, gz] = tempat.geser(nx, nz); if (tempat.bolehDi(gx, gz)) aku.position.set(gx, aku.position.y, gz); else if (tempat.bolehDi(gx, z)) aku.position.x = gx; else if (tempat.bolehDi(x, gz)) aku.position.z = gz;
+    // di dalam ruang, saat mengikuti rute, jarak aman ke benda disamakan dengan yang dipakai pencari jalan (0,17); kalau tidak, tokoh bisa tersangkut di sudut benda
+    const jr = rute && tempat !== P ? .17 : undefined, [gx, gz] = tempat.geser(nx, nz); if (tempat.bolehDi(gx, gz, jr)) aku.position.set(gx, aku.position.y, gz); else if (tempat.bolehDi(gx, z, jr)) aku.position.x = gx; else if (tempat.bolehDi(x, gz, jr)) aku.position.z = gz;
     let s = Math.atan2(vx, vz) - hadap.r; s = Math.atan2(Math.sin(s), Math.cos(s)); hadap.r += s * Math.min(1, dt * 12); aku.rotation.y = hadap.r; aku.main(kuat > .85 ? 'sprint' : 'walk');
   } else aku.main('idle');
   aku.position.y += (tempat.y(aku.position.x, aku.position.z) - aku.position.y) * Math.min(1, dt * 14);
