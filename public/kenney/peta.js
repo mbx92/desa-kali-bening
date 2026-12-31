@@ -13,7 +13,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), campur
 // ===== TATA LETAK =====
 // Daerah: kotak [x1, z1, x2, z2], dipakai untuk nama daerah, warna tanah, dan denah
 P.DAERAH = [
-  { id: 'kota', n: 'Kota', k: [55, 13, 89, 38] }, { id: 'med', n: 'Kota Pantai Mediterania', k: [55, 46, 91, 66] },
+  { id: 'kota', n: 'Kota', k: [55, 13, 89, 38] }, { id: 'med', n: 'Kota Pantai Mediterania', k: [55, 46, 91, 72] },
   { id: 'desa', n: 'Desa', k: [9, 18, 39, 48] }, { id: 'gunung', n: 'Hutan dan Air Terjun', k: [8, 3, 54, 17] }, { id: 'danau', n: 'Danau', k: [10, 49, 38, 66] },
 ];
 const SUNGAI = [[41, 9], [41, 14], [44, 19], [48, 25], [46, 32], [44, 38], [47, 45], [49, 52], [47, 60], [48, 79]], ANAK = [[46, 57], [40, 57], [34, 56], [27, 57]], DANAU = [22, 57, 6.5, 4.6];
@@ -50,15 +50,19 @@ for (let x = 40; x <= 42; x++) for (let z = 4; z <= 8; z++) tinggi[idx(x, z)] = 
 for (let i = 0; i < L * T; i++) { if (tinggi[i]) padat[i] = 1; if (tanah[i] === 'a' && !jembatan[i]) padat[i] = 1; }
 
 // ===== WARNA TANAH =====
-const RUMPUT = hex('#8FD694'), RUMPUT2 = hex('#7CCB86'), PASIR = hex('#F6DFA6'), BATU = hex('#EFE2C8'), BATU2 = hex('#E3D3B4'), PLASA = hex('#DCD9D2'), AIR = hex('#6FD3E8'), DALAM = hex('#3FA9D6');
+const RUMPUT = hex('#8CCB5E'), RUMPUT2 = hex('#7EBE52'), PASIR = hex('#F3E0A8'), BATU = hex('#E6DCC8'), BATU2 = hex('#D9CEB8'), PLASA = hex('#CFC9BE'), AIR = hex('#6FD3E8'), DALAM = hex('#3FA9D6');
 const warnaTanah = (x, z) => { const t = tanah[idx(x, z)]; let u = t; if (t === 'a' || t === 'p') { u = 'r'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if (dalam(x + a, z + b)) { const n = tanah[idx(x + a, z + b)]; if (n === 's' || n === 'b' || n === 'k' || n === 'j') { u = n; break; } if (n === 'r') break; } }
   return u === 's' ? PASIR : u === 'b' ? ((x + z) % 2 ? BATU : BATU2) : u === 'k' || u === 'j' ? PLASA : campur(RUMPUT, RUMPUT2, Math.round(derau(x * .13, z * .13) * 5) / 5); };
 P.warnaTanah = warnaTanah;
+// bahan game lama untuk permukaan tiap kepingan: rumput, pasir (tanah), atau batu susun
+const BH = G.BAHAN, bahanTanah = (x, z) => { const w = warnaTanah(x, z); return w === PASIR ? BH.tanah : w === BATU || w === BATU2 || w === PLASA ? BH.susun : BH.rumput; };
 // jarak ke darat, untuk warna laut yang makin dalam
 const jauh = new Float32Array(L * T).fill(99); for (let i = 0; i < L * T; i++) if (tanah[i] !== 'a') jauh[i] = 0;
 for (let u = 0; u < 9; u++) for (let z = 0; z < T; z++) for (let x = 0; x < L; x++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (dalam(x + a, z + b)) jauh[idx(x, z)] = Math.min(jauh[idx(x, z)], jauh[idx(x + a, z + b)] + 1);
 const warnaAir = (c, X, Y, Z) => { let s = 0; for (const a of [-.5, .5]) for (const b of [-.5, .5]) { const x = Math.round(X + a * .98), z = Math.round(Z + b * .98); s += dalam(x, z) ? Math.min(8, jauh[idx(x, z)]) : 8; } return campur(AIR, DALAM, Math.min(1, Math.max(0, s / 4 - 2) / 5)); };
 P.LAUT = DALAM;
+// jarak tiap kepingan air ke darat (0 darat .. 1 jauh), dibaca bahan air jernih di gaya.js
+P.petaAir = () => Uint8Array.from(jauh, (v) => Math.min(255, v / 4 * 255));
 
 // ===== KEPINGAN SUNGAI DAN JALAN KENNEY =====
 // Tiap kepingan dibaca tepinya (4 sisi dan 4 sudut: air atau darat), lalu dipasang yang tepinya cocok dengan tetangganya.
@@ -82,20 +86,35 @@ for (const n of ['center', 'side', 'corner-inner', 'corner-outer']) { const s = 
 const PETAK = P.PETAK = 10, petak = {}, wadahDi = (x, z) => { const k = Math.floor(x / PETAK) + ',' + Math.floor(z / PETAK); return petak[k] = petak[k] || new N.Wadah(); };
 P.bulat = []; // rintangan bulat: [x, z, jari-jari]
 // Warna Nature Kit aslinya kehijauan-biru dan jingga terang; digeser supaya serasi dengan rumput dan paket lain
-const ALAM = { '41,201,171': [86, 196, 112], '43,166,170': [58, 158, 104], '44,216,184': [122, 208, 120], '226,131,87': [226, 180, 128], '181,104,69': [198, 148, 100], '255,142,98': [214, 150, 100], '196,109,75': [176, 116, 78], '204,118,94': [170, 112, 84], '184,226,232': [205, 214, 220], '154,181,186': [168, 180, 190] };
-const palet = (c) => ALAM[c[0] + ',' + c[1] + ',' + c[2]];
-const taruh = (n, x, z, o = {}) => { if (n.startsWith('alam/')) { const w = o.w; o = { ...o, w: w ? (c, X, Y, Z) => w(c, X, Y, Z) || palet(c) : palet }; } const y = (o.y || 0) + (n.startsWith('alam/') ? .05 * (Array.isArray(o.s) ? o.s[1] : o.s || 1) : 0); wadahDi(x, z).taruh(n, x, y, z, o); if (o.b) P.bulat.push([x, z, o.b]); return true; };
+const ALAM = { '41,201,171': [112, 182, 78], '43,166,170': [80, 148, 76], '44,216,184': [140, 203, 94], '226,131,87': [217, 185, 126], '181,104,69': [176, 122, 74], '255,142,98': [201, 132, 67], '196,109,75': [138, 90, 52], '204,118,94': [115, 80, 56], '184,226,232': [181, 175, 163], '154,181,186': [143, 137, 125] };
+const KULIT = [126, 91, 64], TEBING = [168, 161, 149];
+const palet = (c, n) => { const k = c[0] + ',' + c[1] + ',' + c[2]; return k === '226,131,87' && /tree|stump|log/.test(n) ? KULIT : /cliff|rock/.test(n) && (k === '226,131,87' || k === '181,104,69') ? TEBING : ALAM[k]; };
+// ===== BAHAN GAME LAMA UNTUK TIAP WARNA KENNEY =====
+// Kenney hanya memberi warna. Di sini tiap warna diberi bahan game lama: daun, kulit kayu, papan, genting, plester, batu.
+const BHN = G.BAHAN, rupa = (c) => { const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 26) return 'abu'; if (g >= r && g >= b) return 'hijau'; if (b > r && b > g) return 'biru'; if (r - b > 40 && g > b && r - g < 110 && g > 60) return mx > 235 && mn > 150 ? 'krem' : 'coklat'; return r > g + 60 ? 'merah' : 'lain'; };
+N.kelas = (n, c) => {
+  const [pk, nm] = n.split('/'), k = c[0] + ',' + c[1] + ',' + c[2], w = rupa(c), BH = BHN;
+  if (pk === 'alam') { if (/cliff|rock|stone|campfire/.test(nm)) return BH.batu; return ({ '41,201,171': BH.daun, '43,166,170': BH.daun, '255,146,65': BH.daun, '44,216,184': BH.daun, '226,131,87': /tree|stump|log/.test(nm) ? BH.kulitkayu : BH.tanah, '181,104,69': BH.tanah, '204,118,94': BH.kulitkayu, '255,142,98': BH.papan, '196,109,75': BH.kayu, '245,215,187': BH.ujung, '184,226,232': BH.batu, '154,181,186': BH.batu })[k] || 0; }
+  if (pk === 'desa') { if (/^tree|hedge/.test(nm)) return w === 'hijau' ? BH.daun : BH.kulitkayu; if (/fountain/.test(nm)) return w === 'biru' && c[2] > 200 ? BH.air : BH.batu; if (/^roof/.test(nm) && (w === 'hijau' || w === 'merah')) return BH.genting; if (w === 'biru' || w === 'abu') return /chimney|pillar|stairs|lantern/.test(nm) ? BH.batu : BH.plester; if (w === 'coklat') return /wall-wood/.test(nm) ? BH.papan : BH.kayu; return 0; }
+  if (pk === 'laut') return /palm/.test(nm) ? (w === 'hijau' ? BH.daun : BH.kulitkayu) : w === 'coklat' ? BH.papan : 0;
+  if (pk === 'kastel') return w === 'abu' || w === 'krem' || c[0] > 225 ? BH.susun : w === 'coklat' ? BH.kayu : w === 'merah' || w === 'biru' ? BH.genting : 0;
+  if (pk === 'taman' || pk === 'alat' || pk === 'perabot' || pk === 'kapal') return w === 'coklat' ? BH.kayu : 0;
+  return 0;
+};
+// kayu Pirate Kit terlalu jingga: digelapkan ke warna kayu game lama
+const kayuLaut = (c) => (rupa(c) === 'coklat' ? [c[0] * .74, c[1] * .68, c[2] * .62] : null);
+const taruh = (n, x, z, o = {}) => { if (n.startsWith('laut/') && !o.w) o = { ...o, w: kayuLaut }; if (n.startsWith('alam/')) { const w = o.w; o = { ...o, w: w ? (c, X, Y, Z) => w(c, X, Y, Z) || palet(c, n) : (c) => palet(c, n) }; } const y = (o.y || 0) + (n.startsWith('alam/') ? .05 * (Array.isArray(o.s) ? o.s[1] : o.s || 1) : 0); wadahDi(x, z).taruh(n, x, y, z, o); if (o.b) P.bulat.push([x, z, o.b]); return true; };
 const kunci = (x1, z1, x2, z2) => { for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) if (dalam(x, z)) padat[idx(x, z)] = 1; };
 const pesan = new Uint8Array(L * T), jaga = (x1, z1, x2, z2) => { for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) if (dalam(x, z)) pesan[idx(x, z)] = 1; }; // tidak boleh ditumbuhi pohon
 
 function gelar() {
   for (let z = 0; z < T; z++) for (let x = 0; x < L; x++) {
-    const i = idx(x, z), t = tanah[i], w = warnaTanah(x, z); if (tinggi[i]) continue;
-    if (t === 'a') { const p = cocok(SUNGAI_K, (a, b) => A(a, b), x, z), [n, r] = p[0]; taruh(n, x, z, { r, t: w, w: warnaAirKeping }); if (jembatan[i]) continue; }
-    else if (t === 'p') { const [n, r] = cocok(JALAN_K, (a, b) => dalam(a, b) && (tanah[idx(a, b)] === 'p' || jembatan[idx(a, b)] || 'kjb'.includes(tanah[idx(a, b)])), x, z)[0]; taruh(n, x, z, { r, t: w }); }
+    const i = idx(x, z), t = tanah[i], w = warnaTanah(x, z), mt = bahanTanah(x, z); if (tinggi[i]) continue;
+    if (t === 'a') { const p = cocok(SUNGAI_K, (a, b) => A(a, b), x, z), [n, r] = p[0]; taruh(n, x, z, { r, t: w, mt }); if (jembatan[i]) continue; }
+    else if (t === 'p') { const [n, r] = cocok(JALAN_K, (a, b) => dalam(a, b) && (tanah[idx(a, b)] === 'p' || jembatan[idx(a, b)] || 'kjb'.includes(tanah[idx(a, b)])), x, z)[0]; taruh(n, x, z, { r, t: w, mt }); }
     else if (t === 'j') { const J = (a, b) => A(a, b, 'j'), k = segi4.map(([a, b]) => J(x + Math.sign(a), z) && J(x, z + Math.sign(b)) && J(x + Math.sign(a), z + Math.sign(b)) ? 1 : 0).join(''), [n, r] = ASPAL[k] || ASPAL['1111']; taruh(n, x, z, { r }); }
     else if (t === 'k') taruh('kota/road-asphalt-pavement', x, z, { y: .05 });
-    else taruh('alam/ground_grass', x, z, { t: w });
+    else taruh('alam/ground_grass', x, z, { t: w, mt, u: mt === BH.susun ? .8 : 1 });
   }
   // pinggir trotoar kota
 }
@@ -142,8 +161,8 @@ function gedung(x, z, l, d, t, o) {
 P.gelar = () => {
   gelar();
   // tebing
-  for (let z = 0; z < T; z++) for (let x = 0; x < L; x++) for (let h = 0; h < tinggi[idx(x, z)]; h++) if (h === tinggi[idx(x, z)] - 1 || h < 3) taruh('alam/cliff_block_rock', x, z, { y: h, t: campur(RUMPUT, RUMPUT2, derau(x * .3, z * .3)) });
-  for (let x = 40; x <= 42; x++) { for (let y = 0; y < 2; y++) taruh('alam/cliff_waterfall_rock', x, 8.18, { y, r: 0, w: (c, X, Y, Z) => (c[2] > c[0] ? AIR : null) }); }
+  for (let z = 0; z < T; z++) for (let x = 0; x < L; x++) for (let h = 0; h < tinggi[idx(x, z)]; h++) if (h === tinggi[idx(x, z)] - 1 || h < 3) taruh('alam/cliff_block_rock', x, z, { y: h, t: campur(RUMPUT, RUMPUT2, derau(x * .3, z * .3)), u: .6 });
+  for (let x = 40; x <= 42; x++) { for (let y = 0; y < 2; y++) taruh('alam/cliff_waterfall_rock', x, 8.18, { y, r: 0, airJadi: [150, 215, 240] }); }
 
   // ---- jembatan
   for (const k in jembatan) { const x = k % L, z = k / L | 0, ns = jembatan[idx(x, z - 1)] || (tanah[idx(x, z - 1)] === 'p' && !jembatan[idx(x - 1, z)]); taruh('alam/bridge_wood', x, z, { r: ns ? PI / 2 : 0 }); }
@@ -157,8 +176,8 @@ P.gelar = () => {
   g(59, 28, 3, 3, 3, { kain: 1 }); g(63, 28, 4, 3, 4, { balkon: 1 }); g(59, 32, 3, 3, 2, { atap: 'miring' }); g(63, 32, 4, 3, 2, { kain: 1 });
   g(83, 28, 3, 3, 4, { balkon: 1 }); g(83, 32, 3, 3, 2, { kain: 1, atap: 'miring' });
   // taman kota
-  for (let z = 28; z <= 34; z++) for (let x = 71; x <= 78; x++) taruh('alam/ground_grass', x, z, { y: .02, t: (x === 74 || x === 75 || z === 31) ? BATU2 : RUMPUT });
-  taruh('desa/fountain-round-detail', 74.5, 31, { y: .06, s: 1.1 }); kunci(74, 30, 75, 31); P.bulat.push([74.5, 31, 1.2]);
+  for (let z = 28; z <= 34; z++) for (let x = 71; x <= 78; x++) { const jl = x === 74 || x === 75 || z === 31; taruh('alam/ground_grass', x, z, { y: .02, t: jl ? BATU2 : RUMPUT, mt: jl ? BH.susun : BH.rumput }); }
+  taruh('desa/fountain-round-detail', 74.5, 31, { airJadi: [96, 196, 238], y: .06, s: 1.1 }); kunci(74, 30, 75, 31); P.bulat.push([74.5, 31, 1.2]);
   for (const [x, z] of [[71, 28], [78, 28], [71, 34], [78, 34], [72, 32.5], [77, 29.5]]) taruh('alam/tree_default', x, z, { s: 1.25, b: .3, y: .03 });
   for (const [x, z] of [[73, 28.5], [76, 28.5], [73, 33.5], [76, 33.5]]) taruh('kota/detail-bench', x, z, { r: z > 30 ? PI : 0, y: .05, s: 1.1, b: .3 });
   taruh('taman/stall-food', 77.4, 32.6, { r: PI, y: .05, s: .85, b: .5 }); taruh('taman/stall-drinks', 71.8, 30, { r: PI, y: .05, s: .85, b: .5 }); taruh('taman/park-entrance', 74.5, 34.9, { y: .05, s: .72, w: (q) => q }); P.bulat.push([73.6, 34.9, .3], [75.4, 34.9, .3]);
@@ -176,7 +195,7 @@ P.gelar = () => {
   med(71, 48, 3, 2, 2, { lengkung: 1 }); med(75, 48, 2, 2, 3, { atap: BIRU, bentuk: 'kubah' }); med(78, 49, 3, 2, 1, { dinding: KREM });
   med(83, 50, 2, 3, 2, { dinding: '#FFDCCB' }); med(86, 52, 3, 2, 1, { bentuk: 'datar', teras: 1 }); med(82, 55, 3, 2, 2, {}); med(87, 56, 2, 2, 1, { atap: BIRU, bentuk: 'kubah' });
   med(62, 57, 3, 2, 1, { lengkung: 1 });
-  taruh('desa/fountain-square-detail', 74, 54, { s: 1, w: gaya({ dinding: '#FFF3DC' }) }); P.bulat.push([74, 54, 1.2]); kunci(73, 53, 74, 54);
+  taruh('desa/fountain-square-detail', 74, 54, { airJadi: [96, 196, 238], s: 1, w: gaya({ dinding: '#FFF3DC' }) }); P.bulat.push([74, 54, 1.2]); kunci(73, 53, 74, 54);
   const kios = [[69.5, 53, 'red'], [69.5, 55, 'green'], [78.3, 53, 'green'], [78.3, 55, 'red'], [71.8, 57.6, 'red'], [76.4, 57.6, 'green']], dagang = ['makan/orange', 'makan/cabbage', 'makan/fish', 'makan/watermelon', 'makan/loaf-round', 'makan/pumpkin-basic'];
   kios.forEach(([x, z, m], i) => { taruh('desa/stall-' + m, x, z, { r: i > 3 ? -PI / 2 : i > 1 ? PI : 0, b: .5, w: gaya({}) }); for (let q = -1; q < 2; q++) taruh(dagang[i], x + (i > 3 ? q * .27 : 0), z + (i > 3 ? 0 : q * .27), { y: .42, s: dagang[i] === 'makan/orange' ? 1.3 : .55 }); });
   for (const [x, z] of [[67, 56.6], [81, 58.4], [80.6, 52.4]]) { taruh('perabot/tableRound', x - .35 * 1, z + .4, { y: .3, s: 1, r: 0, b: 0 }); P.bulat.push([x, z, .4]); for (const a of [0, 2.1, 4.2]) taruh('makam/urn-round', x + Math.cos(a) * 3.2, z + Math.sin(a) * .1 + 20 * 0, { s: .001 }); }
@@ -198,7 +217,7 @@ P.gelar = () => {
   rumah(26, 21, 3, 2, 1, d1); rumah(31, 21, 2, 3, 1, d2); rumah(19, 21, 3, 2, 1, d3); rumah(35, 21, 3, 2, 1, d3); rumah(18, 28, 2, 3, 1, d2); rumah(28, 27, 3, 2, 2, { ...d1, silang: 1 }); rumah(18, 34, 3, 2, 1, d1); rumah(8, 28, 3, 2, 1, d2); rumah(9, 33, 2, 3, 1, d3); rumah(17, 42, 3, 2, 1, d2); rumah(27, 43, 3, 2, 1, d1);
   // kincir angin
   rumah(14, 19, 2, 2, 3, { dinding: '#FFF6E2', atap: '#D9503F', kayu: '#B97A4E', bentuk: 'kubah', kaca: .3 }); P.kincir = [14.5, 2.9, 21.25];
-  taruh('desa/fountain-round-detail', 24, 31, { s: .62, w: gaya({}) }); P.bulat.push([24, 31, .75]); kunci(24, 31, 24, 31);
+  taruh('desa/fountain-round-detail', 24, 31, { airJadi: [96, 196, 238], s: .62, w: gaya({}) }); P.bulat.push([24, 31, .75]); kunci(24, 31, 24, 31);
   taruh('desa/stall-red', 22, 33.7, { r: PI / 2, b: .5 }); taruh('desa/stall-green', 26, 33.7, { r: PI / 2, b: .5 }); taruh('desa/cart', 26.6, 29.4, { r: .6, s: .9, b: .5 });
   // ladang
   const tanam = ['alam/crop_carrot', 'alam/crops_cornStageD', 'alam/crop_pumpkin', 'alam/crops_wheatStageB', 'alam/crop_turnip', 'alam/crop_melon', 'alam/crops_leafsStageB', 'alam/crops_cornStageB'];

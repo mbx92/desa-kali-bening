@@ -3,19 +3,16 @@
 {
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), { PI } = Math;
 const sentuh = matchMedia('(pointer:coarse)').matches || q.has('sentuh');
-const R = new THREE.WebGLRenderer({ canvas: $('#layar'), antialias: devicePixelRatio < 2, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('foto') });
-R.setPixelRatio(Math.min(devicePixelRatio, +q.get('dpr') || 1.5));
-const S = new THREE.Scene(), LANGIT = new THREE.Color('#9ED9F2'); S.background = LANGIT; S.fog = new THREE.Fog(LANGIT, 46, 78);
-S.add(new THREE.HemisphereLight('#ffffff', '#BFD6C9', 1.55)); const surya = new THREE.DirectionalLight('#FFF3DD', 2.1); surya.position.set(3, 8, 5.5); S.add(surya);
-const kam = new THREE.PerspectiveCamera(26, 1, 1, 220);
-
+const { R, scene, cam, sun, V } = G, S = G.SKALA;
+// Seluruh dunia Kenney ada di dalam satu wadah yang diperbesar ke ukuran game lama. Letak benda tetap dihitung dalam kepingan.
+const dunia = new THREE.Group(); dunia.scale.setScalar(S); scene.add(dunia); const Sc = dunia;
+{ const t = new THREE.DataTexture(P.petaAir(), P.L, P.T, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; G.petaAir.value = t; G.ukurPeta.value.set(P.L, P.T); }
 // laut di luar pulau
-{ const g = new THREE.PlaneGeometry(600, 600).rotateX(-PI / 2), n = g.attributes.position.count, c = new Uint8Array(n * 4); for (let i = 0; i < n; i++) c.set([...P.LAUT, 255], i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); const m = new THREE.Mesh(g, N.bahan.air); m.position.set(P.L / 2, -.075, P.T / 2); S.add(m); }
-const petak = P.gelar(); for (const g of petak) S.add(g);
+{ const m = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-PI / 2), G.AIR); m.position.set(P.L / 2, -.075, P.T / 2); m.receiveShadow = true; Sc.add(m); }
+const petak = P.gelar(); for (const g of petak) Sc.add(g);
 
 // ===== TOKOH =====
-const bayang = () => { const m = new THREE.Mesh(new THREE.CircleGeometry(.24, 16).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#1d3b2a', transparent: true, opacity: .28, depthWrite: false })); m.position.y = .012; return m; };
-const orang = (n, x, z, r = 0) => { const g = N.tokoh('orang/character-' + n); g.add(bayang()); g.position.set(x, P.y(x, z), z); g.rotation.y = r; S.add(g); return g; };
+const orang = (n, x, z, r = 0) => { const g = N.tokoh('orang/character-' + n); g.position.set(x, P.y(x, z), z); g.rotation.y = r; Sc.add(g); return g; };
 const aku = orang(q.get('tokoh') || 'male-a', +q.get('x') || 27.4, +q.get('z') || 30.6, .8);
 const warga = [['female-a', 23.2, 32.6, 1.2, 'idle'], ['male-c', 25.6, 29.6, -2, 'idle'], ['female-c', 21.4, 27.9, 2.4, 'idle'], ['male-e', 33, 41.6, .3, 'idle'], ['female-e', 25.3, 52.4, 0, 'sit'],
   ['male-b', 70.4, 53, 1.6, 'idle'], ['female-b', 77.4, 55, -1.6, 'idle'], ['male-d', 72.8, 55.6, .4, 'emote-yes'], ['female-d', 74, 66, 0, 'idle'], ['male-f', 66.4, 57, 1, 'sit'],
@@ -24,7 +21,7 @@ const warga = [['female-a', 23.2, 32.6, 1.2, 'idle'], ['male-c', 25.6, 29.6, -2,
 
 // ===== YANG BERGERAK: mobil, trem, perahu, kincir =====
 const gerak = [];
-const benda = (n, s, o = {}) => { const g = new THREE.Group(), b = N.benda(n, { s, ...o }); g.add(b); S.add(g); return g; };
+const benda = (n, s, o = {}) => { const g = new THREE.Group(), b = N.benda(n, { s, ...o }, true); g.add(b); Sc.add(g); return g; };
 // mobil berkeliling blok kota, di lajur kiri
 const keliling = (x1, z1, x2, z2) => [[x1, z1], [x1, z2], [x2, z2], [x2, z1]];
 [['taxi', keliling(56.3, 14.3, 68.7, 26.7), 0], ['sedan', keliling(68.3, 25.3, 81.7, 37.7), .3], ['van', keliling(80.3, 14.3, 88.7, 26.7), .6], ['suv', keliling(56.3, 25.3, 68.7, 37.7), .5], ['delivery', keliling(68.3, 14.3, 81.7, 26.7), .8], ['firetruck', keliling(56.3, 14.3, 88.7, 37.7), .1]].forEach(([n, rute, awal]) => {
@@ -46,8 +43,8 @@ let dapat = 0;
 const tombol = {}, tuas = { x: 0, z: 0, id: null }; let rute = null;
 addEventListener('keydown', (e) => { tombol[e.key.toLowerCase()] = 1; rute = null; }); addEventListener('keyup', (e) => { tombol[e.key.toLowerCase()] = 0; });
 const mendatar = () => innerWidth > innerHeight, elTuas = $('#tuas'), pentol = elTuas.firstElementChild;
-const sinar = new THREE.Raycaster(), lantai = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), titik = new THREE.Vector3(), tanda = new THREE.Mesh(new THREE.RingGeometry(.22, .32, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .9, depthWrite: false })); tanda.visible = false; S.add(tanda);
-const tuju = (cx, cy) => { sinar.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -cy / innerHeight * 2 + 1 }, kam); if (!sinar.ray.intersectPlane(lantai, titik)) return; const r = P.cari(aku.position.x, aku.position.z, titik.x, titik.z); if (r && r.length) { rute = r; const a = r[r.length - 1]; tanda.position.set(a[0], P.y(a[0], a[1]) + .03, a[1]); tanda.visible = true; } };
+const sinar = new THREE.Raycaster(), lantai = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), titik = new THREE.Vector3(), tanda = new THREE.Mesh(new THREE.RingGeometry(.22, .32, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .9, depthWrite: false })); tanda.visible = false; Sc.add(tanda);
+const tuju = (cx, cy) => { sinar.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -cy / innerHeight * 2 + 1 }, cam); if (!sinar.ray.intersectPlane(lantai, titik)) return; const r = P.cari(aku.position.x, aku.position.z, titik.x / S, titik.z / S); if (r && r.length) { rute = r; const a = r[r.length - 1]; tanda.position.set(a[0], P.y(a[0], a[1]) + .03, a[1]); tanda.visible = true; } };
 const kanvas = $('#layar');
 kanvas.addEventListener('pointerdown', (e) => {
   if (sentuh && mendatar() && e.clientX < innerWidth * .45) { tuas.id = e.pointerId; tuas.cx = e.clientX; tuas.cy = e.clientY; elTuas.style.cssText = `display:block;left:${e.clientX - 66}px;top:${e.clientY - 66}px;bottom:auto`; rute = null; return; }
@@ -57,7 +54,8 @@ addEventListener('pointermove', (e) => { if (e.pointerId !== tuas.id) return; le
 const lepas = (e) => { if (e.pointerId !== tuas.id) return; tuas.id = null; tuas.x = tuas.z = 0; pentol.style.transform = ''; elTuas.style.cssText = sentuh && mendatar() ? 'display:block' : ''; };
 addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
 const petunjuk = $('#petunjuk');
-const tata = () => { R.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); elTuas.style.cssText = sentuh && mendatar() ? 'display:block' : ''; petunjuk.textContent = !sentuh ? 'Jalan: tombol panah atau WASD, atau klik tujuan' : mendatar() ? 'Geser jempol kiri untuk berjalan' : 'Sentuh tempat tujuan untuk berjalan'; };
+let tajam = +q.get('dpr') || 1.5;
+const tata = () => { R.setPixelRatio(Math.min(devicePixelRatio || 1, tajam)); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 56 : 44; cam.updateProjectionMatrix(); elTuas.style.cssText = sentuh && mendatar() ? 'display:block' : ''; petunjuk.textContent = !sentuh ? 'Jalan: tombol panah atau WASD, atau klik tujuan' : mendatar() ? 'Geser jempol kiri untuk berjalan' : 'Sentuh tempat tujuan untuk berjalan'; };
 addEventListener('resize', tata); tata(); setTimeout(() => { petunjuk.style.opacity = 0; }, 9000);
 
 // ===== DENAH KECIL =====
@@ -67,31 +65,38 @@ const dasarDenah = document.createElement('canvas'); P.gambarDenah(dasarDenah, 3
 const denah = () => { cD.drawImage(dasarDenah, 0, 0, 300, 240); cD.fillStyle = '#fff'; cD.strokeStyle = '#3b3024'; cD.lineWidth = 3; cD.beginPath(); cD.arc(aku.position.x * 3, aku.position.z * 3, 6, 0, 7); cD.fill(); cD.stroke(); };
 
 // ===== PUTARAN =====
-const JAUH = +q.get('jauh') || 1, arahKam = new THREE.Vector3(1, 1.18, 1).normalize(), fokus = new THREE.Vector3().copy(aku.position), hadap = { r: aku.rotation.y }; let lalu = performance.now(), waktu = 0, namaDaerah = '', hitung = 0;
+// Kamera sama dengan game lama: dari belakang tokoh, menghadap utara (angka di G.K.KAMERA).
+const JAUH = +q.get('jauh') || 1, cp = V(), cl = V(), look = V(), hadap = { r: aku.rotation.y }; let lalu = performance.now(), waktu = 0, namaDaerah = '', hitung = 0, awal = true;
 const langkah = (dt) => {
-  let vx = 0, vz = 0; const kn = (tombol.arrowright || tombol.d ? 1 : 0) - (tombol.arrowleft || tombol.a ? 1 : 0) + tuas.x, bw = (tombol.arrowdown || tombol.s ? 1 : 0) - (tombol.arrowup || tombol.w ? 1 : 0) + tuas.z;
-  if (kn || bw) { vx = (kn + bw) * Math.SQRT1_2; vz = (bw - kn) * Math.SQRT1_2; rute = null; tanda.visible = false; }
+  let vx = (tombol.arrowright || tombol.d ? 1 : 0) - (tombol.arrowleft || tombol.a ? 1 : 0) + tuas.x, vz = (tombol.arrowdown || tombol.s ? 1 : 0) - (tombol.arrowup || tombol.w ? 1 : 0) + tuas.z;
+  if (vx || vz) { rute = null; tanda.visible = false; }
   else if (rute) { while (rute.length && Math.hypot(rute[0][0] - aku.position.x, rute[0][1] - aku.position.z) < .18) rute.shift(); if (rute.length) { vx = rute[0][0] - aku.position.x; vz = rute[0][1] - aku.position.z; const d = Math.hypot(vx, vz); vx /= d; vz /= d; } else { rute = null; tanda.visible = false; } }
   const kuat = Math.min(1, Math.hypot(vx, vz));
   if (kuat > .08) {
-    const laju = (kuat > .85 ? 3.4 : 2) * dt, x = aku.position.x, z = aku.position.z, nx = x + vx / kuat * laju * Math.min(1, kuat * 1.2), nz = z + vz / kuat * laju * Math.min(1, kuat * 1.2);
+    const laju = G.K.JALAN / S * (kuat > .85 ? 1 : .6) * dt, x = aku.position.x, z = aku.position.z, nx = x + vx / kuat * laju, nz = z + vz / kuat * laju;
     const [gx, gz] = P.geser(nx, nz); if (P.bolehDi(gx, gz)) aku.position.set(gx, aku.position.y, gz); else if (P.bolehDi(gx, z)) aku.position.x = gx; else if (P.bolehDi(x, gz)) aku.position.z = gz;
     let s = Math.atan2(vx, vz) - hadap.r; s = Math.atan2(Math.sin(s), Math.cos(s)); hadap.r += s * Math.min(1, dt * 12); aku.rotation.y = hadap.r; aku.main(kuat > .85 ? 'sprint' : 'walk');
   } else aku.main('idle');
   aku.position.y += (P.y(aku.position.x, aku.position.z) - aku.position.y) * Math.min(1, dt * 14);
 };
+// Kalau HP kewalahan, ketajaman layar diturunkan dulu, lalu bayangan dimatikan (cara yang sama dengan game lama)
+const TINGKAT = [[true, 1.5], [true, 1.15], [false, 1]], UK = { n: 0, t: 0, berat: 0 }; let tingkat = 0;
+const nilaiLancar = (raw) => { if (q.has('foto') || raw > .25) return; UK.n++; UK.t += raw; if (UK.t < 2) return; const r = UK.t / UK.n; UK.n = UK.t = 0; if (r < 1 / 45) { UK.berat = 0; return; } if (++UK.berat < 2 || tingkat === TINGKAT.length - 1) return; UK.berat = 0; tingkat++; tajam = TINGKAT[tingkat][1]; if (R.shadowMap.enabled !== TINGKAT[tingkat][0]) { R.shadowMap.enabled = TINGKAT[tingkat][0]; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } tata(); };
 const bingkai = (kini) => {
-  const dt = Math.min(.05, (kini - lalu) / 1000); lalu = kini; waktu += dt; N.waktu.value = waktu;
+  const raw = (kini - lalu) / 1000, dt = Math.min(.05, raw); lalu = kini; waktu += dt; G.t = waktu; nilaiLancar(raw);
   langkah(dt); aku.X.update(dt);
-  for (const g of warga) if (Math.abs(g.position.x - aku.position.x) + Math.abs(g.position.z - aku.position.z) < 26) g.X.update(dt);
+  for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
   for (const f of gerak) f(dt, waktu);
   for (const k of koin) if (k.visible) { k.rotation.y += dt * 2.4; if (Math.hypot(k.position.x - aku.position.x, k.position.z - aku.position.z) < .55) { k.visible = false; dapat++; namaDaerah = ''; } }
-  fokus.lerp(aku.position, Math.min(1, dt * 6)); const jarak = (kam.aspect < 1 ? 27 : 21) * JAUH; kam.position.copy(fokus).addScaledVector(arahKam, jarak); kam.lookAt(fokus.x, fokus.y + .35, fokus.z);
-  S.fog.near = jarak + 16 * JAUH; S.fog.far = jarak + 44 * JAUH;
-  for (const g of petak) g.visible = Math.abs(g.pusat[0] - fokus.x) < 34 * JAUH + 8 && Math.abs(g.pusat[1] - fokus.z) < 34 * JAUH + 8;
+  const X = aku.position.x * S, Z = aku.position.z * S, k = (cam.aspect < 1 ? 1.18 : 1) * JAUH, a = awal ? 1 : 1 - Math.exp(-dt * 4.5); awal = false;
+  cp.set(X, G.K.KAMERA.y * k, Z + G.K.KAMERA.z * k); cl.set(X, 1.1, Z - 1.6); cam.position.lerp(cp, a); look.lerp(cl, a); cam.lookAt(look);
+  G.tikLangit(0, 0, false); sun.position.copy(G.arahSurya).add(look).setY(G.arahSurya.y); sun.target.position.copy(look); G.pl.position.set(X, 0, Z);
+  // petak yang terlalu jauh (di balik kabut) atau di belakang kamera tidak digambar
+  for (const g of petak) { const dx = g.pusat[0] - aku.position.x, dz = g.pusat[1] - aku.position.z; g.visible = Math.abs(dx) < 31 * JAUH && dz < 10 * JAUH && dz > -35; }
   if (hitung++ % 12 === 0) { const d = P.daerah(aku.position.x, aku.position.z).n + (dapat ? '  ·  ' + dapat + ' koin' : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d; denah(); }
-  R.render(S, kam); requestAnimationFrame(bingkai);
+  G.gambar(dt); requestAnimationFrame(bingkai);
 };
+G.mutu = 1; // tanpa motion blur
 $('#muat').remove(); requestAnimationFrame(bingkai);
-window.GAME = { aku, R, S, kam, info: () => R.info.render, pindah: (x, z) => { aku.position.set(x, 0, z); fokus.copy(aku.position); rute = null; } };
+window.GAME = { aku, R, info: () => R.info.render, pindah: (x, z) => { aku.position.set(x, 0, z); awal = true; rute = null; } };
 }
