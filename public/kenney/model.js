@@ -37,7 +37,7 @@ N.segitiga = (n, kunci) => { const o = []; for (const b of model[n]) if (b.k ===
 // Penampung: banyak benda diam digabung menjadi satu mesh per bahan
 N.Wadah = class {
   constructor() { this.k = {}; }
-  // o: r putaran (radian), s ukuran (angka atau [x,y,z]), w(c, x, y, z) pengganti warna, t warna tanah untuk bagian rumput kepingan
+  // o: r putaran (radian), s ukuran (angka atau [x,y,z]), w(c, x, y, z) pengganti warna, t warna tanah untuk bagian rumput kepingan, m bahan paksa (angka atau fungsi warna)
   taruh(n, x, y, z, o = {}) {
     if (!model[n]) throw new Error('Model tidak ada: ' + n);
     const s = Array.isArray(o.s) ? o.s : [o.s || 1, o.s || 1, o.s || 1], cr = Math.cos(o.r || 0), sr = Math.sin(o.r || 0);
@@ -50,7 +50,7 @@ N.Wadah = class {
         let c = [b.C[i * 4], b.C[i * 4 + 1], b.C[i * 4 + 2]], m = 0; const rumput = b.C[i * 4 + 3];
         if (g) { m = g[0]; c = g[1] === 'cat' ? o.cat || [238, 232, 222] : g[1]; }
         else if (jadiW) { m = B.air; c = o.airJadi; }
-        else if (!b.U) { m = rumput ? (o.mt == null ? B.rumput : o.mt) : N.kelas(n, c); if (o.t && rumput) c = o.t; else if (o.w) c = o.w(c, X, Y, Z) || c; }
+        else if (!b.U) { m = o.m != null ? (typeof o.m === 'function' ? o.m(c) : o.m) : rumput ? (o.mt == null ? B.rumput : o.mt) : N.kelas(n, c); if (o.t && rumput) c = o.t; else if (o.w) c = o.w(c, X, Y, Z) || c; }
         W.c.push(c[0], c[1], c[2], 255);
         if (pakaiGambar) W.u.push(b.U[i * 2] / 1024, b.U[i * 2 + 1] / 1024);
         else {
