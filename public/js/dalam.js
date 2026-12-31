@@ -55,6 +55,20 @@ const pot = () => [p(cyl(.32, .24, .5, 14), '#C9523A', 0, .25, 0, { m: 0 }), p(c
 const sofa = () => [p(box(2.6, .45, 1), '#4F7C82', 0, .35, 0, { m: 0 }), p(box(2.6, .8, .3), '#5B8F96', 0, .8, -.45, { m: 0 }), ...[-1.3, 1.3].map((x) => p(box(.3, .7, 1.1), '#5B8F96', x, .45, -.02, { m: 0 })), ...[-.6, .6].map((x) => p(box(1.1, .18, .8), '#7FA9AF', x, .64, .08, { m: 0 })), p(box(.5, .45, .18), '#F2C14E', -.9, .92, -.12, { r: [-.3, .2, 0], m: 0 })];
 const jam = () => [p(box(.7, 2.3, .45), '#8A5220', 0, 1.15, 0), p(box(.8, .16, .55), '#6B3F1A', 0, 2.36, 0), p(cyl(.26, .26, .05, 20), '#FFF6E3', 0, 1.85, .24, { r: [PI / 2, 0, 0], m: 0 }), p(box(.03, .18, .02), '#2A1512', 0, 1.92, .28), p(box(.13, .03, .02), '#2A1512', .05, 1.85, .28), p(box(.4, .9, .04), '#3A2A22', 0, .95, .22), p(cyl(.1, .1, .04, 14), '#FFC94A', 0, .75, .26, { r: [PI / 2, 0, 0] })];
 const karpet = (x, z, rx, rz, c1, c2, y = .015) => [p(cyl(1, 1, .03, 32), c1, x, y, z, { s: [rx, 1, rz], m: 0 }), p(cyl(1, 1, .035, 32), c2, x, y, z, { s: [rx * .82, 1, rz * .82], m: 0 }), p(cyl(1, 1, .04, 32), c1, x, y, z, { s: [rx * .62, 1, rz * .62], m: 0 })];
+// perabot Kenney (perabot.js): lampu berdiri di semua rumah, dapur mulai rumah besar, lemari dan TV di rumah bertingkat
+function perabotKenney(A, t, X, Z) {
+  const q = [], taruh = (parts, x, z) => q.push(...geser(parts, x, 0, z)), R = G.perabot;
+  const lx = -X + .5, lz = [0, .7, 1.2, -.35][t]; taruh(R('lampRoundFloor', 2.3, { saring: (m) => m != 'lamp' }), lx, lz); A.blok(lx, lz, .3);
+  const kap = mk(R('lampRoundFloor', 2.3, { saring: (m) => m == 'lamp' }), G.LAMP, false); kap.position.set(lx, 0, lz); A.o.add(kap); cahaya(A, lx + .4, lz, 1.5);
+  if (t > 1) { // dapur di dinding belakang, bak cucinya tepat di bawah jendela
+    const jx = t == 2 ? .7 : 1.6, z = -Z + .5;
+    taruh(R('kitchenSink'), jx, z); taruh(R('kitchenStove'), jx + .91, z); taruh(R('kitchenFridgeSmall', [2, 2.9, 2.6]), t == 2 ? jx - .9 : jx + 1.8, z - .05);
+    if (t > 2) taruh(R('kitchenCabinet'), jx - .91, z);
+    const kiri = jx - 1.35, kanan = jx + (t == 2 ? 1.36 : 2.25); A.dinding((kiri + kanan) / 2, z, kanan - kiri, 1);
+  }
+  if (t > 2) { const x = -3.65, z = -Z + .4; taruh(R('cabinetTelevision', [1.65, 2, 2]), x, z); taruh(R('televisionVintage', 2.6, { y: .62 }), x, z); A.dinding(x, z, 1.35, .7); }
+  A.o.add(mk(q));
+}
 AREA.rumah = {
   nama: 'Rumah', dalam: true, ruang: true, kunci: () => 'rumah:' + (G.pemilik || G.aku()),
   bangun(A) {
@@ -83,6 +97,7 @@ AREA.rumah = {
       A.pasang(sofa(), -X + .85, 1.7, PI / 2); A.dinding(-X + .8, 1.7, 1.2, 3); A.pasang(jam(), -.3, -Z + .3); A.dinding(-.3, -Z + .3, .8, .5);
       A.pasang(pot(), -X + .6, Z - .55); A.blok(-X + .6, Z - .55, .35); hias.push(...karpet(mx, mz, 1.9, 1.6, '#4F7C82', '#BFE3D0'));
     }
+    perabotKenney(A, t, X, Z);
     const h = mk(hias, G.TM, false); h.receiveShadow = true; A.o.add(h);
     pintuKeluar(A, () => G.depanRumah());
   },
