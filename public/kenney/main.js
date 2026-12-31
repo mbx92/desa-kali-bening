@@ -2,7 +2,7 @@
 // Contoh game baru: pulau dari kepingan Kenney yang bisa dijelajahi. Mekanisme (misi, level, tas) menyusul dari game lama.
 {
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), { PI } = Math;
-const sentuh = matchMedia('(pointer:coarse)').matches || q.has('sentuh');
+const sentuh = LAYAR.sentuh;
 const { R, scene, cam, sun, V } = G, S = G.SKALA;
 // Seluruh dunia Kenney ada di dalam satu wadah yang diperbesar ke ukuran game lama. Letak benda tetap dihitung dalam kepingan.
 const dunia = new THREE.Group(); dunia.scale.setScalar(S); scene.add(dunia); const Sc = dunia;
@@ -41,13 +41,13 @@ let dapat = 0, permata = 0;
 // ===== KENDALI =====
 const tombol = {}, tuas = { x: 0, z: 0, id: null }; let rute = null;
 addEventListener('keydown', (e) => { tombol[e.key.toLowerCase()] = 1; rute = null; }); addEventListener('keyup', (e) => { tombol[e.key.toLowerCase()] = 0; });
-const mendatar = () => innerWidth > innerHeight, elTuas = $('#tuas'), pentol = elTuas.firstElementChild;
+const elTuas = $('#tuas'), pentol = elTuas.firstElementChild;
 const sinar = new THREE.Raycaster(), lantai = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), titik = new THREE.Vector3(), tanda = new THREE.Mesh(new THREE.RingGeometry(.22, .32, 24).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .9, depthWrite: false })); tanda.visible = false; Sc.add(tanda);
 // Tempat tokoh berada: pulau (P) atau ruang dalam sebuah bangunan. Keduanya punya bolehDi, geser, y, dan cari.
 let tempat = P, ruang = null, pintuKini = null, mauMasuk = null, sibuk = false;
 const timurkah = (d) => d.dx > d.x; // pintu menghadap timur; selain itu menghadap selatan
 const tuju = (cx, cy) => {
-  if (sibuk) return; sinar.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -cy / innerHeight * 2 + 1 }, cam); lantai.constant = -tempat.y(aku.position.x, aku.position.z) * S; if (!sinar.ray.intersectPlane(lantai, titik)) return;
+  if (sibuk) return; sinar.setFromCamera({ x: cx / LAYAR.L * 2 - 1, y: -cy / LAYAR.T * 2 + 1 }, cam); lantai.constant = -tempat.y(aku.position.x, aku.position.z) * S; if (!sinar.ray.intersectPlane(lantai, titik)) return;
   let tx = titik.x / S, tz = titik.z / S; mauMasuk = null;
   if (tempat === P) {
     // menyentuh pintu (atau dinding di atasnya, yang di layar tampak di belakangnya) berarti ingin masuk
@@ -59,15 +59,17 @@ const tuju = (cx, cy) => {
 };
 const kanvas = $('#layar');
 kanvas.addEventListener('pointerdown', (e) => {
-  if (sentuh && mendatar() && e.clientX < innerWidth * .45) { tuas.id = e.pointerId; tuas.cx = e.clientX; tuas.cy = e.clientY; elTuas.style.cssText = `display:block;left:${e.clientX - 66}px;top:${e.clientY - 66}px;bottom:auto`; rute = null; return; }
-  tuju(e.clientX, e.clientY);
+  const [x, y] = LAYAR.titik(e); // letak sentuhan di panggung, yang mungkin sedang diputar
+  if (sentuh && !q.has('foto')) LAYAR.kunci();
+  if (sentuh && x < LAYAR.L * .45) { tuas.id = e.pointerId; tuas.cx = x; tuas.cy = y; elTuas.style.cssText = `display:block;left:${x - 66}px;top:${y - 66}px;bottom:auto`; rute = null; return; }
+  tuju(x, y);
 });
-addEventListener('pointermove', (e) => { if (e.pointerId !== tuas.id) return; let x = (e.clientX - tuas.cx) / 52, y = (e.clientY - tuas.cy) / 52; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } tuas.x = x; tuas.z = y; pentol.style.transform = `translate(${x * 40}px,${y * 40}px)`; });
-const lepas = (e) => { if (e.pointerId !== tuas.id) return; tuas.id = null; tuas.x = tuas.z = 0; pentol.style.transform = ''; elTuas.style.cssText = sentuh && mendatar() ? 'display:block' : ''; };
+addEventListener('pointermove', (e) => { if (e.pointerId !== tuas.id) return; const [px, py] = LAYAR.titik(e); let x = (px - tuas.cx) / 52, y = (py - tuas.cy) / 52; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } tuas.x = x; tuas.z = y; pentol.style.transform = `translate(${x * 40}px,${y * 40}px)`; });
+const lepas = (e) => { if (e.pointerId !== tuas.id) return; tuas.id = null; tuas.x = tuas.z = 0; pentol.style.transform = ''; elTuas.style.cssText = sentuh ? 'display:block' : ''; };
 addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
 const petunjuk = $('#petunjuk');
 let tajam = +q.get('dpr') || 1.5;
-const tata = () => { R.setPixelRatio(Math.min(devicePixelRatio || 1, tajam)); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 56 : 44; cam.updateProjectionMatrix(); elTuas.style.cssText = sentuh && mendatar() ? 'display:block' : ''; petunjuk.textContent = !sentuh ? 'Jalan: tombol panah atau WASD, atau klik tujuan' : mendatar() ? 'Geser jempol kiri untuk berjalan' : 'Sentuh tempat tujuan untuk berjalan'; };
+const tata = () => { R.setPixelRatio(Math.min(devicePixelRatio || 1, tajam)); R.setSize(LAYAR.L, LAYAR.T, false); cam.aspect = LAYAR.L / LAYAR.T; cam.fov = cam.aspect < 1 ? 56 : 44; cam.updateProjectionMatrix(); elTuas.style.cssText = sentuh ? 'display:block' : ''; petunjuk.textContent = !sentuh ? 'Jalan: tombol panah atau WASD, atau klik tujuan' : LAYAR.putar ? 'Pegang HP mendatar, lalu geser jempol kiri untuk berjalan' : 'Geser jempol kiri untuk berjalan'; };
 addEventListener('resize', tata); tata(); setTimeout(() => { petunjuk.style.opacity = 0; }, 9000);
 
 // ===== DENAH KECIL =====
