@@ -46,6 +46,14 @@ const server = http.createServer((req, res) => {
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (p === '/info') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ alamat: alamat(), pemain: pemain.size })); return; }
   if (p === '/pemain' || p.startsWith('/pemain/')) { simpanan.layani(db, req, res, p); return; }
+  // Alamat folder: /kenney/ membuka index.html di dalamnya; /kenney (tanpa garis miring) dialihkan ke /kenney/ supaya berkas di sebelahnya ketemu.
+  if (p !== '/' && !path.extname(p)) {
+    const d = path.join(AKAR, p);
+    if (d.startsWith(AKAR + path.sep) && fs.existsSync(path.join(d, 'index.html'))) {
+      if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }).end(); return; }
+      p += 'index.html';
+    }
+  }
   const f = path.join(AKAR, p === '/' ? 'index.html' : p);
   if (!f.startsWith(AKAR + path.sep) || !TIPE[path.extname(f)]) { res.writeHead(404).end('Tidak ada'); return; }
   layaniBerkas(f, req, res);
