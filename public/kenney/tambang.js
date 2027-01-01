@@ -3,6 +3,7 @@
 // Dari model Kenney: dinding gua dan batu (Nature Kit), batu bijih, tong, kotak, peti harta, sekop, beliung, api unggun (Survival Kit),
 // peti kayu, tangga (Platformer Kit), rel (Train Kit), lentera (Graveyard Kit).
 // Hasil tambang (kepingan tembaga, perak, emas, dan gugusan permata) memakai bentuk buatan rumus milik game lama: G.kayuBatu di js/kayubatu.js.
+// Hasil itu baru muncul setelah batu dipukul sampai pecah atau tanah digali (lihat "sasaran kerja").
 // Dibuat sendiri dengan gaya yang sama (balok bersudut, warna rata, tekstur game): lantai gua, penyangga kayu, mulut terowongan,
 // gerobak tambang, dan penahan ujung rel. Balok buatan sendiri masuk ke wadah yang sama dengan model Kenney,
 // jadi bahan, bayangan, dan jumlah gambar per bingkainya sama.
@@ -111,21 +112,58 @@ D.khusus.tambang = (nama) => {
   }
   { const m = new THREE.Mesh(bentukKilau, bahanKilau); m.position.set(OX + 12.2, .035, OZ + 5.3); m.scale.setScalar(1.3); m.renderOrder = 2; g.add(m); } // api unggun
 
-  // ----- batu bijih (Survival Kit); di depannya tergeletak hasil tambang dari game lama yang bisa dipungut -----
-  const bijih = (c) => { const v = (c[0] + c[1] + c[2]) / 3; return [v * .78, v * .72, v * .74]; }, HASIL = ['tembaga', 'perak', 'tembaga', 'emas', 'perak', 'permata', 'tembaga', 'emas'], hasil = [];
-  [[1.3, 4.6, 'a'], [1.8, 7.4, 'c'], [6.6, 2.6, 'b'], [10.4, 1.9, 'a'], [14.2, 3.2, 'c'], [14.3, 6.6, 'b'], [10.6, 5.0, 'c'], [5.4, 8.9, 'a']].forEach(([x, z, n], i) => {
-    taruh('alat/rock-' + n, x, z, { s: 1.5, r: i * 1.3, w: bijih, m: BH.batu }); kotak.push([x - .36, z - .32, x + .36, z + .32]);
-    // ukuran game lama dibagi skala dunia Kenney, lalu diperbesar dua kali supaya jelas terlihat
-    const m = G.mk(G.kayuBatu(HASIL[i])), wadah = new THREE.Group(); m.scale.setScalar(2 / G.SKALA); wadah.add(m); wadah.position.set(OX + x, .1, OZ + z + .55); wadah.jenis = HASIL[i]; g.add(wadah); hasil.push(wadah);
+  // ----- sasaran kerja: batu bijih (Survival Kit) dipukul beliung, gundukan tanah digali sekop -----
+  // Hasilnya (bentuk game lama) tidak terlihat dulu. Baru setelah batu pecah atau tanah tergali, hasil itu melompat keluar dan bisa dipungut.
+  const bijih = (c) => { const v = (c[0] + c[1] + c[2]) / 3; return [v * .78, v * .72, v * .74]; }, sasaran = [], hasil = [];
+  const buatHasil = (jenis) => { const m = G.mk(G.kayuBatu(jenis)), w = new THREE.Group(); m.scale.setScalar(2 / G.SKALA); w.add(m); w.visible = false; w.jenis = jenis; g.add(w); hasil.push(w); return w; }; // ukuran game lama dibagi skala dunia Kenney, lalu diperbesar dua kali
+  const pasang = (m, x, y, z) => { m.position.set(OX + x, y, OZ + z); g.add(m); return m; };
+  [[1.3, 4.6, 'a', 'tembaga'], [1.8, 7.4, 'c', 'perak'], [6.6, 2.6, 'b', 'tembaga'], [10.4, 1.9, 'a', 'emas'], [14.2, 3.2, 'c', 'perak'], [14.3, 6.6, 'b', 'permata'], [10.6, 5.0, 'c', 'tembaga'], [5.4, 8.9, 'a', 'emas']].forEach(([x, z, n, jenis], i) => {
+    const k = [x - .36, z - .32, x + .36, z + .32]; kotak.push(k);
+    // pecahan yang tertinggal setelah batu pecah
+    const pecahan = new N.Wadah(); for (const [dx, dz, u, r] of [[-.2, -.08, 1.5, 0], [.18, .05, 1.2, 2], [0, .2, 1, 4], [.3, -.2, .8, 1]]) pecahan.taruh('alam/stone_smallA', dx, .05 * u * .7, dz, { s: [u, u * .7, u], r: r + i, w: bijih, m: BH.batu });
+    const sisa = pasang(pecahan.jadi(true), x, 0, z); sisa.visible = false;
+    sasaran.push({ x: OX + x, z: OZ + z, label: 'Pukul', alat: 'beliung', perlu: 3, n: 0, goyang: 0, warna: 0, kotak: k, sisa, hasil: buatHasil(jenis), benda: pasang(N.benda('alat/rock-' + n, { s: 1.5, r: i * 1.3, w: bijih, m: BH.batu }, true), x, 0, z) });
   });
+  const TANAH = '#6B5138', TANAH2 = '#4A3826';
+  [[3.0, 8.3, 'tembaga'], [8.9, 4.2, 'perak'], [12.6, 8.0, 'tembaga']].forEach(([x, z, jenis], i) => {
+    const k = [x - .3, z - .25, x + .3, z + .25]; kotak.push(k);
+    // bekas galian: tanah gelap beralur, buatan sendiri
+    const sisa = pasang(G.mk([G.p(G.box(.9, .03, .7), TANAH2, 0, .015, 0, { m: BH.tanah }), ...[-.2, 0, .2].map((a) => G.p(G.box(.84, .06, .09), TANAH, 0, .04, a, { m: BH.tanah }))]), x, 0, z); sisa.visible = false;
+    sasaran.push({ x: OX + x, z: OZ + z, label: 'Cangkul', alat: 'sekop', perlu: 2, n: 0, goyang: 0, warna: 1, kotak: k, sisa, hasil: buatHasil(jenis), benda: pasang(N.benda('alam/stone_largeB', { s: [.95, .6, .7], r: i * 2, w: () => [116, 90, 64], m: BH.tanah }, true), x, .03, z) });
+  });
+  // serpihan yang terlempar tiap pukulan
+  const bentukSerpih = new THREE.BoxGeometry(.07, .07, .07), bahanSerpih = [new THREE.MeshLambertMaterial({ color: '#8C8680' }), new THREE.MeshLambertMaterial({ color: '#7A5C3E' })];
+  const serpih = Array.from({ length: 18 }, () => { const m = new THREE.Mesh(bentukSerpih, bahanSerpih[0]); m.visible = false; g.add(m); return m; });
+  const sembur = (s, n) => { for (const m of serpih) { if (m.visible || n-- <= 0) continue; const a = Math.random() * 6.28, v = .8 + Math.random() * 1.2; m.material = bahanSerpih[s.warna]; m.position.set(s.x, .35, s.z); m.v = [Math.cos(a) * v, 2 + Math.random() * 1.6, Math.sin(a) * v]; m.umur = .55; m.visible = true; } };
+  // satu pukulan. Mengembalikan 'kena' atau 'pecah'.
+  const pukul = (s) => {
+    if (s.pecah) return null; s.n++; s.goyang = .25; sembur(s, 5); if (s.n < s.perlu) return 'kena';
+    s.pecah = true; s.benda.visible = false; s.sisa.visible = true; sembur(s, 9); const i = kotak.indexOf(s.kotak); if (i >= 0) kotak.splice(i, 1); aturan.segar();
+    const h = s.hasil; h.visible = true; h.lompat = 0; h.dari = [s.x, s.z]; h.ke = [s.x + (Math.random() - .5) * .3, s.z + .2]; h.siap = false; return 'pecah';
+  };
 
   const orang = (n, x, z, r = 0, klip = 'idle') => { warga.push([n, OX + x, OZ + z, r, klip, 0]); bulat.push([OX + x, OZ + z, .2]); };
   orang('male-d', 5.3, 4.6, -1.2); orang('female-a', 11.5, 4.6, .6);
   g.add(W.jadi(true));
-  const { bolehDi, geser, cari } = D.aturan(L, T, kotak, bulat);
+  const aturan = D.aturan(L, T, kotak, bulat), { bolehDi, geser, cari } = aturan;
   if (!bolehDi(OX + L / 2, OZ + T - .95)) console.warn('Pintu masuk tambang tertutup benda');
-  // hasil tambang berputar pelan dan naik turun; yang didekati tokoh dipungut. Mengembalikan daftar yang baru dipungut.
-  const tik = (dt, t, x, z) => { const dapat = []; for (const [i, p] of hasil.entries()) { if (!p.visible) continue; p.rotation.y += dt * 1.2; p.position.y = .1 + Math.sin(t * 2.4 + i) * .04; if (Math.hypot(p.position.x - x, p.position.z - z) < 1.1) { p.visible = false; dapat.push(p.jenis); } } return dapat; };
-  return { g, nama, jenis: 'tambang', keluarLewat: 'jalan papan', l: L, t: T, warga, orang: null, bolehDi, geser, cari, tik, y: () => 0, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .9, tengah: [OX + L / 2, OZ + T / 2] };
+  // tiap bingkai: batu bergoyang saat dipukul, serpihan jatuh, hasil melompat keluar lalu berputar pelan; yang didekati tokoh dipungut.
+  // Mengembalikan daftar hasil yang baru dipungut.
+  const tik = (dt, t, x, z) => {
+    const dapat = [];
+    for (const s of sasaran) if (s.goyang > 0) { s.goyang = Math.max(0, s.goyang - dt); s.benda.rotation.z = Math.sin(s.goyang * 50) * .09 * s.goyang / .25; }
+    for (const m of serpih) if (m.visible) { m.umur -= dt; m.v[1] -= 9 * dt; m.position.x += m.v[0] * dt; m.position.y = Math.max(.04, m.position.y + m.v[1] * dt); m.position.z += m.v[2] * dt; m.rotation.x += dt * 9; m.rotation.z += dt * 7; if (m.umur <= 0) m.visible = false; }
+    for (const [i, p] of hasil.entries()) {
+      if (!p.visible) continue; p.rotation.y += dt * 1.2;
+      if (p.lompat != null) { p.lompat += dt / .45; const u = Math.min(1, p.lompat); p.position.set(p.dari[0] + (p.ke[0] - p.dari[0]) * u, .1 + Math.sin(u * PI) * .8, p.dari[1] + (p.ke[1] - p.dari[1]) * u); if (u >= 1) { p.lompat = null; p.tunda = .6; } continue; }
+      p.position.y = .1 + Math.sin(t * 2.4 + i) * .04; if (p.tunda > 0) { p.tunda -= dt; continue; }
+      if (Math.hypot(p.position.x - x, p.position.z - z) < 1.1) { p.visible = false; dapat.push(p.jenis); }
+    }
+    return dapat;
+  };
+  // sasaran terdekat yang terjangkau tokoh, dan sasaran yang ditunjuk jari (batu tinggi tampak menutupi lantai di belakangnya)
+  const aksi = (x, z) => { let b = null, m = 1.25; for (const s of sasaran) { const d = Math.hypot(s.x - x, s.z - z); if (!s.pecah && d < m) { m = d; b = s; } } return b; };
+  const sasaranDi = (x, z) => sasaran.find((s) => !s.pecah && Math.abs(x - s.x) < .6 && z > s.z - 1.3 && z < s.z + .6);
+  return { g, nama, jenis: 'tambang', keluarLewat: 'jalan papan', l: L, t: T, warga, orang: null, bolehDi, geser, cari, tik, aksi, sasaranDi, pukul, petunjuk: 'Dekati batu atau gundukan tanah, lalu tekan tombol kuning', y: () => 0, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .9, tengah: [OX + L / 2, OZ + T / 2] };
 };
 }

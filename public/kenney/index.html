@@ -15,6 +15,8 @@ canvas#layar{position:absolute;inset:0;width:100%;height:100%;display:block}
 #daerah{position:absolute;top:calc(10px + var(--at));left:50%;transform:translateX(-50%);background:#fffdf5;color:#3b3024;border:3px solid #3b3024;border-radius:999px;padding:6px 18px;font-weight:800;font-size:17px;box-shadow:0 4px 0 #3b302433;white-space:nowrap}
 #denah{position:absolute;top:calc(10px + var(--at));right:calc(10px + var(--ar));width:150px;height:125px;border:3px solid #3b3024;border-radius:14px;background:#3fa9d6;box-shadow:0 4px 0 #3b302433}
 #acak{position:absolute;right:calc(10px + var(--ar));top:calc(150px + var(--at));background:#FFD23F;color:#3b3024;border:3px solid #3b3024;border-radius:999px;padding:7px 14px;font:800 14px/1 inherit;font-family:inherit;box-shadow:0 4px 0 #3b302433;cursor:pointer}
+#aksi{position:absolute;right:calc(30px + var(--ar));bottom:calc(34px + var(--ab));width:108px;height:108px;border-radius:50%;background:#FFD23F;color:#3b3024;border:4px solid #3b3024;font:800 19px/1 inherit;font-family:inherit;box-shadow:0 6px 0 #3b302455;display:none;cursor:pointer;touch-action:none}
+#aksi:active{transform:translateY(4px);box-shadow:0 2px 0 #3b302455}
 #tirai{position:absolute;inset:0;background:#1d1915;opacity:0;pointer-events:none;transition:opacity .25s}
 #tuas,#petunjuk,#daerah,#denah{pointer-events:none}
 #tuas{position:absolute;left:calc(26px + var(--al));bottom:calc(26px + var(--ab));width:132px;height:132px;border-radius:50%;background:#ffffff55;border:3px solid #ffffffaa;display:none}
@@ -32,6 +34,7 @@ canvas#layar{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="petunjuk"></div>
 <div id="tirai"></div>
 <button id="acak" type="button">Pulau baru</button>
+<button id="aksi" type="button"></button>
 <div id="muat">Menyiapkan pulau…</div>
 </div>
 <script>

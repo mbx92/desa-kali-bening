@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const AKAR = process.argv[2], DAFTAR = process.argv.includes('--daftar') ? process.argv[process.argv.indexOf('--daftar') + 1] : path.join(__dirname, 'kenney-dipakai.txt');
 if (!AKAR) { console.error('Beri tahu folder aset Kenney. Contoh: node alat/kemas-kenney.js "E:\\Aset\\Isometric Game Kit"'); process.exit(1); }
 const PAKET = { alam: 'kenney_nature-kit', kota: 'kenney_retro-urban-kit', desa: 'kenney_fantasy-town-kit_2.0', orang: 'kenney_mini-characters', mobil: 'kenney_car-kit', kereta: 'kenney_train-kit', laut: 'kenney_pirate-kit', kapal: 'kenney_watercraft-pack', kastel: 'kenney_castle-kit', taman: 'kenney_coaster-kit', makan: 'kenney_food-kit', perabot: 'kenney_furniture-kit', makam: 'kenney_graveyard-kit_5.0', raya: 'kenney_holiday-kit', hutan: 'kenney_mini-forest_1.0', main: 'kenney_platformer-kit', balap: 'kenney_racing-kit', alat: 'kenney_survival-kit' };
-const KLIP = ['idle', 'walk', 'sprint', 'sit', 'emote-yes'];   // gerakan tokoh yang dibawa
+const KLIP = ['idle', 'walk', 'sprint', 'sit', 'emote-yes', 'attack-melee-right'];   // gerakan tokoh yang dibawa
 
 // ---- PNG 8 bit tanpa pustaka
 function png(b) {

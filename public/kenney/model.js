@@ -94,6 +94,6 @@ N.tokoh = (n) => {
   const T = d.sendi.map((s) => { const t = new THREE.Bone(); t.name = s.n; t.position.fromArray(s.p); t.quaternion.fromArray(s.q); return t; }), g = new THREE.Group(), m = new THREE.SkinnedMesh(S.e, bahan.w);
   d.sendi.forEach((s, i) => { if (s.i >= 0) T[s.i].add(T[i]); else g.add(T[i]); }); m.castShadow = true; g.add(m); m.bind(new THREE.Skeleton(T, S.balik), new THREE.Matrix4()); m.frustumCulled = true;
   const X = new THREE.AnimationMixer(g), A = {}; for (const k in S.kc) A[k] = X.clipAction(S.kc[k]);
-  g.main = (k) => { if (g.kini === k) return; const l = A[g.kini], b = A[k]; g.kini = k; b.reset().play(); if (l) b.crossFadeFrom(l, .18, false); }; g.X = X; g.main('idle'); return g;
+  g.main = (k, lebur = .18, laju = 1) => { if (g.kini === k) return; const l = A[g.kini], b = A[k]; g.kini = k; b.reset().play(); b.timeScale = laju; if (l) b.crossFadeFrom(l, lebur, false); }; g.X = X; g.main('idle'); return g;
 };
 }

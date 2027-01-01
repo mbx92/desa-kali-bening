@@ -20,7 +20,7 @@ function aturan(L, T, kotak, bulat) {
     for (let h = 0; h < q.length; h++) { const i = q[h]; if (i === t) break; const x = i % nx, z = i / nx | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + u, Z = z + v, n = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || !bebas[n] || dari[n] !== -2 || (u && v && (!bebas[z * nx + X] || !bebas[Z * nx + x]))) continue; dari[n] = i; q.push(n); } }
     if (dari[t] === -2) return null; const o = []; for (let k = t; k !== a; k = dari[k]) o.push([OX + (k % nx + .5) * K, OZ + ((k / nx | 0) + .5) * K]); o.reverse(); if (bolehDi(x2, z2, .17)) o.push([x2, z2]); return o;
   };
-  return { bolehDi, geser, cari };
+  return { bolehDi, geser, cari, segar: () => { siap = false; } }; // segar: hitung ulang peta jalan setelah daftar kotak berubah (batu pecah)
 }
 D.aturan = aturan; D.OX = OX; D.OZ = OZ; D.khusus = {}; // khusus: ruang yang dibangun berkas lain (tambang.js)
 

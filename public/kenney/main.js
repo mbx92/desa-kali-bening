@@ -49,6 +49,8 @@ const timurkah = (d) => d.dx > d.x; // pintu menghadap timur; selain itu menghad
 const tuju = (cx, cy) => {
   if (sibuk) return; sinar.setFromCamera({ x: cx / LAYAR.L * 2 - 1, y: -cy / LAYAR.T * 2 + 1 }, cam); lantai.constant = -tempat.y(aku.position.x, aku.position.z) * S; if (!sinar.ray.intersectPlane(lantai, titik)) return;
   let tx = titik.x / S, tz = titik.z / S; mauMasuk = null;
+  // menyentuh batu atau gundukan: kalau sudah terjangkau langsung dipukul, kalau belum tokoh berjalan ke depannya
+  if (tempat !== P && ruang.sasaranDi) { const s = ruang.sasaranDi(tx, tz); if (s) { if (s === sasaranKini) return beraksi(); tx = s.x; tz = s.z + .7; } }
   if (tempat === P) {
     // menyentuh pintu (atau dinding di atasnya, yang di layar tampak di belakangnya) berarti ingin masuk
     const d = P.PINTU.find((d) => (timurkah(d) ? Math.abs(tz - d.z) < .75 && tx > d.x - .9 && tx < d.x + 1.4 : Math.abs(tx - d.x) < .75 && tz > d.z - 1.9 && tz < d.z + 1.3));
@@ -57,6 +59,29 @@ const tuju = (cx, cy) => {
   // tanpa rute (misalnya di tengah hutan lebat): jalan lurus saja
   const r = tempat.cari(aku.position.x, aku.position.z, tx, tz) || (tempat === P ? [[tx, tz]] : null); if (r && r.length) { rute = r; const a = r[r.length - 1]; tanda.position.set(a[0], tempat.y(a[0], a[1]) + .03, a[1]); tanda.visible = true; }
 };
+// ----- bunyi pendek (seperti tone() di game lama) -----
+let AC = null;
+const nada = (f, d = .08, jenis = 'square', kuat = .1, f2) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime; o.type = jenis; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(kuat, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) { /* tanpa suara */ } };
+// ----- aksi di dalam ruang: memukul batu dengan beliung, menggali tanah dengan sekop -----
+// Alat di tangan: lengan membujur ke -X tulang dan tangan ada di ujungnya; gagang alat menjulur ke depan.
+// Ruang yang punya sasaran kerja menyediakan aksi(x, z), sasaranDi(x, z), dan pukul(sasaran). Tokoh mengayun dulu; pukulannya kena di tengah ayunan.
+const elAksi = $('#aksi'), alatTangan = {}; let sasaranKini = null, ayun = null;
+{ const lengan = aku.getObjectByName('arm-right'); for (const [k, n, u] of [['beliung', 'alat/tool-pickaxe', 1.8], ['sekop', 'alat/tool-shovel', 1.6]]) { const a = N.benda(n, { s: u }, false); a.visible = false; a.position.set(-.25, 0, -.07); a.rotation.set(PI / 2, 0, 0); lengan.add(a); alatTangan[k] = a; } }
+const beraksi = () => {
+  const s = sasaranKini; if (!s || ayun || sibuk) return; rute = null; tanda.visible = false;
+  hadap.r = aku.rotation.y = Math.atan2(s.x - aku.position.x, s.z - aku.position.z); ayun = { t: 0, s, kena: false }; aku.main('idle'); aku.main('attack-melee-right', .07, .75); for (const k in alatTangan) alatTangan[k].visible = k === s.alat;
+};
+const tikAksi = (dt, dalam) => {
+  if (ayun) {
+    ayun.t += dt;
+    if (!ayun.kena && ayun.t > .3) { ayun.kena = true; const h = ruang.pukul(ayun.s); if (h === 'pecah') { nada(150, .16, 'square', .13, 70); setTimeout(() => { nada(660, .09, 'triangle', .12); setTimeout(() => nada(880, .14, 'triangle', .12), 90); }, 180); } else if (h) nada(ayun.s.alat === 'sekop' ? 170 : 260, .08, 'square', .12, ayun.s.alat === 'sekop' ? 110 : 170); }
+    if (ayun.t > .56) { for (const k in alatTangan) alatTangan[k].visible = false; ayun = null; }
+  }
+  const s = dalam && !sibuk && ruang.aksi ? ruang.aksi(aku.position.x, aku.position.z) : null;
+  if (s !== sasaranKini) { sasaranKini = s; elAksi.style.display = s ? 'block' : 'none'; if (s) elAksi.textContent = s.label; }
+};
+elAksi.addEventListener('pointerdown', (e) => { e.preventDefault(); beraksi(); });
+addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e') { e.preventDefault(); if (!e.repeat) beraksi(); } });
 const kanvas = $('#layar');
 kanvas.addEventListener('pointerdown', (e) => {
   const [x, y] = LAYAR.titik(e); // letak sentuhan di panggung, yang mungkin sedang diputar
@@ -119,7 +144,7 @@ const TINGKAT = [[true, 1.5], [true, 1.15], [false, 1]], UK = { n: 0, t: 0, bera
 const nilaiLancar = (raw) => { if (q.has('foto') || raw > .25) return; UK.n++; UK.t += raw; if (UK.t < 2) return; const r = UK.t / UK.n; UK.n = UK.t = 0; if (r < 1 / 45) { UK.berat = 0; return; } if (++UK.berat < 2 || tingkat === TINGKAT.length - 1) return; UK.berat = 0; tingkat++; tajam = TINGKAT[tingkat][1]; if (R.shadowMap.enabled !== TINGKAT[tingkat][0]) { R.shadowMap.enabled = TINGKAT[tingkat][0]; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } tata(); };
 const bingkai = (kini) => {
   const raw = (kini - lalu) / 1000, dt = Math.min(.05, raw); lalu = kini; waktu += dt; G.t = waktu; nilaiLancar(raw);
-  if (!sibuk) langkah(dt); aku.X.update(dt); const dalam = tempat !== P;
+  if (!sibuk && !ayun) langkah(dt); aku.X.update(dt); const dalam = tempat !== P; tikAksi(dt, dalam);
   if (dalam) { for (const g of ruang.orang) g.X.update(dt); if (ruang.tik) { const baru = ruang.tik(dt, waktu, aku.position.x, aku.position.z); for (const j of baru) { hasilTambang[j] = (hasilTambang[j] || 0) + 1; namaDaerah = ''; } } } else for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
   for (const f of gerak) f(dt, waktu);
   if (!dalam) for (const k of koin) if (k.visible) { k.rotation.y += dt * 2.4; if (Math.hypot(k.position.x - aku.position.x, k.position.z - aku.position.z) < .55) { k.visible = false; dapat++; namaDaerah = ''; } }
@@ -131,7 +156,7 @@ const bingkai = (kini) => {
   if (hitung++ % 12 === 0) {
     const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (Object.keys(hasilTambang).length ? '  ·  ' + Object.entries(hasilTambang).map(([j, n]) => n + ' ' + j).join(', ') : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d; if (!dalam) denah();
     if (!dalam && P.TAMBANG && D.pramuat && Math.hypot(aku.position.x - P.TAMBANG[0], aku.position.z - P.TAMBANG[1]) < 16) { D.pramuat(); D.pramuat = null; }
-    const dekat = !dalam && P.PINTU.find((d) => Math.hypot(aku.position.x - d.dx, aku.position.z - d.dz) < 2.6), p = dalam ? 'Keluar lewat ' + ruang.keluarLewat + ' di bawah' : dekat ? 'Jalan ke pintu untuk masuk ke ' + dekat.nama : '';
+    const dekat = !dalam && P.PINTU.find((d) => Math.hypot(aku.position.x - d.dx, aku.position.z - d.dz) < 2.6), p = dalam ? (ruang.petunjuk && !Object.keys(hasilTambang).length ? ruang.petunjuk : 'Keluar lewat ' + ruang.keluarLewat + ' di bawah') : dekat ? 'Jalan ke pintu untuk masuk ke ' + dekat.nama : '';
     if (p !== petunjukKini) { petunjukKini = p; if (p) { petunjuk.textContent = p; petunjuk.style.opacity = 1; } else petunjuk.style.opacity = 0; }
   }
   G.gambar(dt); requestAnimationFrame(bingkai);
@@ -139,6 +164,6 @@ const bingkai = (kini) => {
 G.mutu = 1; // tanpa motion blur
 $('#muat').remove(); requestAnimationFrame(bingkai);
 $('#acak').addEventListener('click', () => { $('#acak').textContent = 'Menyusun pulau...'; setTimeout(P.pulauBaru, 30); });
-window.GAME = { aku, R, info: () => R.info.render, pindah: (x, z) => { aku.position.set(x, 0, z); awal = true; rute = null; }, masuk: (jenis) => masuk(P.PINTU.find((d) => d.ruang === jenis)), keluar, diDalam: () => tempat !== P && ruang.jenis, tuju };
+window.GAME = { aku, R, info: () => R.info.render, pindah: (x, z) => { aku.position.set(x, 0, z); awal = true; rute = null; }, masuk: (jenis) => masuk(P.PINTU.find((d) => d.ruang === jenis)), keluar, diDalam: () => tempat !== P && ruang.jenis, tuju, beraksi, sasaran: () => sasaranKini, hasil: hasilTambang };
 if (q.has('dalam')) GAME.masuk(q.get('ke'));
 }
