@@ -1,7 +1,8 @@
 'use strict';
 // Arena tambang, seluruhnya 3D.
 // Dari model Kenney: dinding gua dan batu (Nature Kit), batu bijih, tong, kotak, peti harta, sekop, beliung, api unggun (Survival Kit),
-// peti kayu, tangga, permata (Platformer Kit), rel (Train Kit), lentera (Graveyard Kit).
+// peti kayu, tangga (Platformer Kit), rel (Train Kit), lentera (Graveyard Kit).
+// Hasil tambang (kepingan tembaga, perak, emas, dan gugusan permata) memakai bentuk buatan rumus milik game lama: G.kayuBatu di js/kayubatu.js.
 // Dibuat sendiri dengan gaya yang sama (balok bersudut, warna rata, tekstur game): lantai gua, penyangga kayu, mulut terowongan,
 // gerobak tambang, dan penahan ujung rel. Balok buatan sendiri masuk ke wadah yang sama dengan model Kenney,
 // jadi bahan, bayangan, dan jumlah gambar per bingkainya sama.
@@ -79,7 +80,7 @@ D.khusus.tambang = (nama) => {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) balok(cx + sx * .2 - .035, .02, cz + sz * .22 - .09, cx + sx * .2 + .035, .2, cz + sz * .22 + .09, [48, 46, 52], BH.logam);
     balok(cx - .3, .16, cz - .4, cx + .3, .48, cz + .4, BESI, BH.logam, sempit); balok(cx - .33, .48, cz - .43, cx + .33, .53, cz + .43, BESI2, BH.logam);
     taruh('alat/resource-stone-large', cx, cz, { y: .5, s: [1.35, 1.5, 1.9], w: () => [92, 84, 80], m: BH.batu });
-    for (const [x, z, w] of [[-.1, -.15, [255, 206, 70]], [.12, .1, [86, 170, 255]], [-.05, .24, [255, 96, 140]]]) taruh('main/jewel', cx + x, cz + z, { y: .66, s: .3, r: x * 9, w: () => w, m: 0 });
+    for (const [j, x, z, r] of [['emas', -.06, -.14, .4], ['tembaga', .06, .16, 2]]) { const m = G.mk(G.kayuBatu(j)); m.scale.setScalar(.42); m.position.set(OX + cx + x, .68, OZ + cz + z); m.rotation.y = r; g.add(m); }
     kotak.push([cx - .36, cz - .46, cx + .36, cz + .46]); }
 
   // ----- jalan papan dari pintu keluar (lantai kayu Survival Kit) dan penanda pintu -----
@@ -110,11 +111,12 @@ D.khusus.tambang = (nama) => {
   }
   { const m = new THREE.Mesh(bentukKilau, bahanKilau); m.position.set(OX + 12.2, .035, OZ + 5.3); m.scale.setScalar(1.3); m.renderOrder = 2; g.add(m); } // api unggun
 
-  // ----- batu bijih (Survival Kit) dengan permata yang bisa dipungut -----
-  const bijih = (c) => { const v = (c[0] + c[1] + c[2]) / 3; return [v * .78, v * .72, v * .74]; }, WARNA = [[86, 170, 255], [255, 96, 140], [110, 220, 130], [255, 206, 70], [190, 120, 255]], permata = [];
+  // ----- batu bijih (Survival Kit); di depannya tergeletak hasil tambang dari game lama yang bisa dipungut -----
+  const bijih = (c) => { const v = (c[0] + c[1] + c[2]) / 3; return [v * .78, v * .72, v * .74]; }, HASIL = ['tembaga', 'perak', 'tembaga', 'emas', 'perak', 'permata', 'tembaga', 'emas'], hasil = [];
   [[1.3, 4.6, 'a'], [1.8, 7.4, 'c'], [6.6, 2.6, 'b'], [10.4, 1.9, 'a'], [14.2, 3.2, 'c'], [14.3, 6.6, 'b'], [10.6, 5.0, 'c'], [5.4, 8.9, 'a']].forEach(([x, z, n], i) => {
     taruh('alat/rock-' + n, x, z, { s: 1.5, r: i * 1.3, w: bijih, m: BH.batu }); kotak.push([x - .36, z - .32, x + .36, z + .32]);
-    const w = WARNA[i % WARNA.length], p = N.benda('main/jewel', { s: .55, w: () => w, m: 0 }, true), wadah = new THREE.Group(); wadah.add(p); wadah.position.set(OX + x, .6, OZ + z + .5); g.add(wadah); permata.push(wadah);
+    // ukuran game lama dibagi skala dunia Kenney, lalu diperbesar dua kali supaya jelas terlihat
+    const m = G.mk(G.kayuBatu(HASIL[i])), wadah = new THREE.Group(); m.scale.setScalar(2 / G.SKALA); wadah.add(m); wadah.position.set(OX + x, .1, OZ + z + .55); wadah.jenis = HASIL[i]; g.add(wadah); hasil.push(wadah);
   });
 
   const orang = (n, x, z, r = 0, klip = 'idle') => { warga.push([n, OX + x, OZ + z, r, klip, 0]); bulat.push([OX + x, OZ + z, .2]); };
@@ -122,8 +124,8 @@ D.khusus.tambang = (nama) => {
   g.add(W.jadi(true));
   const { bolehDi, geser, cari } = D.aturan(L, T, kotak, bulat);
   if (!bolehDi(OX + L / 2, OZ + T - .95)) console.warn('Pintu masuk tambang tertutup benda');
-  // permata berputar; yang didekati tokoh dipungut
-  const tik = (dt, t, x, z) => { let n = 0; for (const [i, p] of permata.entries()) { if (!p.visible) continue; p.rotation.y += dt * 2; p.position.y = .6 + Math.sin(t * 2.4 + i) * .06; if (Math.hypot(p.position.x - x, p.position.z - z) < 1.1) { p.visible = false; n++; } } return n; };
+  // hasil tambang berputar pelan dan naik turun; yang didekati tokoh dipungut. Mengembalikan daftar yang baru dipungut.
+  const tik = (dt, t, x, z) => { const dapat = []; for (const [i, p] of hasil.entries()) { if (!p.visible) continue; p.rotation.y += dt * 1.2; p.position.y = .1 + Math.sin(t * 2.4 + i) * .04; if (Math.hypot(p.position.x - x, p.position.z - z) < 1.1) { p.visible = false; dapat.push(p.jenis); } } return dapat; };
   return { g, nama, jenis: 'tambang', keluarLewat: 'jalan papan', l: L, t: T, warga, orang: null, bolehDi, geser, cari, tik, y: () => 0, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .9, tengah: [OX + L / 2, OZ + T / 2] };
 };
 }

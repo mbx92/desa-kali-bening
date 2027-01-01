@@ -321,7 +321,6 @@ perabot/wallCorner
 perabot/wallDoorway
 perabot/wallWindow
 alam/cliff_cave_rock
-main/jewel
 alat/tool-pickaxe
 makam/lantern-glass
 alat/barrel

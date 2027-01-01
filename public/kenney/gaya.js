@@ -25,6 +25,50 @@ Object.assign(G, { R, scene, cam, hemi, sun, TM, GLOW, LAMP });
 // yang ditanyakan langit.js kepada game: jam, musim, dan tokoh. Contoh ini selalu pukul 10 pagi di musim semi.
 G.bermain = true; G.jam = +q.get('jam') || 10; G.pukul = () => G.jam; G.musim = () => 0; G.t = 0; G.naik = false; G.pl = { position: V() };
 
+// Disalin dari js/inti.js apa adanya, supaya benda buatan rumus milik game lama (js/panen.js, js/kayubatu.js) bisa dipakai di sini.
+// ---- pembuat bentuk: banyak potongan digabung jadi satu mesh
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, s = 12) => new THREE.CylinderGeometry(a, b, h, s);
+const sph = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), cone = (r, h, s = 12) => new THREE.ConeGeometry(r, h, s);
+const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10), tor = (r, t, a = PI * 2) => new THREE.TorusGeometry(r, t, 6, 16, a);
+// prisma segitiga untuk atap pelana: puncak di +x, panjang di sumbu y. Lihat gedung() di model.js.
+const PRISMA = new THREE.CylinderGeometry(1, 1, 1, 3, 1, false, PI / 2).toNonIndexed(); PRISMA.computeVertexNormals();
+const p = (g, c, x = 0, y = 0, z = 0, o = {}) => ({ g, c, x, y, z, r: o.r || [0, 0, 0], s: o.s || [1, 1, 1], m: o.m, u: o.u || 1 }); // m: bahan, u: pengali kerapatan teksturnya
+// menggeser dan memperbesar sekumpulan potongan (untuk menaruh model kecil di dalam mesh besar)
+const geser = (parts, x, y, z, k = 1) => parts.map((a) => ({ ...a, x: a.x * k + x, y: a.y * k + y, z: a.z * k + z, s: a.s.map((v) => v * k) }));
+// tiap potongan juga membawa bahan PBR (a.m, atau ditebak dari warnanya) dan letak teksturnya; lihat bahan.js
+function mk(parts, mat = TM, sh = true) {
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), gs = parts.map((a) => (a.g.index ? a.g.toNonIndexed() : a.g.clone()));
+  const T = gs.reduce((n, g) => n + g.attributes.position.count, 0), P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), U = new Float32Array(T * 2), M = new Float32Array(T); let k = 0;
+  parts.forEach((a, i) => {
+    const g = gs[i], n = g.attributes.position.count, bh = a.m == null ? G.bahanWarna(a.c) : a.m;
+    if (g.attributes.uvB) U.set(g.attributes.uvB.array, k * 2); else letakTekstur(g.attributes.position.array, a, bh, U, k * 2); M.fill(bh, k, k + n);
+    m.compose(V(a.x, a.y, a.z), q.setFromEuler(new THREE.Euler(...a.r)), V(...a.s)); g.applyMatrix4(m); c.set(a.c);
+    P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3);
+    const w = g.attributes.color; // bentuk prosedural membawa warnanya sendiri, dikalikan warna potongan
+    for (let v = 0, o = k * 3; v < n; v++, o += 3) { C[o] = w ? c.r * w.getX(v) : c.r; C[o + 1] = w ? c.g * w.getY(v) : c.g; C[o + 2] = w ? c.b * w.getZ(v) : c.b; }
+    k += n; g.dispose();
+  });
+  const B = new THREE.BufferGeometry(), isi = (n, a, u) => B.setAttribute(n, new THREE.BufferAttribute(a, u));
+  isi('position', P, 3); isi('normal', N, 3); isi('color', C, 3); isi('uvB', U, 2); isi('bahan', M, 1);
+  const o = new THREE.Mesh(B, mat); o.castShadow = o.receiveShadow = sh; return o;
+}
+// letak tekstur tiap segitiga: diproyeksikan dari sisi yang paling dihadapinya. Serat kayu dan genting mengikuti sisi terpanjang.
+function letakTekstur(X, a, bh, U, k) {
+  const s = a.s, ul = G.ULANG[bh] * a.u, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], gx = a.x * .37 + a.z * .19, gy = a.y * .53 + a.z * .31; let pj = -1;
+  if (bh == 3 || bh == 6 || bh == 21) { for (let i = 0; i < X.length; i++) { const v = X[i] * s[i % 3]; if (v < lo[i % 3]) lo[i % 3] = v; if (v > hi[i % 3]) hi[i % 3] = v; } const u = hi.map((v, i) => v - lo[i]); pj = u.indexOf(Math.max(...u)); }
+  for (let i = 0; i < X.length; i += 9, k += 6) {
+    const t = (v, j) => X[i + v * 3 + j] * s[j], ax = t(1, 0) - t(0, 0), ay = t(1, 1) - t(0, 1), az = t(1, 2) - t(0, 2), bx = t(2, 0) - t(0, 0), by = t(2, 1) - t(0, 1), bz = t(2, 2) - t(0, 2);
+    const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
+    let u = nx > ny && nx > nz ? 2 : 0, w = ny >= nx && ny >= nz ? 2 : 1; if (w == pj) [u, w] = [w, u];
+    for (let v = 0; v < 3; v++) { U[k + v * 2] = (t(v, u) + gx) * ul; U[k + v * 2 + 1] = (t(v, w) + gy) * ul; }
+  }
+}
+const buang = (o) => o.traverse((a) => a.geometry && a.geometry.dispose());
+Object.assign(G, { box, cyl, sph, cone, cap, tor, PRISMA, p, geser, mk, buang });
+// Bedanya dengan game lama: di dunia Kenney warna titik disimpan sebagai warna layar dan diluruskan di kartu grafis (lihat model.js),
+// jadi warna hasil mk dikembalikan dulu ke warna layar supaya tidak digelapkan dua kali.
+G.mk = (...a) => { const o = mk(...a), c = o.geometry.attributes.color.array; for (let i = 0; i < c.length; i++) c[i] = Math.pow(c[i], 1 / 2.2); return o; };
+
 // ===== AIR JERNIH =====
 // Disalin dari js/air.js: dasar air terlihat dari atas tanpa dibuat sebagai bentuk 3D. Bedanya, kedalaman dibaca dari
 // peta kecil (jarak tiap kepingan air ke darat), bukan dari warna titik, karena kepingan sungai Kenney tidak membawa kedalaman.

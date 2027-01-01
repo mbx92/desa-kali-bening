@@ -36,7 +36,7 @@ P.PERAHU.forEach(([n, x, z, s, kel], i) => {
 for (const [n, x, y, z, s, r] of P.putar) { const g = benda(n, s, { r }); g.position.set(x, y, z); gerak.push((dt) => { g.rotation.z += dt * .9; }); }
 // koin untuk dikumpulkan, cikal bakal hadiah misi
 const koin = []; for (const [x, z] of P.KOIN) { const g = benda('main/coin-gold', .5); g.position.set(x, .35, z); koin.push(g); }
-let dapat = 0, permata = 0;
+let dapat = 0; const hasilTambang = {}; // hasil tambang yang sudah dipungut, per jenis
 
 // ===== KENDALI =====
 const tombol = {}, tuas = { x: 0, z: 0, id: null }; let rute = null;
@@ -120,7 +120,7 @@ const nilaiLancar = (raw) => { if (q.has('foto') || raw > .25) return; UK.n++; U
 const bingkai = (kini) => {
   const raw = (kini - lalu) / 1000, dt = Math.min(.05, raw); lalu = kini; waktu += dt; G.t = waktu; nilaiLancar(raw);
   if (!sibuk) langkah(dt); aku.X.update(dt); const dalam = tempat !== P;
-  if (dalam) { for (const g of ruang.orang) g.X.update(dt); if (ruang.tik) { const n = ruang.tik(dt, waktu, aku.position.x, aku.position.z); if (n) { permata += n; namaDaerah = ''; } } } else for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
+  if (dalam) { for (const g of ruang.orang) g.X.update(dt); if (ruang.tik) { const baru = ruang.tik(dt, waktu, aku.position.x, aku.position.z); for (const j of baru) { hasilTambang[j] = (hasilTambang[j] || 0) + 1; namaDaerah = ''; } } } else for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
   for (const f of gerak) f(dt, waktu);
   if (!dalam) for (const k of koin) if (k.visible) { k.rotation.y += dt * 2.4; if (Math.hypot(k.position.x - aku.position.x, k.position.z - aku.position.z) < .55) { k.visible = false; dapat++; namaDaerah = ''; } }
   const X = aku.position.x * S, Z = aku.position.z * S, k = (cam.aspect < 1 ? 1.18 : 1) * JAUH, a = awal ? 1 : 1 - Math.exp(-dt * 4.5); awal = false;
@@ -129,7 +129,7 @@ const bingkai = (kini) => {
   // petak yang terlalu jauh (di balik kabut) atau di belakang kamera tidak digambar
   if (!dalam) for (const g of petak) { const dx = g.pusat[0] - aku.position.x, dz = g.pusat[1] - aku.position.z; g.visible = Math.abs(dx) < 31 * JAUH && dz < 10 * JAUH && dz > -35; }
   if (hitung++ % 12 === 0) {
-    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (permata ? '  ·  ' + permata + ' permata' : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d; if (!dalam) denah();
+    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (Object.keys(hasilTambang).length ? '  ·  ' + Object.entries(hasilTambang).map(([j, n]) => n + ' ' + j).join(', ') : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d; if (!dalam) denah();
     if (!dalam && P.TAMBANG && D.pramuat && Math.hypot(aku.position.x - P.TAMBANG[0], aku.position.z - P.TAMBANG[1]) < 16) { D.pramuat(); D.pramuat = null; }
     const dekat = !dalam && P.PINTU.find((d) => Math.hypot(aku.position.x - d.dx, aku.position.z - d.dz) < 2.6), p = dalam ? 'Keluar lewat ' + ruang.keluarLewat + ' di bawah' : dekat ? 'Jalan ke pintu untuk masuk ke ' + dekat.nama : '';
     if (p !== petunjukKini) { petunjukKini = p; if (p) { petunjuk.textContent = p; petunjuk.style.opacity = 1; } else petunjuk.style.opacity = 0; }
