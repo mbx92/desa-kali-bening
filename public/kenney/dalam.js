@@ -27,7 +27,7 @@ D.aturan = aturan; D.OX = OX; D.OZ = OZ; D.khusus = {}; // khusus: ruang yang di
 function bangun(jenis, nama) {
   if (D.khusus[jenis]) return D.khusus[jenis](nama);
   const W = new N.Wadah(), kotak = [], bulat = [], warga = [], kaca2 = [];
-  let L = 6, T = 5;
+  let L = 6, T = 5, kompor = null;
   const taruh = (n, x, z, o = {}) => W.taruh(n, OX + x, o.y || 0, OZ + z, o);
   // lantai dan tiga dinding; sisi selatan terbuka supaya kamera bisa melihat ke dalam
   const ruang = (l, t, o) => {
@@ -45,6 +45,7 @@ function bangun(jenis, nama) {
     if (o.sisi === 'u') cz = hz + .07; if (o.sisi === 'b') cx = hx + .07; if (o.sisi === 't') cx = L - hx - .07;
     taruh(n, cx - (mx * cr + mz * sr), cz - (-mx * sr + mz * cr), { r, s, y: (o.y || 0) + .05, w: o.w || (n.startsWith('perabot/') || n.startsWith('laut/') ? kayu : undefined) });
     if (!o.lewat && !o.y) kotak.push([cx - hx + .03, cz - hz + .03, cx + hx - .03, cz + hz - .03]);
+    if (n === 'perabot/kitchenStove' && (jenis === 'rumah' || jenis === 'apartemen')) kompor = [OX + cx, OZ + cz, hx, hz, k[4] * s + .05]; // tempat memasak: letak, setengah tapak, tinggi permukaan
     return [cx, cz, hx, hz, k[4] * s];
   };
   const U = (n, x, o) => b(n, x, 0, 0, { ...o, sisi: 'u' }), B = (n, z, o) => b(n, 0, z, PI / 2, { ...o, sisi: 'b' }), Ti = (n, z, o) => b(n, 0, z, -PI / 2, { ...o, sisi: 't' });
@@ -109,7 +110,7 @@ function bangun(jenis, nama) {
   for (const [x, y] of kaca2) { const k = new THREE.Mesh(new THREE.PlaneGeometry(.66, .6), BINGKAI), c = new THREE.Mesh(new THREE.PlaneGeometry(.56, .5), LANGIT); k.position.set(OX + x, y, OZ + .012); c.position.set(OX + x, y, OZ + .02); const p = new THREE.Mesh(new THREE.PlaneGeometry(.04, .5), BINGKAI); p.position.set(OX + x, y, OZ + .026); g.add(k, c, p); }
   const { bolehDi, geser, cari } = aturan(L, T, kotak, bulat);
   if (!bolehDi(OX + L / 2, OZ + T - .95)) console.warn('Pintu masuk ruang tertutup perabot:', jenis);
-  return { g, nama, jenis, keluarLewat: 'keset merah', l: L, t: T, warga, orang: null, bolehDi, geser, cari, y: () => .05, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .8, tengah: [OX + L / 2, OZ + T / 2] };
+  return { g, nama, jenis, keluarLewat: 'keset merah', l: L, t: T, warga, orang: null, bolehDi, geser, cari, y: () => .05, masuk: [OX + L / 2, OZ + T - .95], keset: [OX + L / 2, OZ + T - .22], diKeset: (x, z) => z > OZ + T - .4 && Math.abs(x - OX - L / 2) < .8, tengah: [OX + L / 2, OZ + T / 2], kompor, petunjuk: kompor ? 'Dekati kompor, lalu tekan tombol kuning untuk memasak' : '' };
 }
 D.ruang = (pintu) => simpan[pintu.ruang] || (simpan[pintu.ruang] = bangun(pintu.ruang, pintu.nama));
 }
