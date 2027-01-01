@@ -23,16 +23,51 @@ canvas#layar{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tuas i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffdf5;border:3px solid #3b3024;box-sizing:border-box}
 #muat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#8fd694;color:#3b3024;font-weight:800;font-size:22px}
 #petunjuk{position:absolute;left:50%;bottom:calc(14px + var(--ab));transform:translateX(-50%);background:#3b3024cc;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;transition:opacity .6s}
-#tas{position:absolute;top:calc(10px + var(--at));left:calc(10px + var(--al));background:#fffdf5;color:#3b3024;border:3px solid #3b3024;border-radius:999px;padding:7px 18px;font:800 15px/1.2 inherit;box-shadow:0 4px 0 #3b302433}
+#hud{position:absolute;top:calc(10px + var(--at));left:calc(10px + var(--al));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#hud .baris{display:flex;align-items:center;gap:8px}
+#hud button{pointer-events:auto}
+#hud .tenaga{width:74px;height:16px;border:3px solid #3b3024;border-radius:999px;background:#fffdf5;overflow:hidden;box-shadow:0 3px 0 #3b302433}
+#hud .tenaga i{display:block;height:100%;width:100%;background:#4FB86A;transition:width .3s}
+#hud .koin{display:flex;align-items:center;gap:4px;background:#fffdf5;border:3px solid #3b3024;border-radius:999px;padding:2px 10px 2px 4px;font-weight:800;font-size:14px;color:#3b3024;box-shadow:0 3px 0 #3b302433}
+#hud .koin u{width:16px;height:16px;border-radius:50%;background:#ffd23f;border:2px solid #b8860b;box-sizing:border-box}
+#hud .misi{max-width:250px;text-align:left;background:#3b3024cc;color:#fff;border:0;border-radius:12px;padding:5px 10px;font:600 12px/1.25 inherit}
+#tas{background:#fffdf5;color:#3b3024;border:3px solid #3b3024;border-radius:999px;padding:7px 18px;font:800 15px/1.2 inherit;box-shadow:0 4px 0 #3b302433}
 #kabar{position:absolute;left:50%;top:calc(58px + var(--at));transform:translateX(-50%);background:#fffdf5;color:#3b3024;border:3px solid #3b3024;border-radius:14px;padding:6px 14px;font-size:14px;font-weight:700;max-width:70%;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #buku{position:absolute;inset:0;background:#3b302488;display:flex;align-items:center;justify-content:center;z-index:5}
 #buku[hidden]{display:none}
 #buku .lembar{background:#fffdf5;border:3px solid #3b3024;border-radius:18px;padding:10px 14px 12px;width:min(720px,calc(100% - 28px - var(--al) - var(--ar)));max-height:calc(100% - 16px);box-sizing:border-box;overflow:auto;color:#3b3024}
 #buku .kepala{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#buku .judul{font-size:17px;white-space:nowrap}
+#buku .tab{display:flex;gap:5px}
+#buku .tab button,#buku .tingkat button{border:3px solid #3b3024;border-radius:999px;background:#fffdf5;color:#3b3024;font:800 13px/1 inherit;padding:8px 11px;white-space:nowrap}
+#buku .tab button.pilih{background:#ffd23f}
+#buku .tingkat{display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+#buku .tingkat button.pilih{color:#fff}
+#buku .tingkat button[data-sub].pilih{background:#ffd23f;color:#3b3024}
+#buku .koinku{margin-left:auto;font-weight:800;font-size:14px}
+#buku .capai{border:3px solid;background:#fffdf5;opacity:.7}
+#buku .capai.raih{opacity:1;background:#fff3d6}
+#buku .medali{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;flex:none}
+#buku .ketkecil{display:block;font-size:12.5px;opacity:.85}
+#buku .misiBesar{background:#fff3d6;border-radius:14px;padding:10px 14px;margin-bottom:8px}
+#buku .misiBesar b{font-size:17px}
+#buku .misiBesar p{margin:3px 0 8px;font-size:14px}
+#buku .batang{height:14px;border:3px solid #3b3024;border-radius:999px;background:#fffdf5;overflow:hidden}
+#buku .batang i{display:block;height:100%;background:#4FB86A}
+#buku .hadiah{display:block;margin-top:5px;font-size:13px;font-weight:700}
+#buku .daftarMisi{display:flex;flex-wrap:wrap;gap:5px}
+#buku .daftarMisi span{background:#fff3d6;border-radius:999px;padding:4px 10px;font-size:12.5px;opacity:.55}
+#buku .daftarMisi .beres{opacity:1;color:#2e8b4a;font-weight:700}
+#buku .daftarMisi .kini{opacity:1;background:#ffd23f;font-weight:800}
+#buku .lapak{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#buku .barang .ik{width:30px;height:30px}
+#buku .barang{display:flex;flex-direction:column;align-items:center;gap:1px;background:#fff3d6;border:3px solid #3b3024;border-radius:14px;padding:4px 2px;color:#3b3024;font:inherit}
+#buku .barang b{font-size:12.5px}
+#buku .barang i{font-style:normal;font-size:12px;font-weight:700;color:#8a5a00}
+#buku .barang:disabled{opacity:.45}
+#buku .kosong{grid-column:1/-1;margin:14px 0;text-align:center;font-size:14px}
 #buku .ket{flex:1;font-size:12.5px;opacity:.8}
 #buku .tutup{width:40px;height:40px;border-radius:50%;border:3px solid #3b3024;background:#ffd23f;color:#3b3024;font-weight:800;font-size:16px;flex:none}
-#buku .tas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#buku .tas{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
 #buku .keping{display:flex;align-items:center;gap:3px;background:#fff3d6;border-radius:12px;padding:2px 9px 2px 3px;font-size:15px}
 #buku .keping.nol{opacity:.45}
 #buku .ik{width:34px;height:34px;border-radius:9px;display:block}
@@ -50,8 +85,8 @@ canvas#layar{position:absolute;inset:0;width:100%;height:100%;display:block}
 #buku .rahasia{opacity:.75}
 #buku .rahasia .isi{font-size:12.5px}
 #buku .tanya{width:46px;height:46px;border-radius:9px;background:#e6d5b0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;flex:none}
-#buku .masak{border:3px solid #3b3024;border-radius:999px;background:#ffd23f;color:#3b3024;font:800 14px/1 inherit;padding:9px 12px;flex:none}
-#buku .masak:disabled{background:#e6d5b0;opacity:.6}
+#buku .aksi{border:3px solid #3b3024;border-radius:999px;background:#ffd23f;color:#3b3024;font:800 14px/1 inherit;padding:9px 12px;flex:none}
+#buku .aksi:disabled{background:#e6d5b0;opacity:.6}
 </style>
 </head>
 <body>
@@ -64,12 +99,11 @@ canvas#layar{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="tirai"></div>
 <button id="acak" type="button">Pulau baru</button>
 <button id="aksi" type="button"></button>
-<button id="tas" type="button">Tas</button>
+<div id="hud"><div class="baris"><button id="tas" type="button">Tas</button><span class="tenaga" title="Tenaga"><i></i></span><span class="koin"><u></u><b>0</b></span></div><button class="misi" type="button"></button></div>
 <div id="kabar"></div>
 <div id="buku" hidden><div class="lembar">
-<div class="kepala"><b class="judul">Tas dan Buku Resep</b><span class="ket"></span><button class="tutup" type="button" aria-label="Tutup">✕</button></div>
-<div class="tas"></div>
-<div class="resep"></div>
+<div class="kepala"><div class="tab"></div><span class="ket"></span><button class="tutup" type="button" aria-label="Tutup">✕</button></div>
+<div class="badan"></div>
 </div></div>
 <div id="muat">Menyiapkan pulau…</div>
 </div>

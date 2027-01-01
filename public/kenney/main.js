@@ -69,13 +69,13 @@ const elAksi = $('#aksi'), alatTangan = {}; let sasaranKini = null, ayun = null;
 { const lengan = aku.getObjectByName('arm-right'); for (const [k, n, u] of [['beliung', 'alat/tool-pickaxe', 1.8], ['sekop', 'alat/tool-shovel', 1.6]]) { const a = N.benda(n, { s: u }, false); a.visible = false; a.position.set(-.25, 0, -.07); a.rotation.set(PI / 2, 0, 0); lengan.add(a); alatTangan[k] = a; }
   const sd = G.mk([G.p(G.cyl(.018, .022, .34, 8), '#C98F55', 0, .17, 0), G.p(G.sph(.06, 8, 6), '#C98F55', 0, .37, 0, { s: [1, 1.3, .45] })]); sd.castShadow = false; sd.visible = false; sd.position.set(-.25, 0, -.07); sd.rotation.set(PI / 2, 0, 0); lengan.add(sd); alatTangan.sendok = sd; }
 const beraksi = () => {
-  const s = sasaranKini; if (!s || ayun || sibuk || MASAK.terbuka) return; rute = null; tanda.visible = false; if (s.buka) return s.buka();
+  const s = sasaranKini; if (!s || ayun || sibuk || MASAK.terbuka) return; rute = null; tanda.visible = false; if (s.buka) return s.buka(); if (s.alat !== 'sendok' && !MASAK.pakaiTenaga()) return; // memukul dan mencangkul memakai tenaga
   hadap.r = aku.rotation.y = Math.atan2(s.x - aku.position.x, s.z - aku.position.z); ayun = { t: 0, s, kena: false }; aku.main('idle'); aku.main('attack-melee-right', .07, .75); for (const k in alatTangan) alatTangan[k].visible = k === s.alat;
 };
 const tikAksi = (dt, dalam) => {
   if (ayun) {
     ayun.t += dt;
-    if (!ayun.kena && ayun.t > .3) { ayun.kena = true; const h = (ayun.s.pukul || ruang.pukul)(ayun.s); if (h === 'pecah') { nada(150, .16, 'square', .13, 70); setTimeout(() => { nada(660, .09, 'triangle', .12); setTimeout(() => nada(880, .14, 'triangle', .12), 90); }, 180); } else if (h) nada(ayun.s.alat === 'sekop' ? 170 : 260, .08, 'square', .12, ayun.s.alat === 'sekop' ? 110 : 170); }
+    if (!ayun.kena && ayun.t > .3) { ayun.kena = true; const h = (ayun.s.pukul || ruang.pukul)(ayun.s); if (h === 'pecah') { if (!ayun.s.pukul) MASAK.catat('pecah'); nada(150, .16, 'square', .13, 70); setTimeout(() => { nada(660, .09, 'triangle', .12); setTimeout(() => nada(880, .14, 'triangle', .12), 90); }, 180); } else if (h) nada(ayun.s.alat === 'sekop' ? 170 : 260, .08, 'square', .12, ayun.s.alat === 'sekop' ? 110 : 170); }
     if (ayun.t > .56) { for (const k in alatTangan) alatTangan[k].visible = false; ayun = null; }
   }
   const s = dalam && !sibuk ? (ruang.aksi ? ruang.aksi(aku.position.x, aku.position.z) : MASAK.aksi(ruang, aku.position.x, aku.position.z)) : null;
@@ -142,7 +142,7 @@ const suasana = (dalam) => { scene.background.copy(dalam ? WARNA_DALAM : WARNA_L
 const ganti = (f) => { if (sibuk) return; sibuk = true; rute = null; mauMasuk = null; tanda.visible = false; const jalan = () => { f(); awal = true; namaDaerah = ''; tirai.style.opacity = 0; sibuk = false; }; if (q.has('foto')) return jalan(); tirai.style.opacity = 1; setTimeout(jalan, 280); };
 function masuk(d) {
   ganti(() => {
-    ruang = D.ruang(d); pintuKini = d;
+    ruang = D.ruang(d); pintuKini = d; MASAK.bangunan(d.ruang);
     if (!ruang.orang) { Sc.add(ruang.g); ruang.orang = ruang.warga.map(([n, x, z, r, k, y]) => { const g = N.tokoh('orang/character-' + n); g.position.set(x, .05 + (y || 0), z); g.rotation.y = r; g.main(k); g.X.update(Math.random() * 3); ruang.g.add(g); return g; }); }
     ruang.g.visible = true; tempat = ruang; aku.position.set(ruang.masuk[0], .05, ruang.masuk[1]); hadap.r = aku.rotation.y = PI; suasana(true);
   });
@@ -156,9 +156,9 @@ const nilaiLancar = (raw) => { if (q.has('foto') || raw > .25) return; UK.n++; U
 const bingkai = (kini) => {
   const raw = (kini - lalu) / 1000, dt = Math.min(.05, raw); lalu = kini; waktu += dt; G.t = waktu; nilaiLancar(raw);
   if (!sibuk && !ayun && !MASAK.terbuka) langkah(dt); aku.X.update(dt); const dalam = tempat !== P; tikAksi(dt, dalam); MASAK.tik(dt, waktu, dalam, ruang);
-  if (dalam) { for (const g of ruang.orang) g.X.update(dt); if (ruang.tik) { const baru = ruang.tik(dt, waktu, aku.position.x, aku.position.z); for (const j of baru) { hasilTambang[j] = (hasilTambang[j] || 0) + 1; namaDaerah = ''; } } } else for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
+  if (dalam) { for (const g of ruang.orang) g.X.update(dt); if (ruang.tik) { const baru = ruang.tik(dt, waktu, aku.position.x, aku.position.z); for (const j of baru) { hasilTambang[j] = (hasilTambang[j] || 0) + 1; MASAK.tambang(j); } } } else for (const g of warga) if (Math.abs(g.position.x - aku.position.x) < 14 && g.position.z - aku.position.z < 5 && g.position.z - aku.position.z > -26) g.X.update(dt);
   for (const f of gerak) f(dt, waktu);
-  if (!dalam) for (const k of koin) if (k.visible) { k.rotation.y += dt * 2.4; if (Math.hypot(k.position.x - aku.position.x, k.position.z - aku.position.z) < .55) { k.visible = false; dapat++; namaDaerah = ''; } }
+  if (!dalam) for (const k of koin) if (k.visible) { k.rotation.y += dt * 2.4; if (Math.hypot(k.position.x - aku.position.x, k.position.z - aku.position.z) < .55) { k.visible = false; dapat++; MASAK.koin(1); nada(990, .06, 'triangle', .1, 1320); } }
   const X = aku.position.x * S, Z = aku.position.z * S, k = (cam.aspect < 1 ? 1.18 : 1) * JAUH, a = awal ? 1 : 1 - Math.exp(-dt * 4.5); awal = false;
   cp.set(X, G.K.KAMERA.y * k, Z + G.K.KAMERA.z * k); cl.set(X, 1.1, Z - 1.6); cam.position.lerp(cp, a); look.lerp(cl, a); cam.lookAt(look);
   G.tikLangit(0, 0, dalam); sun.position.copy(G.arahSurya).add(look).setY(G.arahSurya.y); sun.target.position.copy(look); G.pl.position.set(X, 0, Z);
@@ -166,14 +166,14 @@ const bingkai = (kini) => {
   if (!dalam) for (const g of petak) { const dx = g.pusat[0] - aku.position.x, dz = g.pusat[1] - aku.position.z; g.visible = Math.abs(dx) < 31 * JAUH && dz < 10 * JAUH && dz > -35; }
   if (!dalam && hitung % 3 === 0) denah();
   if (hitung++ % 12 === 0) {
-    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (Object.keys(hasilTambang).length ? '  ·  ' + Object.entries(hasilTambang).map(([j, n]) => n + ' ' + j).join(', ') : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d;
+    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d;
     if (!dalam && P.TAMBANG && D.pramuat && Math.hypot(aku.position.x - P.TAMBANG[0], aku.position.z - P.TAMBANG[1]) < 16) { D.pramuat(); D.pramuat = null; }
     const dekat = !dalam && P.PINTU.find((d) => Math.hypot(aku.position.x - d.dx, aku.position.z - d.dz) < 2.6), p = dalam ? (ruang.petunjuk && !(ruang.jenis === 'tambang' ? Object.keys(hasilTambang).length : MASAK.pernahBuka) ? ruang.petunjuk : 'Keluar lewat ' + ruang.keluarLewat + ' di bawah') : dekat ? 'Jalan ke pintu untuk masuk ke ' + dekat.nama : '';
     if (p !== petunjukKini) { petunjukKini = p; if (p) { petunjuk.textContent = p; petunjuk.style.opacity = 1; } else petunjuk.style.opacity = 0; }
   }
   G.gambar(dt); requestAnimationFrame(bingkai);
 };
-MASAK.pasang({ Sc, scene, R, aku, nada, tas: $('#tas'), buku: $('#buku'), kabar: $('#kabar'), ikonLatar: '#FFF3D6', ruang: () => (tempat !== P ? ruang : null), pusatCahaya: () => sun.target.position });
+MASAK.pasang({ Sc, scene, R, aku, nada, tas: $('#tas'), buku: $('#buku'), kabar: $('#kabar'), hud: $('#hud'), ikonLatar: '#FFF3D6', ruang: () => (tempat !== P ? ruang : null), pusatCahaya: () => sun.target.position });
 G.mutu = 1; // tanpa motion blur
 $('#muat').remove(); requestAnimationFrame(bingkai);
 $('#acak').addEventListener('click', () => { $('#acak').textContent = 'Menyusun pulau...'; setTimeout(P.pulauBaru, 30); });
