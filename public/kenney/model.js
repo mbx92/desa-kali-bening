@@ -11,7 +11,7 @@ window.ASET.data = null;
 // Warna titik disimpan apa adanya (sRGB), jadi diluruskan di kartu grafis.
 const lurus = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvColor.rgb = pow(vColor.rgb, vec3(2.2));\n#endif'); };
 { const lama = G.TM.onBeforeCompile; G.TM.onBeforeCompile = (sh) => { lama(sh); lurus(sh); }; G.TM.customProgramCacheKey = () => 'kenney'; }
-const bahan = { w: G.TM, air: G.AIR };
+const bahan = { w: G.TM, air: G.AIR, alir: G.ALIR };
 N.bahan = bahan;
 // Gambar Retro Urban yang kusam diganti bahan game lama: [nomor bahan, warna]. 'cat' = warna cat gedung (o.cat di taruh)
 const B = G.BAHAN, GANTI = { wall: [B.plester, 'cat'], wall_lines: [B.plester, 'cat'], metal_wall: [B.plester, 'cat'], concrete: [B.plester, [214, 208, 198]], metal: [B.logam, [108, 114, 126]], asphalt: [B.tanah, [92, 95, 104]],
@@ -37,13 +37,13 @@ N.segitiga = (n, kunci) => { const o = []; for (const b of model[n]) if (b.k ===
 // Penampung: banyak benda diam digabung menjadi satu mesh per bahan
 N.Wadah = class {
   constructor() { this.k = {}; }
-  // o: r putaran (radian), s ukuran (angka atau [x,y,z]), w(c, x, y, z) pengganti warna, t warna tanah untuk bagian rumput kepingan, m bahan paksa (angka atau fungsi warna)
+  // o: r putaran (radian), s ukuran (angka atau [x,y,z]), alir: bagian air memakai bahan air terjun, w(c, x, y, z) pengganti warna, t warna tanah untuk bagian rumput kepingan, m bahan paksa (angka atau fungsi warna)
   taruh(n, x, y, z, o = {}) {
     if (!model[n]) throw new Error('Model tidak ada: ' + n);
     const s = Array.isArray(o.s) ? o.s : [o.s || 1, o.s || 1, o.s || 1], cr = Math.cos(o.r || 0), sr = Math.sin(o.r || 0);
     const S = G.SKALA, UL = G.ULANG;
     for (const b of model[n]) {
-      buka(b); const g = GANTI[b.k], jadiW = o.airJadi != null && b.k === 'air', kb = g || jadiW ? 'w' : b.k, pakaiGambar = b.U && !g, W = this.k[kb] = this.k[kb] || { p: [], n: [], c: [], u: [], m: [], i: [], v: 0 };
+      buka(b); const g = GANTI[b.k], jadiW = o.airJadi != null && b.k === 'air', kb = jadiW && o.alir ? 'alir' : g || jadiW ? 'w' : b.k, pakaiGambar = b.U && !g, W = this.k[kb] = this.k[kb] || { p: [], n: [], c: [], u: [], m: [], i: [], v: 0 };
       for (let i = 0; i < b.nv; i++) {
         const px = b.P[i * 3] / 2000 * s[0], py = b.P[i * 3 + 1] / 2000 * s[1], pz = b.P[i * 3 + 2] / 2000 * s[2], nx = b.Nn[i * 4], ny = b.Nn[i * 4 + 1], nz = b.Nn[i * 4 + 2];
         const X = x + px * cr + pz * sr, Y = y + py, Z = z - px * sr + pz * cr, NX = nx * cr + nz * sr, NZ = -nx * sr + nz * cr; W.p.push(X, Y, Z); W.n.push(NX, ny, NZ, 0);
@@ -71,7 +71,7 @@ N.Wadah = class {
       e.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(W.c), 4, true));
       if (W.m.length) { e.setAttribute('uvB', new THREE.Float32BufferAttribute(W.u, 2)); e.setAttribute('bahan', new THREE.Float32BufferAttribute(W.m, 1)); } else e.setAttribute('uv', new THREE.Float32BufferAttribute(W.u, 2));
       e.setIndex(W.v > 65535 ? new THREE.Uint32BufferAttribute(W.i, 1) : new THREE.Uint16BufferAttribute(W.i, 1));
-      const m = new THREE.Mesh(e, bahan[k]); m.castShadow = bayang && k !== 'air'; m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m);
+      const m = new THREE.Mesh(e, bahan[k]); m.castShadow = bayang && k !== 'air' && k !== 'alir'; m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m);
     }
     this.k = {}; return g;
   }

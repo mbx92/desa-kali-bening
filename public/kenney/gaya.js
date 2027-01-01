@@ -106,4 +106,29 @@ AIR.onBeforeCompile = (sh) => {
   G.pasangUdara(sh);
 };
 AIR.customProgramCacheKey = () => 'air'; AIR.envMapIntensity = .55;
+
+// ===== AIR TERJUN =====
+// Air yang jatuh: garis-garis putih mengalir turun dan buih di kakinya, dihitung dari rumus di kartu grafis (tanpa berkas gambar).
+// Arah alir dibaca dari letak titik: di bibir tebing air maju (z), di muka tebing air turun (y).
+const ALIR = G.ALIR = new THREE.MeshStandardMaterial({ roughness: .3 });
+ALIR.onBeforeCompile = (sh) => {
+  sh.uniforms.waktuAir = G.waktuAir;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDunia;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunia = ( modelMatrix * vec4( position, 1. ) ).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    uniform float waktuAir; varying vec3 vDunia;
+    float acakA( vec2 k ) { return fract( sin( dot( k, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+    float derauA( vec2 q ) { vec2 i = floor( q ), f = fract( q ); f = f * f * ( 3. - 2. * f ); return mix( mix( acakA( i ), acakA( i + vec2( 1., 0. ) ), f.x ), mix( acakA( i + vec2( 0., 1. ) ), acakA( i + vec2( 1., 1. ) ), f.x ), f.y ); }`)
+    .replace('#include <map_fragment>', `
+    vec3 d = vDunia / ${G.SKALA.toFixed(1)}; float l = d.y - d.z, t = mod( waktuAir, 600. );
+    float a = derauA( vec2( d.x * 13., l * 1.5 + t * 2.8 ) ), b = derauA( vec2( d.x * 29. + 7., l * 3. + t * 4.4 ) ), c = derauA( vec2( d.x * 4., l * .7 + t * 1.5 ) );
+    vec3 w = mix( vec3( .27, .64, .84 ), vec3( .52, .83, .93 ), c );
+    w = mix( w, vec3( .95, .99, 1. ), smoothstep( .48, .72, a * .55 + b * .45 ) );
+    w = mix( w, vec3( 1. ), clamp( smoothstep( .8, .05, d.y ) * ( .3 + b * 1.1 ), 0., 1. ) );
+    diffuseColor.rgb = pow( w, vec3( 2.2 ) );`)
+    .replace('#include <color_fragment>', '')
+    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .25;');
+  G.pasangUdara(sh);
+};
+ALIR.customProgramCacheKey = () => 'alir';
 }

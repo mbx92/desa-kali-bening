@@ -100,8 +100,15 @@ addEventListener('resize', tata); tata(); setTimeout(() => { petunjuk.style.opac
 // ===== DENAH KECIL =====
 const WARNA = { a: '#57BDE3', r: '#8FD694', p: '#E8C58C', s: '#F6DFA6', b: '#EFE2C8', k: '#D5D2CB', j: '#8D93A0' };
 P.gambarDenah = (cv, k) => { const c = cv.getContext('2d'); cv.width = P.L * k; cv.height = P.T * k; for (let z = 0; z < P.T; z++) for (let x = 0; x < P.L; x++) { const i = z * P.L + x, t = P.tanah[i]; c.fillStyle = P.tinggi[i] ? '#9AA7A0' : P.jembatan[i] ? '#B9824F' : t !== 'a' && (P.padat[i] & 1) ? (P.daerah(x, z).id === 'kota' ? '#F39A76' : P.daerah(x, z).id === 'kastel' ? '#B9B2C9' : '#D9604C') : t === 'r' && P.padat[i] & 2 ? '#5FB870' : WARNA[t]; c.fillRect(x * k, z * k, k, k); } c.fillStyle = '#6B5744'; c.fillRect((P.REL.x1 - 2) * k, (P.REL.z + .35) * k, (P.REL.x2 - P.REL.x1 + 5) * k, k * .3); };
-const dasarDenah = document.createElement('canvas'); P.gambarDenah(dasarDenah, 2.5); const cvD = $('#denah'), cD = cvD.getContext('2d');
-const denah = () => { cD.drawImage(dasarDenah, 0, 0, 300, 250); cD.fillStyle = '#fff'; cD.strokeStyle = '#3b3024'; cD.lineWidth = 3; cD.beginPath(); cD.arc(aku.position.x * 2.5, aku.position.z * 2.5, 6, 0, 7); cD.fill(); cD.stroke(); };
+// Hanya daerah di sekitar tokoh yang digambar (sekitar 37 x 31 kepingan), tokoh selalu di tengah. Pintu yang bisa dimasuki diberi titik kuning.
+const KD = 8, dasarDenah = document.createElement('canvas'); P.gambarDenah(dasarDenah, KD); const cvD = $('#denah'), cD = cvD.getContext('2d');
+{ const c = dasarDenah.getContext('2d'); c.fillStyle = '#FFD23F'; c.strokeStyle = '#3b3024'; c.lineWidth = 1.5; for (const d of P.PINTU) { c.beginPath(); c.arc((d.dx + .5) * KD, (d.dz + .5) * KD, 4, 0, 7); c.fill(); c.stroke(); } }
+let denahX = -99, denahZ = -99;
+const denah = () => {
+  const x = Math.round((aku.position.x + .5) * KD), z = Math.round((aku.position.z + .5) * KD); if (x === denahX && z === denahZ) return; denahX = x; denahZ = z;
+  cD.fillStyle = '#57BDE3'; cD.fillRect(0, 0, 300, 250); cD.drawImage(dasarDenah, 150 - x, 125 - z);
+  cD.fillStyle = '#fff'; cD.strokeStyle = '#3b3024'; cD.lineWidth = 3; cD.beginPath(); cD.arc(150, 125, 7, 0, 7); cD.fill(); cD.stroke();
+};
 
 // ===== PUTARAN =====
 // Kamera sama dengan game lama: dari belakang tokoh, menghadap utara (angka di G.K.KAMERA).
@@ -126,8 +133,11 @@ const langkah = (dt) => {
 // ===== MASUK DAN KELUAR BANGUNAN =====
 const tirai = $('#tirai'), WARNA_LUAR = scene.background.clone(), WARNA_DALAM = new THREE.Color('#241F1B');
 // tanda kuning yang melayang di atas pintu yang bisa dimasuki
+// buih di kaki air terjun: gumpalan putih yang naik turun
+{ const [tx, tz] = P.TERJUN, b = [0, 1].map((g) => { const m = G.mk([0, 1, 2, 3, 4, 5, 6].filter((i) => i % 2 === g).map((i) => G.p(G.gumpal(i, 2), '#FFFFFF', -1.29 + i * .43, 0, (i % 3) * .07, { s: [.3, .15, .24] }))); m.position.set(tx, 0, tz + .44); m.castShadow = false; Sc.add(m); return m; });
+  gerak.push((dt, w) => { b[0].scale.y = 1 + Math.sin(w * 6) * .3; b[1].scale.y = 1 + Math.sin(w * 6 + 2.4) * .3; }); P.buih = b; }
 const tandaPintu = P.PINTU.map((d, i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.17), new THREE.MeshBasicMaterial({ color: '#FFD23F' })); m.scale.y = 1.5; const t = timurkah(d); m.position.set(d.x + (t ? .75 : 0), 1.45, d.z + (t ? 0 : .75)); Sc.add(m); gerak.push((dt, w) => { m.position.y = 1.45 + Math.sin(w * 3 + i) * .08; m.rotation.y += dt * 2; }); return m; });
-const suasana = (dalam) => { scene.background.copy(dalam ? WARNA_DALAM : WARNA_LUAR); scene.fog.color.copy(scene.background); laut.visible = !dalam; for (const m of tandaPintu) m.visible = !dalam; $('#denah').style.display = $('#acak').style.display = dalam ? 'none' : ''; if (dalam) for (const g of petak) g.visible = false; };
+const suasana = (dalam) => { scene.background.copy(dalam ? WARNA_DALAM : WARNA_LUAR); scene.fog.color.copy(scene.background); laut.visible = !dalam; for (const m of tandaPintu) m.visible = !dalam; for (const m of P.buih) m.visible = !dalam; $('#denah').style.display = $('#acak').style.display = dalam ? 'none' : ''; if (dalam) for (const g of petak) g.visible = false; };
 const ganti = (f) => { if (sibuk) return; sibuk = true; rute = null; mauMasuk = null; tanda.visible = false; const jalan = () => { f(); awal = true; namaDaerah = ''; tirai.style.opacity = 0; sibuk = false; }; if (q.has('foto')) return jalan(); tirai.style.opacity = 1; setTimeout(jalan, 280); };
 function masuk(d) {
   ganti(() => {
@@ -153,8 +163,9 @@ const bingkai = (kini) => {
   G.tikLangit(0, 0, dalam); sun.position.copy(G.arahSurya).add(look).setY(G.arahSurya.y); sun.target.position.copy(look); G.pl.position.set(X, 0, Z);
   // petak yang terlalu jauh (di balik kabut) atau di belakang kamera tidak digambar
   if (!dalam) for (const g of petak) { const dx = g.pusat[0] - aku.position.x, dz = g.pusat[1] - aku.position.z; g.visible = Math.abs(dx) < 31 * JAUH && dz < 10 * JAUH && dz > -35; }
+  if (!dalam && hitung % 3 === 0) denah();
   if (hitung++ % 12 === 0) {
-    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (Object.keys(hasilTambang).length ? '  ·  ' + Object.entries(hasilTambang).map(([j, n]) => n + ' ' + j).join(', ') : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d; if (!dalam) denah();
+    const d = (dalam ? ruang.nama : P.daerah(aku.position.x, aku.position.z).n) + (dapat ? '  ·  ' + dapat + ' koin' : '') + (Object.keys(hasilTambang).length ? '  ·  ' + Object.entries(hasilTambang).map(([j, n]) => n + ' ' + j).join(', ') : ''); if (d !== namaDaerah) $('#daerah').textContent = namaDaerah = d;
     if (!dalam && P.TAMBANG && D.pramuat && Math.hypot(aku.position.x - P.TAMBANG[0], aku.position.z - P.TAMBANG[1]) < 16) { D.pramuat(); D.pramuat = null; }
     const dekat = !dalam && P.PINTU.find((d) => Math.hypot(aku.position.x - d.dx, aku.position.z - d.dz) < 2.6), p = dalam ? (ruang.petunjuk && !Object.keys(hasilTambang).length ? ruang.petunjuk : 'Keluar lewat ' + ruang.keluarLewat + ' di bawah') : dekat ? 'Jalan ke pintu untuk masuk ke ' + dekat.nama : '';
     if (p !== petunjukKini) { petunjukKini = p; if (p) { petunjuk.textContent = p; petunjuk.style.opacity = 1; } else petunjuk.style.opacity = 0; }

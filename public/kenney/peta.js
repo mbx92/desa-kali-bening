@@ -130,6 +130,7 @@ P.DAERAH = [
   { id: 'gunung', n: 'Hutan dan Air Terjun', k: [HULU - 24, 1, HULU + 24, 13], t: [HULU, 1.5] }, { id: 'danau', n: 'Danau', k: [DANAU[0] - 9, DANAU[1] - 7, DANAU[0] + 9, DANAU[1] + 7], t: [DANAU[0], DANAU[1]] },
 ];
 P.MULAI = [DX + .3, DZ + 2];
+P.TERJUN = [HULU, 8];
 P.TITIK = { ...(P.TAMBANG ? { tambang: [P.TAMBANG[0], P.TAMBANG[1] + 2.4] } : {}), desa: P.MULAI, kastel: [SX, SZ + 10.4], pelataran: [SX, SZ + 2.5], kota: [KX, KOTA.z + KOTA.d + .4], med: [MX + 2, MZ + 3], danau: [P.DERMAGA_DANAU[0], P.DERMAGA_DANAU[1] - 1], air: [HULU + 2, 12.5] };
 
 // ===== WARNA TANAH =====
@@ -446,7 +447,7 @@ P.gelar = () => {
   gelar();
   // tebing dan air terjun
   for (let z = 0; z < T; z++) for (let x = 0; x < L; x++) for (let h = 0; h < tinggi[idx(x, z)]; h++) { const gua = !h && P.TAMBANG && x === P.TAMBANG[0] && z === P.TAMBANG[1]; taruh(gua ? 'alam/cliff_cave_rock' : 'alam/cliff_block_rock', x, z, { y: h, t: campur(RUMPUT, RUMPUT2, derau(x * .3, z * .3)), u: .6 }); if (gua) taruh('alam/cliff_block_rock', x, z - .2, { s: [.98, .93, .55], t: [22, 19, 18], w: () => [22, 19, 18], mt: BH.batu }); } // kepingan gua hanya selembar tipis berlubang, jadi di belakangnya diberi balok gelap
-  for (let x = HULU - 1; x <= HULU + 1; x++) for (let y = 0; y < 2; y++) taruh('alam/cliff_waterfall_rock', x, 8, { y, r: PI, airJadi: [150, 215, 240] });
+  for (let x = HULU - 1; x <= HULU + 1; x++) for (let y = 0; y < 2; y++) taruh('alam/cliff_waterfall_rock', x, 8, { y, r: PI, airJadi: [150, 215, 240], alir: true });
   // jembatan
   for (const k in jembatan) { const x = k % L, z = k / L | 0; taruh('alam/bridge_wood', x, z, { r: jembatan[k] === 'z' ? PI / 2 : 0 }); }
   rel(); tambang(); kastel(); kota(); desa(); med(); alam(); tumbuhan();
