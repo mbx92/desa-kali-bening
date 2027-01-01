@@ -70,7 +70,7 @@ function muatS(x) {
   S.petak = pt.length == N ? pt.map((a) => { a = larik(a, 4); const c = bul(a[1], -1, TANAMAN.length - 1, -1); return [c >= 0 ? 1 : bul(a[0], 0, 4), c, c < 0 ? 0 : bul(a[2], 0, 99), c < 0 ? 0 : bul(a[3], 0, 1)]; }) : ladangBaru();
   // ternak: [jenis, sudah makan, rasa sayang 0-100, hasil siap diambil, sudah dielus]
   S.ternak = larik(x.ternak, K.MAKS_TERNAK).map((a) => larik(a, 5)).map((a) => (x.v ? [bul(a[0], 0, TERNAK.length - 1), bul(a[1], 0, 1), bul(a[2], 0, 100, 20), bul(a[3], 0, 1), bul(a[4], 0, 1)] : [bul(a[0], 0, 2), 0, 20, 0, 0]));
-  S.hias = larik(x.hias, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, 5), num(a[1], -9, 9), num(a[2], -9, 9)]);
+  S.hias = larik(x.hias, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, G.HIASAN.length - 1), num(a[1], -9, 9), num(a[2], -9, 9)]);
   const al = larik(x.alat, 2); S.alat = [bul(al[0], 1, 3, 1), bul(al[1], 1, 3, 1)]; // tingkat cangkul dan penyiram
   S.air = bul(x.air, 0, K.ISI_PENYIRAM[S.alat[1]], K.ISI_PENYIRAM[S.alat[1]]);
   S.benih = {}; for (const a of TANAMAN) S.benih[a.j] = bul(x.benih && x.benih[a.j], 0, 999);
@@ -116,7 +116,7 @@ function bacaLadang(o) {
   if (!o || typeof o != 'object' || typeof o.p != 'string' || o.p.length != N * 2) return null;
   const r = larik(o.r, 11), p = [];
   for (let i = 0; i < N; i++) { let n = parseInt(o.p.substr(i * 2, 2), 36); if (!(n >= 0 && n < 440)) n = 0; const a = Math.floor(n / 220); n %= 220; const st = Math.floor(n / 55); n %= 55; const c = Math.min(TANAMAN.length, Math.floor(n / 5)) - 1; p.push([n % 5, c, c < 0 ? 0 : st, a]); }
-  return { r: [[1, 3, 1], [0, K.PALU, K.PALU], [0, 4], [0, 4], [0, 2], [0, 1], [0, 15], [0, 3], [0, 4], [0, 2], [0, 1]].map((a, i) => bul(r[i], ...a)), p, t: larik(o.t, K.MAKS_TERNAK).map((a) => larik(a, 2)).map((a) => [bul(a[0], 0, TERNAK.length - 1), bul(a[1], 0, 2)]), h: larik(o.h, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, 5), num(a[1], -9, 9), num(a[2], -9, 9)]) };
+  return { r: [[1, 3, 1], [0, K.PALU, K.PALU], [0, 4], [0, 4], [0, 2], [0, 1], [0, 15], [0, 3], [0, 4], [0, 2], [0, 1]].map((a, i) => bul(r[i], ...a)), p, t: larik(o.t, K.MAKS_TERNAK).map((a) => larik(a, 2)).map((a) => [bul(a[0], 0, TERNAK.length - 1), bul(a[1], 0, 2)]), h: larik(o.h, K.MAKS_HIAS).map((a) => larik(a, 3)).map((a) => [bul(a[0], 0, G.HIASAN.length - 1), num(a[1], -9, 9), num(a[2], -9, 9)]) };
 }
 // isi ladang sendiri dalam bentuk yang sama dengan ladang teman
 const ladangku = () => ({ r: kodeRumah(), p: S.petak.map((a) => [a[0], a[1], tahapP(a), a[3]]), t: S.ternak.map((a) => [a[0], tahapT(a)]), h: S.hias });
