@@ -124,6 +124,13 @@ AREA.desa = {
     for (const [x, z] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) { A.pasang(G.lampuJalan(), x, z, x > 0 ? PI : 0); A.blok(x, z, .35); const h = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24), G.halo); h.rotation.x = -PI / 2; h.position.set(x, .05, z); A.o.add(h); }
     for (const [x, z, r] of [[-4.2, -7.6, 0], [4.2, 7.6, PI]]) { A.pasang(G.bangkuB(), x, z, r); A.dinding(x, z, 1.8, .7); }
     for (const [x, z] of [[-24, -20], [-11.5, -9], [11, -8.5], [-24, 6], [-11, 20], [11.5, 20.5], [21, 20.5], [-25, 20], [21, -20.5]]) { const o = mk(G.pohonB(musim, 'daun', G.benih(x, z))); A.pasang(o, x, z); A.blok(x, z, .6); A.redup.push({ o, x, z, hw: 2.4 }); }
+    // ornamen Kenney (perabot.js): dua lapak pasar, gerobak jerami, tong dan peti kayu di dekat toko, bendera di Balai Desa
+    const O = G.ORNAMEN, isi = [], orn = (parts, x, z, ry = 0) => A.pasang(parts, x, z, ry);
+    for (const [n, x, z, xs] of [['lapakMerah', -11.2, -4.2, ['tomat', 'labu']], ['lapakHijau', 11.2, -4.2, ['kubis', 'jagung']]]) { orn(O[n](), x, z); A.dinding(x, z, 2.4, 1.8); xs.forEach((j, i) => isi.push(...geser(BARANG[j].b(), x + (i ? .5 : -.5), .9, z + .35, 1.3))); }
+    orn([...O.gerobak(), ...geser(O.jerami(), 0, .42, -.1, .8)], -13.6, -3.9, .5); A.blok(-13.6, -3.9, .85);
+    for (const [n, x, z, r] of [['tong', -21.3, -10.6, .35], ['tong', -20.8, -11.2, .35], ['kotak', -20.5, -10.2, .4], ['tong', -21.6, 9.4, .35], ['kotak', -21.7, 10.2, .4], ['kotak', 20.9, -11.3, .4], ['tong', 20.8, -10.6, .35]]) { isi.push(...geser(O[n](), x, 0, z)); A.blok(x, z, r); }
+    for (const x of [12.4, 18.6]) { isi.push(...geser(O.bendera(), x, 0, 12.2, 1.3)); A.blok(x, 12.2, .25); }
+    A.o.add(mk(isi));
     G.pasangFestival(A, 'desa');
     // air mancur memercik setelah jadi
     A.tik.push((d) => { if (tengahJs && Math.random() < d * 14) G.part(G.rnd(-.2, .2), 2.3, G.rnd(-.2, .2), G.rnd(-1.2, 1.2), G.rnd(2.5, 4), G.rnd(-1.2, 1.2), .9, '#BFEAF7', .7, 9); });

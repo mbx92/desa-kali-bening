@@ -65,7 +65,7 @@ Tiap pemain punya ladang sendiri. Desa dipakai bersama.
 - **Bahan bangunan:** kayu dan batu dari ladang, hutan, atau gunung; tanah liat digali di tepi Danau; pasir di Pantai. Di meja tukang (kiri rumah), kayu jadi papan dan tembaga jadi paku. Di tungku, tanah liat jadi bata atau genting dan pasir jadi kaca, siap besok pagi.
 - **Tempat ternak:** siang cerah mereka merumput di padang. Sore (17.30) mereka berjalan pulang ke kandang merah, dan pagi keluar lagi. Kalau hujan atau salju turun, mereka berteduh di kandang seharian.
 - **Rumah:** kumpulkan kayu (goyang pohon sekali sehari, belah tunggul) untuk memperbesar rumah. Dinding dan atap bisa dicat, halaman bisa dihias. Semuanya lewat papan di samping rumah.
-- **Masuk bangunan:** rumah dan kandang merah di ladang bisa dimasuki lewat pintunya, juga milik teman yang dikunjungi. Ruang dalam rumah membesar mengikuti tingkatnya. Di kandang, ternak bisa diberi makan, dielus, dan diambil hasilnya. Keluar lewat keset di pintu.
+- **Masuk bangunan:** rumah dan kandang merah di ladang bisa dimasuki lewat pintunya, juga milik teman yang dikunjungi. Ruang dalam rumah membesar mengikuti tingkatnya. Dapur ada mulai rumah besar, TV dan radio di rumah bertingkat. Di kandang, ternak bisa diberi makan, dielus, dan diambil hasilnya. Keluar lewat keset di pintu.
 - **Desa:** Toko Serba Ada (benih, ternak), Pandai Besi (cangkul dan penyiram yang mengenai 3 lalu 9 petak), Kedai Nenek Lin (makanan, memasak jiaozi dari 3 kubis), Balai Desa (kalender, ramalan cuaca, gotong royong).
 - **Gotong royong:** semua pemain menyumbang kayu, batu, dan koin di Balai Desa. Ada dua proyek: air mancur alun-alun, dan jembatan yang membuka jalan ke Peternakan.
 - **Hutan** (gerbang utara ladang): tebang pohon untuk kayu (sekali sehari tiap pohon), pungut jamur, beri, bunga, atau kenari sesuai musim. Pak Wira si tukang kayu memperluas padang rumput sampai muat 8 ternak.
@@ -151,3 +151,7 @@ Keadaan desa bersama (tanggal, cuaca, gotong royong) juga tersimpan di database 
 Jalankan di jaringan rumah saja, jangan dibuka ke internet, karena tidak ada login.
 
 Pustaka: three.js dan qrcode-generator (MIT), font Grandstander dan Nunito (SIL OFL 1.1).
+
+## Aset pihak lain
+
+Sebagian perabot rumah, hiasan halaman, dan ornamen desa memakai model Kenney dari www.kenney.nl, lisensi CC0. Modelnya diambil dari cabang `kenney` dengan `alat/ambil-perabot.js` menjadi `public/js/perabot-data.js`, dan warnanya diatur di `public/js/perabot.js`.

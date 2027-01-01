@@ -149,9 +149,9 @@ G.selesaiTaruh = selesaiTaruh;
 function tempatTaruh() {
   const x = pl.position.x + Math.sin(pl.rotation.y) * 1.1 - HALAMAN.x, z = pl.position.z + Math.cos(pl.rotation.y) * 1.1 - HALAMAN.z;
   if (G.taruh.j < 0) { let b = -1, d = 1.6; S.hias.forEach((a, i) => { const k = Math.hypot(a[1] - x, a[2] - z); if (k < d) { d = k; b = i; } }); return b < 0 ? { x, z, ok: false } : { x: S.hias[b][1], z: S.hias[b][2], ok: true, i: b }; }
-  const X = Math.round(x * 2) / 2, Z = Math.round(z * 2) / 2, di = (a, b, c, d) => X > a && X < b && Z > c && Z < d;
+  const X = Math.round(x * 2) / 2, Z = Math.round(z * 2) / 2, R = HIASAN[G.taruh.j].r || 0, m = Math.max(0, R - .45), di = (a, b, c, d) => X > a - m && X < b + m && Z > c - m && Z < d + m; // m: hiasan besar butuh jarak lebih
   // tidak boleh menimpa rumah, kotak kirim, gudang, atau jalan
-  return { x: X, z: Z, ok: Math.abs(X) <= 8.5 && Z >= -9 && Z <= 8 && !di(-7.9, 1.4, -6.6, .9) && !di(2, 4.8, -1.4, 1.2) && !(X > 6.4 && Z < -2) && !(Math.abs(Z - 2.4) < 1.5) && !S.hias.some((a) => Math.hypot(a[1] - X, a[2] - Z) < .95) };
+  return { x: X, z: Z, ok: Math.abs(X) <= 8.5 && Z >= -9 && Z <= 8 && !di(-7.9, 1.4, -6.6, .9) && !di(2, 4.8, -1.4, 1.2) && !(X > 6.4 && Z < -2) && !(Math.abs(Z - 2.4) < 1.5 + m) && !S.hias.some((a) => Math.hypot(a[1] - X, a[2] - Z) < Math.max(.95, R + (HIASAN[a[0]].r || 0) + .1)) };
 }
 G.taruhSini = function () {
   const t = G.taruh; if (!t) return; const a = tempatTaruh();
